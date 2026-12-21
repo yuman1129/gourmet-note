@@ -56,6 +56,12 @@ export const app = {
     this.targetInfo = profile ? computeTargets(profile) : null;
   },
 
+  /** 水分として数える食品か（飲み物・牛乳・豆乳・成分表の「し好飲料類」） */
+  isDrink(foodId) {
+    if (!this.drinkIds) this.drinkIds = new Set(this.common.filter((c) => c.role === 'drink' || ['13003', '04052', '04053'].includes(c.id)).map((c) => c.id));
+    return this.drinkIds.has(foodId) || foodId.startsWith('16');
+  },
+
   /** マイ料理を読み込み直し、外食メニューと合わせて検索できるようにする */
   async loadDishes() {
     this.dishes = (await store.allDishes()).sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
@@ -77,6 +83,7 @@ export const app = {
 
   /** 記録1件の表示名 */
   entryName(entry) {
+    if (entry.ref.type === 'water') return '水';
     if (entry.ref.type === 'dish') return this.dishesById.get(entry.ref.id)?.name ?? '（削除された料理）';
     return entry.label ?? this.foodName(entry.ref.id);
   },
@@ -87,7 +94,8 @@ export const app = {
    */
   candidates({ includeMenu = true } = {}) {
     const foods = this.common
-      .filter((c) => c.role !== 'seasoning')
+      // 調味料と飲み物（お茶・お酒など）は、おすすめの候補にしない
+      .filter((c) => c.role !== 'seasoning' && c.role !== 'drink')
       .map((c) => ({
         id: c.id,
         name: c.name,

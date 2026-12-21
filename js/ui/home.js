@@ -1,6 +1,6 @@
 // ホーム画面: 今日の摂取量、栄養素の達成率、次の食事のおすすめ、明日の献立
 import { newId, store } from '../db/store.js';
-import { dishPerServing, pfcRatio, sumVectors, toRecord } from '../domain/calc.js';
+import { dishPerServing, fluidIntake, pfcRatio, sumVectors, toRecord } from '../domain/calc.js';
 import { NUTRIENT_BY_KEY, NUTRIENT_KEYS, formatAmount } from '../domain/nutrients.js';
 import { planDay } from '../domain/planner.js';
 import { findShortfalls, nextMealLabel, recommend } from '../domain/recommend.js';
@@ -53,6 +53,9 @@ export async function renderHome(view, app) {
       ),
     );
   }
+
+  // 水分
+  view.append(waterSection(app, entries, rerender));
 
   // マイ料理（ワンタップで記録）
   view.append(myDishesSection(app, rerender));
@@ -272,5 +275,34 @@ function myDishesSection(app, rerender) {
       }),
       h('a', { class: 'dish-quick-btn add', href: '#/dishes?new=' }, h('span', { class: 'dish-quick-name' }, '＋ 登録')),
     ),
+  );
+}
+
+// 飲み水の目安（厚生労働省「健康のため水を飲もう」推進運動：食事以外に飲み水として1日約1.2L）
+const WATER_GOAL_ML = 1200;
+
+function waterSection(app, entries, rerender) {
+  const ml = fluidIntake(entries, (id) => app.isDrink(id));
+  const ratio = Math.min(ml / WATER_GOAL_ML, 1);
+  const add = async (amount) => {
+    const meal = mealForHour(new Date().getHours());
+    await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), ref: { type: 'water' }, ml: amount });
+    toast(`水 ${amount}mL を記録しました`);
+    rerender();
+  };
+  return h(
+    'section',
+    { class: 'card water-card' },
+    h('div', { class: 'card-head' }, h('h2', {}, '水分'), h('span', { class: 'muted small' }, `目安 ${WATER_GOAL_ML.toLocaleString()}mL`)),
+    h('div', { class: 'water-main' }, h('strong', {}, `${ml.toLocaleString()}`), h('span', { class: 'muted' }, ' mL')),
+    h('div', { class: 'water-track' }, h('div', { class: 'water-fill', style: { width: `${ratio * 100}%` } })),
+    h(
+      'div',
+      { class: 'water-actions' },
+      h('button', { type: 'button', class: 'btn small ghost', onclick: () => add(200) }, '＋水 200mL'),
+      h('button', { type: 'button', class: 'btn small ghost', onclick: () => add(500) }, '＋水 500mL'),
+      h('a', { class: 'btn small ghost', href: '#/log' }, 'ほかの飲み物'),
+    ),
+    h('p', { class: 'muted small' }, 'お茶・コーヒー・ジュースなどの記録も合計しています。目安は食事以外に飲む量です。'),
   );
 }

@@ -75,3 +75,16 @@ describe('日付', () => {
     expect(addDays('2027-03-01', -1)).toBe('2027-02-28');
   });
 });
+
+describe('fluidIntake', () => {
+  it('水の記録と飲み物の量を合計し、食べ物は数えない', async () => {
+    const { fluidIntake } = await import('../js/domain/calc.js');
+    const entries = [
+      { ref: { type: 'water' }, ml: 200 },
+      { ref: { type: 'food', id: '16037' }, grams: 500 },
+      { ref: { type: 'food', id: '01088' }, grams: 150 },
+      { ref: { type: 'dish', id: 'x' }, servings: 1 },
+    ];
+    expect(fluidIntake(entries, (id) => id.startsWith('16'))).toBe(700);
+  });
+});

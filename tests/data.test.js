@@ -32,7 +32,7 @@ describe('common-foods.json', () => {
 
 describe('common-foods.json の役割', () => {
   it('すべての食品に献立用の役割がある', () => {
-    const roles = new Set(['staple', 'main', 'side', 'soup', 'fruit', 'dairy', 'snack', 'set', 'seasoning']);
+    const roles = new Set(['staple', 'main', 'side', 'soup', 'fruit', 'dairy', 'snack', 'drink', 'set', 'seasoning']);
     for (const c of common.items) expect(roles.has(c.role), c.id).toBe(true);
   });
 });

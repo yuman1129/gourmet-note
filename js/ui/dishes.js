@@ -2,6 +2,7 @@
 import { newId, store } from '../db/store.js';
 import { dishPerServing, toRecord } from '../domain/calc.js';
 import { formatAmount } from '../domain/nutrients.js';
+import { parseNutritionLabel } from '../domain/label.js';
 import { displayName, search } from '../domain/search.js';
 import { clear, h, toast } from './dom.js';
 import { icon } from './icons.js';
@@ -136,11 +137,72 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
     );
   };
 
+  // 栄養成分表示の写真を読み取って、数値を入れる
+  const scan = { status: '', ratio: 0, busy: false, filled: [], notes: [], text: '', error: '' };
+  const wantsScan = new URLSearchParams(location.hash.split('?')[1] ?? '').has('scan');
+  function scanBox() {
+    const fileInput = h('input', {
+      type: 'file',
+      accept: 'image/*',
+      class: 'visually-hidden',
+      'aria-label': '栄養成分表示の写真',
+      onchange: async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        Object.assign(scan, { busy: true, error: '', filled: [], notes: [], status: '写真を準備しています', ratio: 0 });
+        drawBody();
+        try {
+          const { recognizeImage } = await import('./ocr.js');
+          const text = await recognizeImage(file, (status, ratio) => {
+            scan.status = status;
+            scan.ratio = ratio;
+            const bar = body.querySelector('.scan-progress');
+            if (bar) {
+              bar.querySelector('span').textContent = status;
+              bar.querySelector('progress').value = ratio;
+            }
+          });
+          const result = parseNutritionLabel(text);
+          for (const k of result.found) state.nutrition[k] = String(result.values[k]);
+          Object.assign(scan, { filled: result.found, notes: result.notes, text });
+          if (result.found.length === 0) scan.error = '数字を読み取れませんでした。表示に近づいて、明るい場所でまっすぐ撮り直してみてください。';
+          else toast(`${result.found.length}項目を読み取りました。数字が合っているか確認してください`);
+        } catch (err) {
+          console.error(err);
+          scan.error = err.message || '読み取りに失敗しました';
+        } finally {
+          scan.busy = false;
+          drawBody();
+          drawPreview();
+        }
+      },
+    });
+    const missing = LABEL_FIELDS.filter(([k]) => !scan.filled.includes(k)).map(([, label]) => label);
+    return h(
+      'div',
+      { class: `scan-box ${wantsScan && !scan.text ? 'attention' : ''}` },
+      h(
+        'label',
+        { class: `btn ${scan.busy ? '' : 'primary'} block scan-btn`, 'aria-disabled': String(scan.busy) },
+        icon('camera', 20),
+        scan.busy ? '読み取り中…' : scan.text ? '別の写真で読み取り直す' : '栄養成分表示を撮って読み取る',
+        scan.busy ? null : fileInput,
+      ),
+      scan.busy && h('div', { class: 'scan-progress' }, h('span', { class: 'small muted' }, scan.status), h('progress', { max: 1, value: scan.ratio })),
+      !scan.busy && !scan.text && h('p', { class: 'muted small' }, '表の部分だけが大きく写るように撮ると、うまく読み取れます。写真はスマホの中だけで処理され、どこにも送られません。'),
+      scan.error && h('p', { class: 'scan-error small' }, scan.error),
+      scan.filled.length > 0 && h('p', { class: 'scan-ok small' }, `オレンジの枠の数字を読み取りました。${missing.length ? `${missing.join('・')}は読み取れなかったので、手で入れてください。` : '念のため写真と見くらべてください。'}`),
+      ...scan.notes.map((n) => h('p', { class: 'muted small' }, `※${n}`)),
+      scan.text && h('details', { class: 'scan-text' }, h('summary', { class: 'small' }, '読み取った文字を見る'), h('pre', {}, scan.text)),
+    );
+  }
+
   function drawBody() {
     if (mode === 'label') {
       state.nutrition ??= { energy: '', protein: '', fat: '', carbs: '', salt: '' };
       body.replaceChildren(
-        h('p', { class: 'muted small' }, 'パッケージやお店の公式サイトにある「栄養成分表示（1食あたり）」の数字を入れてください。'),
+        scanBox(),
+        h('p', { class: 'muted small' }, '写真から読み取るか、パッケージやお店の公式サイトにある「栄養成分表示（1食あたり）」の数字を入れてください。'),
         h(
           'div',
           { class: 'label-grid' },
@@ -154,6 +216,7 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
                 inputmode: 'decimal',
                 min: 0,
                 step: 'any',
+                class: scan.filled.includes(k) ? 'ocr-filled' : null,
                 value: state.nutrition[k],
                 oninput: (e) => {
                   state.nutrition[k] = e.target.value;
