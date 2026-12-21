@@ -11,6 +11,7 @@ import { renderAnalysis } from './ui/analysis.js';
 import { renderSettings } from './ui/settings.js';
 import { renderOnboarding } from './ui/onboarding.js';
 import { renderDishes } from './ui/dishes.js';
+import { renderInstall } from './ui/install.js';
 
 const ROUTES = {
   home: { label: 'ホーム', render: renderHome },
@@ -22,6 +23,7 @@ const ROUTES = {
 // タブバーに出さない画面
 const SUB_ROUTES = {
   dishes: { tab: 'log', render: renderDishes },
+  install: { tab: 'home', render: renderInstall },
 };
 
 const GROUP_NAMES = {
@@ -58,7 +60,9 @@ export const app = {
   async loadDishes() {
     this.dishes = (await store.allDishes()).sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
     this.dishesById = new Map([...this.menu, ...this.dishes].map((d) => [d.id, d]));
-    this.index = buildIndex(this.foods, this.common, [...this.dishes, ...this.menu]);
+    // お店の名前でも探せるように、お店を別名に加える
+    const searchable = this.dishes.map((d) => (d.shop ? { ...d, aliases: [...(d.aliases ?? []), d.shop] } : d));
+    this.index = buildIndex(this.foods, this.common, [...searchable, ...this.menu]);
   },
 
   /** 食品・料理の表示名 */
@@ -147,7 +151,8 @@ function buildTabbar() {
 }
 
 async function loadJson(path) {
-  const res = await fetch(path);
+  // 更新直後に古いデータを使わないよう、毎回サーバーに確認する（オフラインなら Service Worker が返す）
+  const res = await fetch(path, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`${path} の読み込みに失敗しました`);
   return res.json();
 }
@@ -169,6 +174,9 @@ async function main() {
 
   window.addEventListener('hashchange', () => app.render());
   app.render();
+
+  // 記録をブラウザが勝手に消さないようにお願いする（対応ブラウザのみ）
+  navigator.storage?.persist?.().catch(() => {});
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service Worker の登録に失敗', e));

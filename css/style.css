@@ -387,3 +387,24 @@ input[type='number'], input[type='text'], .card > input[type='search'] { font: i
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* v0.3: ホーム画面に追加の案内・マイ料理のワンタップ記録・お店から選ぶ */
+.install-banner { position: relative; padding-right: 40px; }
+.install-banner a { color: inherit; text-decoration: none; display: block; }
+.banner-close { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: none; background: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card-head h2 { margin-bottom: 4px; }
+.link { color: var(--accent); text-decoration: none; font-weight: 600; }
+.dish-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.dish-quick-btn { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; text-decoration: none; min-height: 56px; }
+.dish-quick-btn:active { transform: scale(0.98); }
+.dish-quick-btn.add { place-content: center; text-align: center; border-style: dashed; color: var(--accent); }
+.dish-quick-name { font-weight: 700; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.back-link { display: inline-flex; align-items: center; gap: 4px; border: none; background: none; color: var(--accent); font: inherit; font-weight: 700; padding: 8px 0; cursor: pointer; }
+.field select { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); width: 100%; min-height: 44px; }
+.guide { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 16px; }
+.guide-step { display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: center; }
+.guide-fig svg { width: 110px; height: auto; display: block; }
+.guide-title { font-weight: 700; margin: 0 0 4px; display: flex; gap: 8px; align-items: flex-start; }
+.guide-num { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 0.85rem; }
+.guide-points { padding-left: 1.2em; margin: 0; display: grid; gap: 6px; font-size: 0.92rem; }

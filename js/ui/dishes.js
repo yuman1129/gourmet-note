@@ -6,6 +6,8 @@ import { displayName, search } from '../domain/search.js';
 import { clear, h, toast } from './dom.js';
 import { icon } from './icons.js';
 
+export const SHOPS = ['セブン-イレブン', 'ローソン', 'セイコーマート', 'カップ麺'];
+
 const LABEL_FIELDS = [
   ['energy', 'エネルギー', 'kcal'],
   ['protein', 'たんぱく質', 'g'],
@@ -17,10 +19,10 @@ const LABEL_FIELDS = [
 export function renderDishes(view, app) {
   const params = new URLSearchParams(location.hash.split('?')[1] ?? '');
   if (params.has('edit')) return renderEditor(view, app, app.dishes.find((d) => d.id === params.get('edit')));
-  if (params.has('new')) return renderEditor(view, app, null, params.get('new'));
+  if (params.has('new')) return renderEditor(view, app, null, params.get('new'), params.get('shop') ?? '');
 
   view.append(
-    h('div', { class: 'page-head' }, h('a', { class: 'icon-btn', href: '#/log', 'aria-label': '記録に戻る' }, icon('chevronLeft')), h('h1', { class: 'page-title' }, 'マイ料理')),
+    h('div', { class: 'page-head' }, h('button', { type: 'button', class: 'icon-btn', 'aria-label': '戻る', onclick: () => (history.length > 1 ? history.back() : (location.hash = '#/home')) }, icon('chevronLeft')), h('h1', { class: 'page-title' }, 'マイ料理')),
     h(
       'section',
       { class: 'card' },
@@ -48,7 +50,7 @@ export function renderDishes(view, app) {
             h(
               'a',
               { href: `#/dishes?edit=${d.id}` },
-              h('span', { class: 'result-name' }, d.name, h('span', { class: `tag ${d.source === 'mom' ? 'mom' : 'mine'}` }, d.source === 'mom' ? '母のレシピ' : d.nutrition ? '成分表示' : 'マイ料理')),
+              h('span', { class: 'result-name' }, d.name, h('span', { class: `tag ${d.source === 'mom' ? 'mom' : 'mine'}` }, d.source === 'mom' ? '母のレシピ' : d.nutrition ? '成分表示' : 'マイ料理'), d.shop && h('span', { class: 'tag menu' }, d.shop)),
               h('span', { class: 'muted small' }, `1人前 ${Math.round(n.energy)}kcal・たんぱく質 ${formatAmount('protein', n.protein)}・食塩 ${formatAmount('salt', n.salt)}`),
             ),
           );
@@ -58,11 +60,11 @@ export function renderDishes(view, app) {
   );
 }
 
-function renderEditor(view, app, dish, initialName = '') {
+function renderEditor(view, app, dish, initialName = '', initialShop = '') {
   const isNew = !dish;
   const state = dish
     ? structuredClone(dish)
-    : { id: newId(), name: initialName, source: 'self', servings: 1, ingredients: [], seasonings: [], nutrition: { energy: '', protein: '', fat: '', carbs: '', salt: '' } };
+    : { id: newId(), name: initialName, source: 'self', shop: initialShop, servings: 1, ingredients: [], seasonings: [], nutrition: { energy: '', protein: '', fat: '', carbs: '', salt: '' } };
   let mode = state.nutrition ? 'label' : 'recipe';
   const rows = [...(state.ingredients ?? []).map((i) => ({ ...i, seasoning: false })), ...(state.seasonings ?? []).map((i) => ({ ...i, seasoning: true }))];
 
@@ -79,6 +81,13 @@ function renderEditor(view, app, dish, initialName = '') {
     ].map(([value, label]) =>
       h('label', { class: 'chip' }, h('input', { type: 'radio', name: 'source', value, checked: state.source === value, onchange: () => (state.source = value) }), h('span', {}, label)),
     ),
+  );
+
+  // 買ったお店（記録画面の「お店から選ぶ」に出てくる）
+  const shopSelect = h(
+    'select',
+    { 'aria-label': '買ったお店', onchange: (e) => (state.shop = e.target.value) },
+    ['', ...SHOPS].map((v) => h('option', { value: v, selected: (state.shop ?? '') === v }, v || 'なし（自炊・その他）')),
   );
 
   const modeTabs = h(
@@ -265,7 +274,7 @@ function renderEditor(view, app, dish, initialName = '') {
       toast('材料を1つ以上追加してください');
       return;
     }
-    const saved = { id: state.id, name: trimmed, source: state.source, role: 'set', aliases: state.aliases ?? [], note: state.note ?? '', updatedAt: Date.now(), ...data };
+    const saved = { id: state.id, name: trimmed, source: state.source, shop: state.shop || undefined, role: 'set', aliases: state.aliases ?? [], note: state.note ?? '', updatedAt: Date.now(), ...data };
     await store.saveDish(saved);
     await app.loadDishes();
     toast(`${trimmed}を${isNew ? '登録' : '更新'}しました`);
@@ -287,6 +296,7 @@ function renderEditor(view, app, dish, initialName = '') {
       { class: 'card form-card' },
       h('label', { class: 'field' }, h('span', { class: 'field-label' }, '料理名'), name),
       h('fieldset', { class: 'field' }, h('legend', { class: 'field-label' }, '種類'), sourceChips),
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, '買ったお店・ジャンル（任意）'), shopSelect),
       h('div', { class: 'field' }, h('span', { class: 'field-label' }, '登録のしかた'), modeTabs),
       body,
       preview,

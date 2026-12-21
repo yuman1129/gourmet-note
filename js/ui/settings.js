@@ -13,6 +13,7 @@ export function renderSettings(view, app) {
   view.append(h('h1', { class: 'page-title' }, '設定'));
   view.append(
     h('section', { class: 'card' }, h('h2', {}, 'マイ料理'), h('p', { class: 'muted small' }, `登録数：${app.dishes.length}件。コンビニ商品や母のレシピを登録できます。`), h('a', { class: 'btn block', href: '#/dishes' }, 'マイ料理を管理する')),
+    h('section', { class: 'card' }, h('h2', {}, 'ホーム画面に追加'), h('p', { class: 'muted small' }, 'アプリのように開けて、記録も消えにくくなります。'), h('a', { class: 'btn block', href: '#/install' }, 'やり方を見る')),
   );
 
   view.append(

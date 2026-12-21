@@ -1,10 +1,11 @@
 // ホーム画面: 今日の摂取量、栄養素の達成率、次の食事のおすすめ、明日の献立
 import { newId, store } from '../db/store.js';
-import { pfcRatio, sumVectors, toRecord } from '../domain/calc.js';
+import { dishPerServing, pfcRatio, sumVectors, toRecord } from '../domain/calc.js';
 import { NUTRIENT_BY_KEY, NUTRIENT_KEYS, formatAmount } from '../domain/nutrients.js';
 import { planDay } from '../domain/planner.js';
 import { findShortfalls, nextMealLabel, recommend } from '../domain/recommend.js';
 import { clear, cssVar, h, toast } from './dom.js';
+import { installBanner } from './install.js';
 import { MEALS, dateNav, emptyState, mealForHour, nutrientBar, openAdvice, statusOf } from './components.js';
 
 let pfcChart;
@@ -17,6 +18,9 @@ export async function renderHome(view, app) {
   const isToday = app.date === app.todayKey;
 
   view.append(dateNav(app, rerender));
+
+  const install = installBanner();
+  if (install) view.append(install);
 
   if (app.profile.isDefault) {
     view.append(
@@ -49,6 +53,9 @@ export async function renderHome(view, app) {
       ),
     );
   }
+
+  // マイ料理（ワンタップで記録）
+  view.append(myDishesSection(app, rerender));
 
   // 次の食事のおすすめ（今日のみ）
   if (isToday && entries.length > 0) view.append(recommendSection(app, totals, targets, rerender));
@@ -222,4 +229,48 @@ function pfcSection(totals, targets, ranges) {
     });
   });
   return section;
+}
+
+/** マイ料理をホームからワンタップで記録できるようにする */
+function myDishesSection(app, rerender) {
+  const head = h('div', { class: 'card-head' }, h('h2', {}, 'マイ料理'), h('a', { class: 'link small', href: '#/dishes' }, '一覧・編集 →'));
+  if (app.dishes.length === 0) {
+    return h(
+      'section',
+      { class: 'card' },
+      head,
+      h('p', { class: 'muted small' }, 'よく買うコンビニ商品や自炊の料理を登録すると、ここからワンタップで記録できます。'),
+      h('a', { class: 'btn ghost block', href: '#/dishes?new=' }, '＋ マイ料理を登録する'),
+    );
+  }
+  const meal = mealForHour(new Date().getHours());
+  const mealLabel = MEALS.find((m) => m.key === meal).label;
+  return h(
+    'section',
+    { class: 'card' },
+    head,
+    h('p', { class: 'muted small' }, `押すと${mealLabel}に1人前を記録します。`),
+    h(
+      'div',
+      { class: 'dish-quick' },
+      app.dishes.slice(0, 6).map((d) => {
+        const kcal = Math.round(dishPerServing(d, app.foodsById)[0]);
+        return h(
+          'button',
+          {
+            type: 'button',
+            class: 'dish-quick-btn',
+            onclick: async () => {
+              await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), ref: { type: 'dish', id: d.id }, servings: 1 });
+              toast(`${d.name}を${mealLabel}に記録しました`);
+              rerender();
+            },
+          },
+          h('span', { class: 'dish-quick-name' }, d.name),
+          h('span', { class: 'muted small' }, `${kcal}kcal`),
+        );
+      }),
+      h('a', { class: 'dish-quick-btn add', href: '#/dishes?new=' }, h('span', { class: 'dish-quick-name' }, '＋ 登録')),
+    ),
+  );
 }

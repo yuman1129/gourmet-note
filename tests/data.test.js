@@ -48,6 +48,20 @@ describe('menu-items.json', () => {
       for (const p of [...m.ingredients, ...(m.seasonings ?? [])]) expect(ids.has(p.foodId), `${m.id} ${p.foodId}`).toBe(true);
     }
   });
+
+  it('お店の商品は、お店の一覧にある名前を使い、名前に「風」をつけて公式の値でないことを示す', () => {
+    const shopItems = menu.items.filter((m) => m.shop);
+    expect(shopItems.length).toBeGreaterThan(0);
+    for (const m of shopItems) {
+      expect(menu.shops).toContain(m.shop);
+      expect(m.name, m.id).toContain('風');
+    }
+  });
+
+  it('カップ麺は商品名（別名）で探せる', () => {
+    const aliases = menu.items.filter((m) => m.category === 'カップ麺').flatMap((m) => m.aliases);
+    for (const name of ['カップヌードル', 'どん兵衛', '赤いきつね', 'ペヤング', 'UFO']) expect(aliases).toContain(name);
+  });
 });
 
 describe('parseCell', () => {

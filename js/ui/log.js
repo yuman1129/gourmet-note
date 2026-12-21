@@ -8,6 +8,20 @@ import { clear, h, openSheet, toast } from './dom.js';
 import { icon } from './icons.js';
 import { MEALS, dateNav, mealForHour } from './components.js';
 
+const ESTIMATE_NOTE = '「〜風」は成分表から計算した目安です。正確に記録したいときは、パッケージの栄養成分表示から登録してください。';
+
+// 記録画面の「お店・ジャンルから選ぶ」
+const SHOP_GROUPS = [
+  { label: 'セブン-イレブン', shop: 'セブン-イレブン', match: (d) => d.shop === 'セブン-イレブン', note: ESTIMATE_NOTE },
+  { label: 'ローソン', shop: 'ローソン', match: (d) => d.shop === 'ローソン', note: ESTIMATE_NOTE },
+  { label: 'セイコーマート', shop: 'セイコーマート', match: (d) => d.shop === 'セイコーマート', note: ESTIMATE_NOTE },
+  { label: 'コンビニ共通', match: (d) => d.category === 'コンビニ' && !d.shop, note: ESTIMATE_NOTE },
+  { label: 'カップ麺', shop: 'カップ麺', match: (d) => d.category === 'カップ麺', note: '商品名（カップヌードル、どん兵衛、ペヤングなど）で検索しても出てきます。値は成分表の「即席カップめん」から計算した目安です。' },
+  { label: 'ファストフード', match: (d) => d.category === 'ファストフード', note: ESTIMATE_NOTE },
+  { label: '外食', match: (d) => d.category === '外食', note: ESTIMATE_NOTE },
+];
+const MY_GROUP = { label: 'マイ料理' };
+
 export async function renderLog(view, app) {
   const rerender = () => renderLog(clear(view), app);
   let meal = sessionStorage.getItem('meal') ?? mealForHour(new Date().getHours());
@@ -89,13 +103,32 @@ export async function renderLog(view, app) {
   const recent = await recentChoices(app);
   function showSuggestions() {
     const list = recent.length ? recent : app.common.slice(0, 6).map((c) => toChoice(app, { type: 'common', item: c }));
-    const menuChips = h(
+    const groupChips = h(
       'div',
       { class: 'quick-chips' },
-      ['ラーメン', 'マック', 'コンビニ弁当', 'おにぎり', 'みそ汁'].map((q) => h('button', { type: 'button', class: 'chip-btn', onclick: () => ((input.value = q), update(), input.focus()) }, q)),
-      h('a', { class: 'chip-btn outline', href: '#/dishes' }, '＋ マイ料理'),
+      SHOP_GROUPS.map((g) => h('button', { type: 'button', class: 'chip-btn', onclick: () => showGroup(g) }, g.label)),
+      h('button', { type: 'button', class: 'chip-btn', onclick: () => showGroup(MY_GROUP) }, 'マイ料理'),
     );
-    results.replaceChildren(h('p', { class: 'results-head' }, recent.length ? 'よく食べるもの' : 'よく使われる食品'), ...list.map(resultRow), h('p', { class: 'results-head' }, 'すぐに探す'), menuChips);
+    results.replaceChildren(
+      h('p', { class: 'results-head' }, recent.length ? 'よく食べるもの' : 'よく使われる食品'),
+      ...list.map(resultRow),
+      h('p', { class: 'results-head' }, 'お店・ジャンルから選ぶ'),
+      groupChips,
+    );
+  }
+
+  // お店やジャンルごとの一覧（外食メニュー＋そのお店で登録したマイ料理）
+  function showGroup(group) {
+    const mine = app.dishes.filter((d) => (group === MY_GROUP ? true : d.shop === group.shop && group.shop));
+    const menu = group === MY_GROUP ? [] : app.menu.filter(group.match);
+    const choices = [...mine, ...menu].map((d) => toChoice(app, { type: 'dish', item: d }));
+    const registerHref = `#/dishes?new=${group.shop ? `&shop=${encodeURIComponent(group.shop)}` : ''}`;
+    results.replaceChildren(
+      h('button', { type: 'button', class: 'back-link', onclick: showSuggestions }, icon('chevronLeft', 18), group.label),
+      ...(choices.length ? choices.map(resultRow) : [h('p', { class: 'muted' }, 'まだ登録した料理がありません。')]),
+      group.note && h('p', { class: 'muted small' }, group.note),
+      h('a', { class: 'not-found', href: registerHref }, group.shop ? `${group.shop}の商品をパッケージの表示から登録 →` : '＋ 新しく登録する →'),
+    );
   }
 
   function showSearch(q) {
@@ -240,7 +273,7 @@ function toChoice(app, hit) {
   if (hit.type === 'dish') {
     const d = hit.item;
     const kcal = Math.round(dishPerServing(d, app.foodsById)[0]);
-    const tag = d.category ? d.category : d.source === 'mom' ? '母のレシピ' : 'マイ料理';
+    const tag = d.category ? d.shop ?? d.category : d.source === 'mom' ? '母のレシピ' : d.shop ?? 'マイ料理';
     return { kind: 'dish', source: 'dish', id: d.id, name: d.name, tag, tagClass: d.category ? 'menu' : 'mine', estimated: !!d.category, sub: `1人前 ${kcal}kcal` };
   }
   if (hit.type === 'common') {

@@ -14,7 +14,34 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="stylesheet" href="css/style.css" />
     <script src="vendor/chart.umd.min.js" defer></script>
-    <script type="module" src="js/app.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "./js/app.js": "./js/app.js?v=4",
+          "./js/db/store.js": "./js/db/store.js?v=4",
+          "./js/domain/advice.js": "./js/domain/advice.js?v=4",
+          "./js/domain/calc.js": "./js/domain/calc.js?v=4",
+          "./js/domain/dri.js": "./js/domain/dri.js?v=4",
+          "./js/domain/nutrients.js": "./js/domain/nutrients.js?v=4",
+          "./js/domain/parse.js": "./js/domain/parse.js?v=4",
+          "./js/domain/planner.js": "./js/domain/planner.js?v=4",
+          "./js/domain/recommend.js": "./js/domain/recommend.js?v=4",
+          "./js/domain/search.js": "./js/domain/search.js?v=4",
+          "./js/ui/analysis.js": "./js/ui/analysis.js?v=4",
+          "./js/ui/components.js": "./js/ui/components.js?v=4",
+          "./js/ui/dishes.js": "./js/ui/dishes.js?v=4",
+          "./js/ui/dom.js": "./js/ui/dom.js?v=4",
+          "./js/ui/home.js": "./js/ui/home.js?v=4",
+          "./js/ui/icons.js": "./js/ui/icons.js?v=4",
+          "./js/ui/install.js": "./js/ui/install.js?v=4",
+          "./js/ui/log.js": "./js/ui/log.js?v=4",
+          "./js/ui/onboarding.js": "./js/ui/onboarding.js?v=4",
+          "./js/ui/profile-form.js": "./js/ui/profile-form.js?v=4",
+          "./js/ui/settings.js": "./js/ui/settings.js?v=4"
+        }
+      }
+    </script>
+    <script type="module" src="js/app.js?v=4"></script>
   </head>
   <body>
     <a class="skip" href="#view">本文へ移動</a>
