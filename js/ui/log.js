@@ -8,6 +8,22 @@ import { clear, h, openSheet, toast } from './dom.js';
 import { icon } from './icons.js';
 import { MEALS, dateNav, mealForHour } from './components.js';
 
+const ESTIMATE_NOTE = '「〜風」は成分表から計算した目安です。正確に記録したいときは、パッケージの栄養成分表示から登録してください。';
+
+// 記録画面の「お店・ジャンルから選ぶ」
+const SHOP_GROUPS = [
+  { label: '飲み物', water: true, common: (c) => c.role === 'drink' || c.id === '13003' || c.id === '04052', match: (d) => d.id === 'menu:cola-m', note: '水やお茶も記録すると、ホームで1日の水分量がわかります。' },
+  { label: 'お菓子', common: (c) => c.role === 'snack', match: (d) => d.id === 'menu:melonpan' },
+  { label: 'セブン-イレブン', shop: 'セブン-イレブン', match: (d) => d.shop === 'セブン-イレブン', note: ESTIMATE_NOTE },
+  { label: 'ローソン', shop: 'ローソン', match: (d) => d.shop === 'ローソン', note: ESTIMATE_NOTE },
+  { label: 'セイコーマート', shop: 'セイコーマート', match: (d) => d.shop === 'セイコーマート', note: ESTIMATE_NOTE },
+  { label: 'コンビニ共通', match: (d) => d.category === 'コンビニ' && !d.shop, note: ESTIMATE_NOTE },
+  { label: 'カップ麺', shop: 'カップ麺', match: (d) => d.category === 'カップ麺', note: '商品名（カップヌードル、どん兵衛、ペヤングなど）で検索しても出てきます。値は成分表の「即席カップめん」から計算した目安です。' },
+  { label: 'ファストフード', match: (d) => d.category === 'ファストフード', note: ESTIMATE_NOTE },
+  { label: '外食', match: (d) => d.category === '外食', note: ESTIMATE_NOTE },
+];
+const MY_GROUP = { label: 'マイ料理' };
+
 export async function renderLog(view, app) {
   const rerender = () => renderLog(clear(view), app);
   let meal = sessionStorage.getItem('meal') ?? mealForHour(new Date().getHours());
@@ -83,19 +99,59 @@ export async function renderLog(view, app) {
     );
 
   const notFound = (q) =>
-    h('a', { class: 'not-found', href: `#/dishes?new=${encodeURIComponent(q)}` }, `「${q}」が見つからない？ パッケージの栄養成分表示から登録 →`);
+    h('a', { class: 'not-found', href: `#/dishes?new=${encodeURIComponent(q)}&scan=1` }, `「${q}」が見つからない？ 成分表示の写真から登録 →`);
 
   // 検索語が空のときは「よく食べるもの」を出す
   const recent = await recentChoices(app);
   function showSuggestions() {
     const list = recent.length ? recent : app.common.slice(0, 6).map((c) => toChoice(app, { type: 'common', item: c }));
-    const menuChips = h(
+    const groupChips = h(
       'div',
       { class: 'quick-chips' },
-      ['ラーメン', 'マック', 'コンビニ弁当', 'おにぎり', 'みそ汁'].map((q) => h('button', { type: 'button', class: 'chip-btn', onclick: () => ((input.value = q), update(), input.focus()) }, q)),
-      h('a', { class: 'chip-btn outline', href: '#/dishes' }, '＋ マイ料理'),
+      SHOP_GROUPS.map((g) => h('button', { type: 'button', class: 'chip-btn', onclick: () => showGroup(g) }, g.label)),
+      h('button', { type: 'button', class: 'chip-btn', onclick: () => showGroup(MY_GROUP) }, 'マイ料理'),
+      h('a', { class: 'chip-btn outline', href: '#/dishes?new=&scan=1' }, icon('camera', 16), ' 成分表示を撮って登録'),
     );
-    results.replaceChildren(h('p', { class: 'results-head' }, recent.length ? 'よく食べるもの' : 'よく使われる食品'), ...list.map(resultRow), h('p', { class: 'results-head' }, 'すぐに探す'), menuChips);
+    results.replaceChildren(
+      h('p', { class: 'results-head' }, recent.length ? 'よく食べるもの' : 'よく使われる食品'),
+      ...list.map(resultRow),
+      h('p', { class: 'results-head' }, 'お店・ジャンルから選ぶ'),
+      groupChips,
+    );
+  }
+
+  // 水はワンタップで記録する
+  function waterRow() {
+    const add = async (ml) => {
+      await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), ref: { type: 'water' }, ml });
+      toast(`水 ${ml}mL を記録しました`);
+      refreshEntries();
+    };
+    return h(
+      'div',
+      { class: 'water-row' },
+      h('span', { class: 'result-name' }, '水'),
+      h('button', { type: 'button', class: 'btn small ghost', onclick: () => add(200) }, '＋コップ1杯 200mL'),
+      h('button', { type: 'button', class: 'btn small ghost', onclick: () => add(500) }, '＋1本 500mL'),
+    );
+  }
+
+  // お店やジャンルごとの一覧（外食メニュー＋そのお店で登録したマイ料理）
+  function showGroup(group) {
+    const mine = app.dishes.filter((d) => (group === MY_GROUP ? true : d.shop === group.shop && group.shop));
+    const menu = group === MY_GROUP ? [] : app.menu.filter(group.match);
+    const choices = [
+      ...(group.common ? app.common.filter(group.common).map((c) => toChoice(app, { type: 'common', item: c })) : []),
+      ...[...mine, ...menu].map((d) => toChoice(app, { type: 'dish', item: d })),
+    ];
+    const registerHref = `#/dishes?new=&scan=1${group.shop ? `&shop=${encodeURIComponent(group.shop)}` : ''}`;
+    results.replaceChildren(
+      h('button', { type: 'button', class: 'back-link', onclick: showSuggestions }, icon('chevronLeft', 18), group.label),
+      group.water && waterRow(),
+      ...(choices.length ? choices.map(resultRow) : [h('p', { class: 'muted' }, 'まだ登録した料理がありません。')]),
+      group.note && h('p', { class: 'muted small' }, group.note),
+      h('a', { class: 'not-found', href: registerHref }, group.shop ? `${group.shop}の商品を成分表示の写真から登録 →` : '＋ 成分表示の写真などから登録する →'),
+    );
   }
 
   function showSearch(q) {
@@ -211,7 +267,7 @@ export async function renderLog(view, app) {
         h(
           'li',
           {},
-          h('div', {}, h('span', {}, app.entryName(e)), h('small', { class: 'muted' }, e.grams ? ` ${Math.round(e.grams)}g` : ` ${e.servings}人前`)),
+          h('div', {}, h('span', {}, app.entryName(e)), h('small', { class: 'muted' }, e.ml ? ` ${e.ml}mL` : e.grams ? ` ${Math.round(e.grams)}g` : ` ${e.servings}人前`)),
           h('span', { class: 'kcal' }, `${Math.round(n.energy)}kcal`),
           h(
             'button',
@@ -240,7 +296,7 @@ function toChoice(app, hit) {
   if (hit.type === 'dish') {
     const d = hit.item;
     const kcal = Math.round(dishPerServing(d, app.foodsById)[0]);
-    const tag = d.category ? d.category : d.source === 'mom' ? '母のレシピ' : 'マイ料理';
+    const tag = d.category ? d.shop ?? d.category : d.source === 'mom' ? '母のレシピ' : d.shop ?? 'マイ料理';
     return { kind: 'dish', source: 'dish', id: d.id, name: d.name, tag, tagClass: d.category ? 'menu' : 'mine', estimated: !!d.category, sub: `1人前 ${kcal}kcal` };
   }
   if (hit.type === 'common') {
@@ -286,6 +342,7 @@ async function recentChoices(app) {
   return [...counts.values()]
     .sort((a, b) => b.count - a.count)
     .map(({ log }) => {
+      if (log.ref.type === 'water') return null;
       if (log.ref.type === 'dish') {
         const d = app.dishesById.get(log.ref.id);
         return d ? toChoice(app, { type: 'dish', item: d }) : null;

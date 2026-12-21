@@ -1,10 +1,11 @@
 // ホーム画面: 今日の摂取量、栄養素の達成率、次の食事のおすすめ、明日の献立
 import { newId, store } from '../db/store.js';
-import { pfcRatio, sumVectors, toRecord } from '../domain/calc.js';
+import { dishPerServing, fluidIntake, pfcRatio, sumVectors, toRecord } from '../domain/calc.js';
 import { NUTRIENT_BY_KEY, NUTRIENT_KEYS, formatAmount } from '../domain/nutrients.js';
 import { planDay } from '../domain/planner.js';
 import { findShortfalls, nextMealLabel, recommend } from '../domain/recommend.js';
 import { clear, cssVar, h, toast } from './dom.js';
+import { installBanner } from './install.js';
 import { MEALS, dateNav, emptyState, mealForHour, nutrientBar, openAdvice, statusOf } from './components.js';
 
 let pfcChart;
@@ -17,6 +18,9 @@ export async function renderHome(view, app) {
   const isToday = app.date === app.todayKey;
 
   view.append(dateNav(app, rerender));
+
+  const install = installBanner();
+  if (install) view.append(install);
 
   if (app.profile.isDefault) {
     view.append(
@@ -49,6 +53,12 @@ export async function renderHome(view, app) {
       ),
     );
   }
+
+  // 水分
+  view.append(waterSection(app, entries, rerender));
+
+  // マイ料理（ワンタップで記録）
+  view.append(myDishesSection(app, rerender));
 
   // 次の食事のおすすめ（今日のみ）
   if (isToday && entries.length > 0) view.append(recommendSection(app, totals, targets, rerender));
@@ -222,4 +232,77 @@ function pfcSection(totals, targets, ranges) {
     });
   });
   return section;
+}
+
+/** マイ料理をホームからワンタップで記録できるようにする */
+function myDishesSection(app, rerender) {
+  const head = h('div', { class: 'card-head' }, h('h2', {}, 'マイ料理'), h('a', { class: 'link small', href: '#/dishes' }, '一覧・編集 →'));
+  if (app.dishes.length === 0) {
+    return h(
+      'section',
+      { class: 'card' },
+      head,
+      h('p', { class: 'muted small' }, 'よく買うコンビニ商品や自炊の料理を登録すると、ここからワンタップで記録できます。'),
+      h('a', { class: 'btn ghost block', href: '#/dishes?new=' }, '＋ マイ料理を登録する'),
+    );
+  }
+  const meal = mealForHour(new Date().getHours());
+  const mealLabel = MEALS.find((m) => m.key === meal).label;
+  return h(
+    'section',
+    { class: 'card' },
+    head,
+    h('p', { class: 'muted small' }, `押すと${mealLabel}に1人前を記録します。`),
+    h(
+      'div',
+      { class: 'dish-quick' },
+      app.dishes.slice(0, 6).map((d) => {
+        const kcal = Math.round(dishPerServing(d, app.foodsById)[0]);
+        return h(
+          'button',
+          {
+            type: 'button',
+            class: 'dish-quick-btn',
+            onclick: async () => {
+              await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), ref: { type: 'dish', id: d.id }, servings: 1 });
+              toast(`${d.name}を${mealLabel}に記録しました`);
+              rerender();
+            },
+          },
+          h('span', { class: 'dish-quick-name' }, d.name),
+          h('span', { class: 'muted small' }, `${kcal}kcal`),
+        );
+      }),
+      h('a', { class: 'dish-quick-btn add', href: '#/dishes?new=' }, h('span', { class: 'dish-quick-name' }, '＋ 登録')),
+    ),
+  );
+}
+
+// 飲み水の目安（厚生労働省「健康のため水を飲もう」推進運動：食事以外に飲み水として1日約1.2L）
+const WATER_GOAL_ML = 1200;
+
+function waterSection(app, entries, rerender) {
+  const ml = fluidIntake(entries, (id) => app.isDrink(id));
+  const ratio = Math.min(ml / WATER_GOAL_ML, 1);
+  const add = async (amount) => {
+    const meal = mealForHour(new Date().getHours());
+    await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), ref: { type: 'water' }, ml: amount });
+    toast(`水 ${amount}mL を記録しました`);
+    rerender();
+  };
+  return h(
+    'section',
+    { class: 'card water-card' },
+    h('div', { class: 'card-head' }, h('h2', {}, '水分'), h('span', { class: 'muted small' }, `目安 ${WATER_GOAL_ML.toLocaleString()}mL`)),
+    h('div', { class: 'water-main' }, h('strong', {}, `${ml.toLocaleString()}`), h('span', { class: 'muted' }, ' mL')),
+    h('div', { class: 'water-track' }, h('div', { class: 'water-fill', style: { width: `${ratio * 100}%` } })),
+    h(
+      'div',
+      { class: 'water-actions' },
+      h('button', { type: 'button', class: 'btn small ghost', onclick: () => add(200) }, '＋水 200mL'),
+      h('button', { type: 'button', class: 'btn small ghost', onclick: () => add(500) }, '＋水 500mL'),
+      h('a', { class: 'btn small ghost', href: '#/log' }, 'ほかの飲み物'),
+    ),
+    h('p', { class: 'muted small' }, 'お茶・コーヒー・ジュースなどの記録も合計しています。目安は食事以外に飲む量です。'),
+  );
 }

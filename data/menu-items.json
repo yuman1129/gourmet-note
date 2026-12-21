@@ -1,46 +1,1090 @@
 {
-  "note": "外食・コンビニの定番メニューを、日本食品標準成分表の食品の組み合わせで推計したもの。特定のお店や商品の値ではありません。正確に記録したいときは、商品の栄養成分表示から「マイ料理」に登録してください。",
+  "note": "外食・コンビニ・カップ麺の定番メニューを、日本食品標準成分表の食品の組み合わせで推計したもの。お店の名前は「どのお店で買ったか」で探しやすくするための目印で、各社の公式の値ではありません。正確に記録したいときは、商品の栄養成分表示から「マイ料理」に登録してください。",
   "items": [
-    { "id": "menu:ramen-tonkotsu", "name": "ラーメン（豚骨しょうゆ・外食）", "aliases": ["ラーメン", "家系ラーメン", "とんこつラーメン", "らーめん"], "category": "外食", "servings": 1,
-      "ingredients": [{ "foodId": "01048", "grams": 230 }, { "foodId": "11195", "grams": 30 }, { "foodId": "06268", "grams": 20 }, { "foodId": "09004", "grams": 2 }, { "foodId": "06226", "grams": 10 }],
-      "seasonings": [{ "foodId": "17024", "grams": 350, "label": "スープ（鶏がらだし）" }, { "foodId": "17007", "grams": 35, "label": "しょうゆだれ" }, { "foodId": "14016", "grams": 25, "label": "背脂・香味油" }] },
-    { "id": "menu:ramen-tonkotsu-nosoup", "name": "ラーメン（豚骨しょうゆ・スープ半分残す）", "aliases": ["ラーメン スープ残す"], "category": "外食", "servings": 1,
-      "ingredients": [{ "foodId": "01048", "grams": 230 }, { "foodId": "11195", "grams": 30 }, { "foodId": "06268", "grams": 20 }, { "foodId": "09004", "grams": 2 }, { "foodId": "06226", "grams": 10 }],
-      "seasonings": [{ "foodId": "17024", "grams": 175 }, { "foodId": "17007", "grams": 17.5 }, { "foodId": "14016", "grams": 12.5 }] },
-    { "id": "menu:hamburger", "name": "ハンバーガー", "aliases": ["バーガー", "マック", "マクド"], "category": "ファストフード", "servings": 1,
-      "ingredients": [{ "foodId": "01034", "grams": 50 }, { "foodId": "11272", "grams": 40 }, { "foodId": "06153", "grams": 5 }, { "foodId": "06070", "grams": 5 }],
-      "seasonings": [{ "foodId": "17036", "grams": 8 }] },
-    { "id": "menu:cheeseburger", "name": "チーズバーガー", "aliases": ["バーガー", "マック", "マクド"], "category": "ファストフード", "servings": 1,
-      "ingredients": [{ "foodId": "01034", "grams": 50 }, { "foodId": "11272", "grams": 40 }, { "foodId": "13040", "grams": 15 }, { "foodId": "06153", "grams": 5 }, { "foodId": "06070", "grams": 5 }],
-      "seasonings": [{ "foodId": "17036", "grams": 8 }] },
-    { "id": "menu:fries-m", "name": "フライドポテト（Mサイズ相当）", "aliases": ["ポテト", "マック", "マクド"], "category": "ファストフード", "servings": 1,
-      "ingredients": [{ "foodId": "02020", "grams": 135 }], "seasonings": [{ "foodId": "17014", "grams": 0.8 }] },
-    { "id": "menu:nuggets-5", "name": "チキンナゲット 5個", "aliases": ["ナゲット", "マック", "マクド"], "category": "ファストフード", "servings": 1,
-      "ingredients": [{ "foodId": "11292", "grams": 90 }] },
-    { "id": "menu:cola-m", "name": "コーラ（Mサイズ相当）", "aliases": ["コーラ", "ジュース"], "category": "ファストフード", "servings": 1,
-      "ingredients": [{ "foodId": "16053", "grams": 330 }] },
-    { "id": "menu:makunouchi", "name": "幕の内弁当（コンビニ）", "aliases": ["弁当", "べんとう", "コンビニ弁当"], "category": "コンビニ", "servings": 1,
-      "ingredients": [{ "foodId": "01088", "grams": 200 }, { "foodId": "10136", "grams": 40 }, { "foodId": "18054", "grams": 40 }, { "foodId": "12018", "grams": 30 }, { "foodId": "18035", "grams": 50 }, { "foodId": "06138", "grams": 8 }] },
-    { "id": "menu:karaage-bento", "name": "から揚げ弁当（コンビニ）", "aliases": ["弁当", "唐揚げ弁当", "からあげ弁当", "コンビニ弁当"], "category": "コンビニ", "servings": 1,
-      "ingredients": [{ "foodId": "01088", "grams": 250 }, { "foodId": "18054", "grams": 120 }, { "foodId": "06061", "grams": 20 }, { "foodId": "06138", "grams": 8 }] },
-    { "id": "menu:nori-bento", "name": "のり弁当（コンビニ）", "aliases": ["弁当", "のり弁", "コンビニ弁当"], "category": "コンビニ", "servings": 1,
-      "ingredients": [{ "foodId": "01088", "grams": 250 }, { "foodId": "09004", "grams": 3 }, { "foodId": "18021", "grams": 60 }, { "foodId": "10381", "grams": 30 }, { "foodId": "18033", "grams": 30 }, { "foodId": "06138", "grams": 8 }],
-      "seasonings": [{ "foodId": "17007", "grams": 5 }] },
-    { "id": "menu:gyudon", "name": "牛丼（並盛）", "aliases": ["牛丼", "ぎゅうどん"], "category": "外食", "servings": 1,
-      "ingredients": [{ "foodId": "01088", "grams": 250 }, { "foodId": "18031", "grams": 120 }] },
-    { "id": "menu:onigiri-salmon", "name": "おにぎり（鮭）", "aliases": ["おにぎり", "鮭おにぎり"], "category": "コンビニ", "servings": 1,
-      "ingredients": [{ "foodId": "01111", "grams": 100 }, { "foodId": "10136", "grams": 12 }] },
-    { "id": "menu:onigiri-tunamayo", "name": "おにぎり（ツナマヨ）", "aliases": ["おにぎり", "ツナマヨ"], "category": "コンビニ", "servings": 1,
-      "ingredients": [{ "foodId": "01111", "grams": 100 }, { "foodId": "10263", "grams": 15 }], "seasonings": [{ "foodId": "17042", "grams": 8 }] },
-    { "id": "menu:sandwich-mix", "name": "ミックスサンド（コンビニ）", "aliases": ["サンドイッチ", "サンド"], "category": "コンビニ", "servings": 1,
-      "ingredients": [{ "foodId": "01026", "grams": 60 }, { "foodId": "11176", "grams": 15 }, { "foodId": "12004", "grams": 25 }, { "foodId": "06312", "grams": 10 }], "seasonings": [{ "foodId": "17042", "grams": 8 }] },
-    { "id": "menu:salad-chicken", "name": "サラダチキン", "aliases": ["サラダチキン", "鶏むね"], "category": "コンビニ", "servings": 1,
-      "ingredients": [{ "foodId": "11288", "grams": 100 }], "seasonings": [{ "foodId": "17014", "grams": 1.0 }] },
-    { "id": "menu:cup-noodle", "name": "カップめん（しょうゆ・スープまで）", "aliases": ["カップラーメン", "カップ麺", "カップめん"], "category": "コンビニ", "servings": 1,
-      "ingredients": [{ "foodId": "01200", "grams": 400 }] },
-    { "id": "menu:miso-soup", "name": "みそ汁", "aliases": ["味噌汁", "みそしる"], "category": "定番", "servings": 1,
-      "ingredients": [{ "foodId": "04033", "grams": 20 }, { "foodId": "09041", "grams": 5 }], "seasonings": [{ "foodId": "17021", "grams": 150 }, { "foodId": "17045", "grams": 12 }] },
-    { "id": "menu:melonpan", "name": "メロンパン", "aliases": ["菓子パン"], "category": "コンビニ", "servings": 1,
-      "ingredients": [{ "foodId": "15132", "grams": 100 }] }
+    {
+      "id": "menu:ramen-tonkotsu",
+      "name": "ラーメン（豚骨しょうゆ・外食）",
+      "aliases": [
+        "ラーメン",
+        "家系ラーメン",
+        "とんこつラーメン",
+        "らーめん"
+      ],
+      "category": "外食",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01048",
+          "grams": 230
+        },
+        {
+          "foodId": "11195",
+          "grams": 30
+        },
+        {
+          "foodId": "06268",
+          "grams": 20
+        },
+        {
+          "foodId": "09004",
+          "grams": 2
+        },
+        {
+          "foodId": "06226",
+          "grams": 10
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17024",
+          "grams": 350,
+          "label": "スープ（鶏がらだし）"
+        },
+        {
+          "foodId": "17007",
+          "grams": 35,
+          "label": "しょうゆだれ"
+        },
+        {
+          "foodId": "14016",
+          "grams": 25,
+          "label": "背脂・香味油"
+        }
+      ]
+    },
+    {
+      "id": "menu:ramen-tonkotsu-nosoup",
+      "name": "ラーメン（豚骨しょうゆ・スープ半分残す）",
+      "aliases": [
+        "ラーメン スープ残す"
+      ],
+      "category": "外食",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01048",
+          "grams": 230
+        },
+        {
+          "foodId": "11195",
+          "grams": 30
+        },
+        {
+          "foodId": "06268",
+          "grams": 20
+        },
+        {
+          "foodId": "09004",
+          "grams": 2
+        },
+        {
+          "foodId": "06226",
+          "grams": 10
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17024",
+          "grams": 175
+        },
+        {
+          "foodId": "17007",
+          "grams": 17.5
+        },
+        {
+          "foodId": "14016",
+          "grams": 12.5
+        }
+      ]
+    },
+    {
+      "id": "menu:hamburger",
+      "name": "ハンバーガー",
+      "aliases": [
+        "バーガー",
+        "マック",
+        "マクド"
+      ],
+      "category": "ファストフード",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01034",
+          "grams": 50
+        },
+        {
+          "foodId": "11272",
+          "grams": 40
+        },
+        {
+          "foodId": "06153",
+          "grams": 5
+        },
+        {
+          "foodId": "06070",
+          "grams": 5
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17036",
+          "grams": 8
+        }
+      ]
+    },
+    {
+      "id": "menu:cheeseburger",
+      "name": "チーズバーガー",
+      "aliases": [
+        "バーガー",
+        "マック",
+        "マクド"
+      ],
+      "category": "ファストフード",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01034",
+          "grams": 50
+        },
+        {
+          "foodId": "11272",
+          "grams": 40
+        },
+        {
+          "foodId": "13040",
+          "grams": 15
+        },
+        {
+          "foodId": "06153",
+          "grams": 5
+        },
+        {
+          "foodId": "06070",
+          "grams": 5
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17036",
+          "grams": 8
+        }
+      ]
+    },
+    {
+      "id": "menu:fries-m",
+      "name": "フライドポテト（Mサイズ相当）",
+      "aliases": [
+        "ポテト",
+        "マック",
+        "マクド"
+      ],
+      "category": "ファストフード",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "02020",
+          "grams": 135
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17014",
+          "grams": 0.8
+        }
+      ]
+    },
+    {
+      "id": "menu:nuggets-5",
+      "name": "チキンナゲット 5個",
+      "aliases": [
+        "ナゲット",
+        "マック",
+        "マクド"
+      ],
+      "category": "ファストフード",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "11292",
+          "grams": 90
+        }
+      ]
+    },
+    {
+      "id": "menu:cola-m",
+      "name": "コーラ（Mサイズ相当）",
+      "aliases": [
+        "コーラ",
+        "ジュース"
+      ],
+      "category": "ファストフード",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "16053",
+          "grams": 330
+        }
+      ]
+    },
+    {
+      "id": "menu:makunouchi",
+      "name": "幕の内弁当（コンビニ）",
+      "aliases": [
+        "弁当",
+        "べんとう",
+        "コンビニ弁当"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01088",
+          "grams": 200
+        },
+        {
+          "foodId": "10136",
+          "grams": 40
+        },
+        {
+          "foodId": "18054",
+          "grams": 40
+        },
+        {
+          "foodId": "12018",
+          "grams": 30
+        },
+        {
+          "foodId": "18035",
+          "grams": 50
+        },
+        {
+          "foodId": "06138",
+          "grams": 8
+        }
+      ]
+    },
+    {
+      "id": "menu:karaage-bento",
+      "name": "から揚げ弁当（コンビニ）",
+      "aliases": [
+        "弁当",
+        "唐揚げ弁当",
+        "からあげ弁当",
+        "コンビニ弁当"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01088",
+          "grams": 250
+        },
+        {
+          "foodId": "18054",
+          "grams": 120
+        },
+        {
+          "foodId": "06061",
+          "grams": 20
+        },
+        {
+          "foodId": "06138",
+          "grams": 8
+        }
+      ]
+    },
+    {
+      "id": "menu:nori-bento",
+      "name": "のり弁当（コンビニ）",
+      "aliases": [
+        "弁当",
+        "のり弁",
+        "コンビニ弁当"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01088",
+          "grams": 250
+        },
+        {
+          "foodId": "09004",
+          "grams": 3
+        },
+        {
+          "foodId": "18021",
+          "grams": 60
+        },
+        {
+          "foodId": "10381",
+          "grams": 30
+        },
+        {
+          "foodId": "18033",
+          "grams": 30
+        },
+        {
+          "foodId": "06138",
+          "grams": 8
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17007",
+          "grams": 5
+        }
+      ]
+    },
+    {
+      "id": "menu:gyudon",
+      "name": "牛丼（並盛）",
+      "aliases": [
+        "牛丼",
+        "ぎゅうどん"
+      ],
+      "category": "外食",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01088",
+          "grams": 250
+        },
+        {
+          "foodId": "18031",
+          "grams": 120
+        }
+      ]
+    },
+    {
+      "id": "menu:onigiri-salmon",
+      "name": "おにぎり（鮭）",
+      "aliases": [
+        "おにぎり",
+        "鮭おにぎり"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01111",
+          "grams": 100
+        },
+        {
+          "foodId": "10136",
+          "grams": 12
+        }
+      ]
+    },
+    {
+      "id": "menu:onigiri-tunamayo",
+      "name": "おにぎり（ツナマヨ）",
+      "aliases": [
+        "おにぎり",
+        "ツナマヨ"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01111",
+          "grams": 100
+        },
+        {
+          "foodId": "10263",
+          "grams": 15
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17042",
+          "grams": 8
+        }
+      ]
+    },
+    {
+      "id": "menu:sandwich-mix",
+      "name": "ミックスサンド（コンビニ）",
+      "aliases": [
+        "サンドイッチ",
+        "サンド"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01026",
+          "grams": 60
+        },
+        {
+          "foodId": "11176",
+          "grams": 15
+        },
+        {
+          "foodId": "12004",
+          "grams": 25
+        },
+        {
+          "foodId": "06312",
+          "grams": 10
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17042",
+          "grams": 8
+        }
+      ]
+    },
+    {
+      "id": "menu:salad-chicken",
+      "name": "サラダチキン",
+      "aliases": [
+        "サラダチキン",
+        "鶏むね"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "11288",
+          "grams": 100
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17014",
+          "grams": 1.0
+        }
+      ]
+    },
+    {
+      "id": "menu:cup-noodle",
+      "name": "カップめん（しょうゆ・スープまで）",
+      "aliases": [
+        "カップラーメン",
+        "カップ麺",
+        "カップめん"
+      ],
+      "category": "カップ麺",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01200",
+          "grams": 400
+        }
+      ]
+    },
+    {
+      "id": "menu:miso-soup",
+      "name": "みそ汁",
+      "aliases": [
+        "味噌汁",
+        "みそしる"
+      ],
+      "category": "定番",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "04033",
+          "grams": 20
+        },
+        {
+          "foodId": "09041",
+          "grams": 5
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17021",
+          "grams": 150
+        },
+        {
+          "foodId": "17045",
+          "grams": 12
+        }
+      ]
+    },
+    {
+      "id": "menu:melonpan",
+      "name": "メロンパン",
+      "aliases": [
+        "菓子パン"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "15132",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "menu:cup-shoyu-regular",
+      "name": "カップラーメン しょうゆ味（レギュラー）",
+      "aliases": [
+        "カップヌードル",
+        "カップラーメン",
+        "カップ麺",
+        "カップめん",
+        "しょうゆ"
+      ],
+      "category": "カップ麺",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01191",
+          "grams": 78
+        }
+      ]
+    },
+    {
+      "id": "menu:cup-shoyu-big",
+      "name": "カップラーメン しょうゆ味（ビッグ・大盛り）",
+      "aliases": [
+        "カップヌードルビッグ",
+        "スーパーカップ",
+        "カップ麺 大盛り",
+        "カップラーメン 大盛り"
+      ],
+      "category": "カップ麺",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01191",
+          "grams": 105
+        }
+      ]
+    },
+    {
+      "id": "menu:cup-shio",
+      "name": "カップラーメン 塩・シーフード味",
+      "aliases": [
+        "シーフードヌードル",
+        "カップヌードル シーフード",
+        "塩ラーメン カップ",
+        "カップ麺"
+      ],
+      "category": "カップ麺",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01193",
+          "grams": 75
+        }
+      ]
+    },
+    {
+      "id": "menu:cup-nonfry",
+      "name": "カップラーメン ノンフライ麺（太麺系）",
+      "aliases": [
+        "ラ王",
+        "麺づくり",
+        "ノンフライ",
+        "カップ麺"
+      ],
+      "category": "カップ麺",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01061",
+          "grams": 95
+        }
+      ]
+    },
+    {
+      "id": "menu:cup-wafu-udon",
+      "name": "カップうどん（きつね）",
+      "aliases": [
+        "赤いきつね",
+        "どん兵衛",
+        "どんべえ",
+        "きつねうどん",
+        "カップうどん"
+      ],
+      "category": "カップ麺",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01062",
+          "grams": 96
+        }
+      ]
+    },
+    {
+      "id": "menu:cup-wafu-soba",
+      "name": "カップそば（天ぷら）",
+      "aliases": [
+        "緑のたぬき",
+        "どん兵衛 天ぷらそば",
+        "天ぷらそば",
+        "カップそば"
+      ],
+      "category": "カップ麺",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01062",
+          "grams": 101
+        }
+      ]
+    },
+    {
+      "id": "menu:cup-yakisoba",
+      "name": "カップ焼きそば（レギュラー）",
+      "aliases": [
+        "UFO",
+        "ユーフォー",
+        "一平ちゃん",
+        "やきそば弁当",
+        "カップ焼きそば",
+        "焼きそば"
+      ],
+      "category": "カップ麺",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01060",
+          "grams": 110
+        }
+      ]
+    },
+    {
+      "id": "menu:cup-yakisoba-big",
+      "name": "カップ焼きそば（大盛り）",
+      "aliases": [
+        "ペヤング",
+        "ペヤング 大盛り",
+        "UFO 大盛り",
+        "カップ焼きそば 大盛り"
+      ],
+      "category": "カップ麺",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01060",
+          "grams": 150
+        }
+      ]
+    },
+    {
+      "id": "menu:seven-karaage",
+      "name": "から揚げ弁当（セブン-イレブン風）",
+      "aliases": [
+        "セブン",
+        "セブンイレブン",
+        "セブン 弁当",
+        "からあげ弁当",
+        "コンビニ弁当"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01088",
+          "grams": 230
+        },
+        {
+          "foodId": "18054",
+          "grams": 110
+        },
+        {
+          "foodId": "06061",
+          "grams": 15
+        },
+        {
+          "foodId": "12018",
+          "grams": 20
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17042",
+          "grams": 5
+        }
+      ],
+      "shop": "セブン-イレブン"
+    },
+    {
+      "id": "menu:seven-makunouchi",
+      "name": "幕の内弁当（セブン-イレブン風）",
+      "aliases": [
+        "セブン",
+        "セブンイレブン",
+        "セブン 弁当",
+        "幕の内",
+        "コンビニ弁当"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01088",
+          "grams": 200
+        },
+        {
+          "foodId": "10136",
+          "grams": 35
+        },
+        {
+          "foodId": "18054",
+          "grams": 40
+        },
+        {
+          "foodId": "12018",
+          "grams": 25
+        },
+        {
+          "foodId": "18035",
+          "grams": 50
+        },
+        {
+          "foodId": "06138",
+          "grams": 6
+        }
+      ],
+      "shop": "セブン-イレブン"
+    },
+    {
+      "id": "menu:seven-napolitan",
+      "name": "ナポリタン（セブン-イレブン風）",
+      "aliases": [
+        "セブン",
+        "セブンイレブン",
+        "パスタ",
+        "スパゲッティ",
+        "ナポリタン"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01064",
+          "grams": 280
+        },
+        {
+          "foodId": "11186",
+          "grams": 30
+        },
+        {
+          "foodId": "06153",
+          "grams": 30
+        },
+        {
+          "foodId": "06245",
+          "grams": 10
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17036",
+          "grams": 45
+        },
+        {
+          "foodId": "14006",
+          "grams": 8
+        }
+      ],
+      "shop": "セブン-イレブン"
+    },
+    {
+      "id": "menu:seven-shogayaki",
+      "name": "豚しょうが焼き弁当（セブン-イレブン風）",
+      "aliases": [
+        "セブン",
+        "セブンイレブン",
+        "しょうが焼き",
+        "生姜焼き弁当",
+        "コンビニ弁当"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01088",
+          "grams": 230
+        },
+        {
+          "foodId": "11124",
+          "grams": 90
+        },
+        {
+          "foodId": "06153",
+          "grams": 30
+        },
+        {
+          "foodId": "06061",
+          "grams": 20
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17007",
+          "grams": 10
+        },
+        {
+          "foodId": "14006",
+          "grams": 4
+        }
+      ],
+      "shop": "セブン-イレブン"
+    },
+    {
+      "id": "menu:lawson-karaagekun",
+      "name": "からあげクン風 チキン（5個）",
+      "aliases": [
+        "ローソン",
+        "からあげクン",
+        "からあげくん",
+        "ホットスナック"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "11289",
+          "grams": 100
+        }
+      ],
+      "shop": "ローソン"
+    },
+    {
+      "id": "menu:lawson-nori",
+      "name": "のり弁当（ローソン風）",
+      "aliases": [
+        "ローソン",
+        "ローソン 弁当",
+        "のり弁",
+        "コンビニ弁当"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01088",
+          "grams": 250
+        },
+        {
+          "foodId": "09004",
+          "grams": 3
+        },
+        {
+          "foodId": "18021",
+          "grams": 60
+        },
+        {
+          "foodId": "10381",
+          "grams": 30
+        },
+        {
+          "foodId": "18033",
+          "grams": 30
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17007",
+          "grams": 5
+        }
+      ],
+      "shop": "ローソン"
+    },
+    {
+      "id": "menu:lawson-hamburg",
+      "name": "ハンバーグ弁当（ローソン風）",
+      "aliases": [
+        "ローソン",
+        "ローソン 弁当",
+        "ハンバーグ",
+        "コンビニ弁当"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01088",
+          "grams": 220
+        },
+        {
+          "foodId": "18050",
+          "grams": 120
+        },
+        {
+          "foodId": "11307",
+          "grams": 15
+        },
+        {
+          "foodId": "06215",
+          "grams": 15
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17002",
+          "grams": 15
+        }
+      ],
+      "shop": "ローソン"
+    },
+    {
+      "id": "menu:lawson-oyako",
+      "name": "親子丼（ローソン風）",
+      "aliases": [
+        "ローソン",
+        "親子丼",
+        "どんぶり",
+        "コンビニ弁当"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01088",
+          "grams": 250
+        },
+        {
+          "foodId": "18030",
+          "grams": 170
+        }
+      ],
+      "shop": "ローソン"
+    },
+    {
+      "id": "menu:seico-katsudon",
+      "name": "カツ丼（セイコーマート ホットシェフ風）",
+      "aliases": [
+        "セイコーマート",
+        "セコマ",
+        "ホットシェフ",
+        "カツ丼",
+        "かつ丼"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01088",
+          "grams": 280
+        },
+        {
+          "foodId": "11276",
+          "grams": 90
+        },
+        {
+          "foodId": "12004",
+          "grams": 50
+        },
+        {
+          "foodId": "06153",
+          "grams": 30
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17007",
+          "grams": 12
+        },
+        {
+          "foodId": "17024",
+          "grams": 40
+        }
+      ],
+      "shop": "セイコーマート"
+    },
+    {
+      "id": "menu:seico-chicken",
+      "name": "フライドチキン（セイコーマート ホットシェフ風）",
+      "aliases": [
+        "セイコーマート",
+        "セコマ",
+        "ホットシェフ",
+        "フライドチキン",
+        "チキン"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "11289",
+          "grams": 110
+        }
+      ],
+      "shop": "セイコーマート"
+    },
+    {
+      "id": "menu:seico-zangi",
+      "name": "ザンギ弁当（セイコーマート風）",
+      "aliases": [
+        "セイコーマート",
+        "セコマ",
+        "ザンギ",
+        "からあげ弁当",
+        "コンビニ弁当"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01088",
+          "grams": 250
+        },
+        {
+          "foodId": "11289",
+          "grams": 120
+        },
+        {
+          "foodId": "06061",
+          "grams": 20
+        }
+      ],
+      "shop": "セイコーマート"
+    },
+    {
+      "id": "menu:seico-yakisoba",
+      "name": "焼きそば弁当（セイコーマート風）",
+      "aliases": [
+        "セイコーマート",
+        "セコマ",
+        "焼きそば"
+      ],
+      "category": "コンビニ",
+      "servings": 1,
+      "ingredients": [
+        {
+          "foodId": "01048",
+          "grams": 220
+        },
+        {
+          "foodId": "11277",
+          "grams": 30
+        },
+        {
+          "foodId": "06061",
+          "grams": 60
+        },
+        {
+          "foodId": "06153",
+          "grams": 20
+        }
+      ],
+      "seasonings": [
+        {
+          "foodId": "17002",
+          "grams": 30
+        },
+        {
+          "foodId": "14006",
+          "grams": 8
+        }
+      ],
+      "shop": "セイコーマート"
+    }
+  ],
+  "shops": [
+    "セブン-イレブン",
+    "ローソン",
+    "セイコーマート"
   ]
 }

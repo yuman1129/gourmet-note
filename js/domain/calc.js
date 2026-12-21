@@ -83,3 +83,17 @@ export function addDays(dateKey, days) {
   const [y, m, d] = dateKey.split('-').map(Number);
   return toDateKey(new Date(y, m - 1, d + days));
 }
+
+/**
+ * 飲み物からとった水分（mL）。水の記録と、飲み物の食品（1g ≒ 1mL とみなす）を合計する
+ * @param {Array} entries その日の記録
+ * @param {(foodId: string) => boolean} isDrink 飲み物かどうか
+ */
+export function fluidIntake(entries, isDrink) {
+  let ml = 0;
+  for (const e of entries) {
+    if (e.ref.type === 'water') ml += e.ml ?? 0;
+    else if (e.ref.type === 'food' && isDrink(e.ref.id)) ml += e.grams ?? 0;
+  }
+  return Math.round(ml);
+}

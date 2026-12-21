@@ -1,707 +1,100 @@
 {
- "note": "よく食べる食品と1人前の目安量。目安量はアプリ作者が設定した参考値で、記録時に変更できます。",
- "items": [
-  {
-   "id": "01088",
-   "name": "ごはん",
-   "portion": "茶碗1杯",
-   "grams": 150,
-   "aliases": [
-    "白米",
-    "ご飯",
-    "ライス",
-    "米"
-   ],
-   "role": "staple"
-  },
-  {
-   "id": "01085",
-   "name": "玄米ごはん",
-   "portion": "茶碗1杯",
-   "grams": 150,
-   "aliases": [
-    "玄米"
-   ],
-   "role": "staple"
-  },
-  {
-   "id": "01111",
-   "name": "おにぎり",
-   "portion": "1個",
-   "grams": 100,
-   "aliases": [
-    "おむすび"
-   ],
-   "role": "staple"
-  },
-  {
-   "id": "01026",
-   "name": "食パン",
-   "portion": "6枚切り1枚",
-   "grams": 60,
-   "aliases": [
-    "パン",
-    "トースト"
-   ],
-   "role": "staple"
-  },
-  {
-   "id": "01039",
-   "name": "うどん（ゆで）",
-   "portion": "1玉",
-   "grams": 230,
-   "aliases": [
-    "うどん"
-   ],
-   "role": "staple"
-  },
-  {
-   "id": "01128",
-   "name": "そば（ゆで）",
-   "portion": "1玉",
-   "grams": 200,
-   "aliases": [
-    "蕎麦"
-   ],
-   "role": "staple"
-  },
-  {
-   "id": "01064",
-   "name": "スパゲッティ（ゆで）",
-   "portion": "1人前",
-   "grams": 250,
-   "aliases": [
-    "パスタ"
-   ],
-   "role": "staple"
-  },
-  {
-   "id": "01048",
-   "name": "中華めん（ゆで）",
-   "portion": "1玉",
-   "grams": 230,
-   "aliases": [
-    "ラーメンの麺",
-    "中華麺"
-   ],
-   "role": "staple"
-  },
-  {
-   "id": "01004",
-   "name": "オートミール",
-   "portion": "1食",
-   "grams": 30,
-   "aliases": [
-    "オーツ"
-   ],
-   "role": "staple"
-  },
-  {
-   "id": "12004",
-   "name": "卵",
-   "portion": "1個",
-   "grams": 50,
-   "aliases": [
-    "たまご",
-    "玉子",
-    "鶏卵",
-    "生卵"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "04046",
-   "name": "納豆",
-   "portion": "1パック",
-   "grams": 45,
-   "aliases": [
-    "なっとう"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "04032",
-   "name": "木綿豆腐",
-   "portion": "1/3丁",
-   "grams": 100,
-   "aliases": [
-    "豆腐",
-    "とうふ"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "04033",
-   "name": "絹ごし豆腐",
-   "portion": "1/3丁",
-   "grams": 100,
-   "aliases": [
-    "豆腐",
-    "とうふ"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "04039",
-   "name": "厚揚げ",
-   "portion": "1/2枚",
-   "grams": 100,
-   "aliases": [
-    "生揚げ",
-    "あつあげ"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "04052",
-   "name": "豆乳",
-   "portion": "コップ1杯",
-   "grams": 200,
-   "aliases": [
-    "とうにゅう"
-   ],
-   "role": "dairy"
-  },
-  {
-   "id": "13003",
-   "name": "牛乳",
-   "portion": "コップ1杯",
-   "grams": 200,
-   "aliases": [
-    "ミルク",
-    "ぎゅうにゅう"
-   ],
-   "role": "dairy"
-  },
-  {
-   "id": "13025",
-   "name": "ヨーグルト（無糖）",
-   "portion": "1カップ",
-   "grams": 100,
-   "aliases": [
-    "ヨーグルト"
-   ],
-   "role": "dairy"
-  },
-  {
-   "id": "13040",
-   "name": "プロセスチーズ",
-   "portion": "1個",
-   "grams": 20,
-   "aliases": [
-    "チーズ"
-   ],
-   "role": "dairy"
-  },
-  {
-   "id": "11221",
-   "name": "鶏もも肉",
-   "portion": "1人前",
-   "grams": 100,
-   "aliases": [
-    "とりもも",
-    "鶏肉",
-    "チキン"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "11220",
-   "name": "鶏むね肉（皮なし）",
-   "portion": "1人前",
-   "grams": 100,
-   "aliases": [
-    "とりむね",
-    "鶏胸肉",
-    "鶏肉",
-    "チキン"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "11227",
-   "name": "ささみ",
-   "portion": "1本",
-   "grams": 50,
-   "aliases": [
-    "ササミ",
-    "鶏肉"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "11123",
-   "name": "豚ロース",
-   "portion": "1人前",
-   "grams": 100,
-   "aliases": [
-    "豚肉",
-    "ぶたにく"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "11163",
-   "name": "豚ひき肉",
-   "portion": "1人前",
-   "grams": 80,
-   "aliases": [
-    "ひき肉",
-    "挽肉"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "11232",
-   "name": "鶏レバー",
-   "portion": "1人前",
-   "grams": 50,
-   "aliases": [
-    "レバー"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "10136",
-   "name": "鮭（焼き）",
-   "portion": "1切れ",
-   "grams": 80,
-   "aliases": [
-    "さけ",
-    "サーモン",
-    "焼き鮭",
-    "焼鮭"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "10156",
-   "name": "さば（焼き）",
-   "portion": "1切れ",
-   "grams": 80,
-   "aliases": [
-    "鯖",
-    "サバ",
-    "焼きさば"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "10263",
-   "name": "ツナ缶（油漬）",
-   "portion": "1缶",
-   "grams": 70,
-   "aliases": [
-    "ツナ",
-    "シーチキン"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "10055",
-   "name": "しらす干し",
-   "portion": "大さじ2",
-   "grams": 10,
-   "aliases": [
-    "しらす"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "10174",
-   "name": "さんま（焼き）",
-   "portion": "1尾",
-   "grams": 100,
-   "aliases": [
-    "秋刀魚",
-    "サンマ"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "06264",
-   "name": "ブロッコリー（ゆで）",
-   "portion": "小房5個",
-   "grams": 60,
-   "aliases": [
-    "ぶろっこりー"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "06268",
-   "name": "ほうれん草（ゆで）",
-   "portion": "小鉢1杯",
-   "grams": 70,
-   "aliases": [
-    "ほうれんそう",
-    "おひたし"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "06087",
-   "name": "小松菜（ゆで）",
-   "portion": "小鉢1杯",
-   "grams": 70,
-   "aliases": [
-    "こまつな"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "06061",
-   "name": "キャベツ",
-   "portion": "葉1枚",
-   "grams": 50,
-   "aliases": [
-    "きゃべつ",
-    "千切りキャベツ"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "06182",
-   "name": "トマト",
-   "portion": "1/2個",
-   "grams": 100,
-   "aliases": [
-    "とまと"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "06183",
-   "name": "ミニトマト",
-   "portion": "5個",
-   "grams": 50,
-   "aliases": [
-    "プチトマト"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "06214",
-   "name": "にんじん",
-   "portion": "1/3本",
-   "grams": 50,
-   "aliases": [
-    "人参",
-    "ニンジン"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "06153",
-   "name": "たまねぎ",
-   "portion": "1/4個",
-   "grams": 50,
-   "aliases": [
-    "玉ねぎ",
-    "タマネギ"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "06049",
-   "name": "かぼちゃ（ゆで）",
-   "portion": "3切れ",
-   "grams": 80,
-   "aliases": [
-    "南瓜",
-    "カボチャ"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "06245",
-   "name": "ピーマン",
-   "portion": "1個",
-   "grams": 30,
-   "aliases": [
-    "ぴーまん"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "06288",
-   "name": "大豆もやし（ゆで）",
-   "portion": "1/2袋",
-   "grams": 100,
-   "aliases": [
-    "もやし"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "06016",
-   "name": "枝豆（ゆで）",
-   "portion": "小鉢1杯",
-   "grams": 50,
-   "aliases": [
-    "えだまめ"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "08016",
-   "name": "しめじ",
-   "portion": "1/2パック",
-   "grams": 50,
-   "aliases": [
-    "ぶなしめじ",
-    "きのこ"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "09041",
-   "name": "わかめ（もどし）",
-   "portion": "小鉢1杯",
-   "grams": 20,
-   "aliases": [
-    "ワカメ"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "09051",
-   "name": "ひじき（ゆで）",
-   "portion": "小鉢1杯",
-   "grams": 30,
-   "aliases": [
-    "ヒジキ"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "02018",
-   "name": "じゃがいも（蒸し）",
-   "portion": "1個",
-   "grams": 120,
-   "aliases": [
-    "ジャガイモ",
-    "ポテト"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "02007",
-   "name": "さつまいも（蒸し）",
-   "portion": "1/2本",
-   "grams": 100,
-   "aliases": [
-    "サツマイモ",
-    "焼き芋"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "07107",
-   "name": "バナナ",
-   "portion": "1本",
-   "grams": 100,
-   "aliases": [
-    "ばなな"
-   ],
-   "role": "fruit"
-  },
-  {
-   "id": "07027",
-   "name": "みかん",
-   "portion": "1個",
-   "grams": 80,
-   "aliases": [
-    "ミカン",
-    "蜜柑"
-   ],
-   "role": "fruit"
-  },
-  {
-   "id": "07054",
-   "name": "キウイ",
-   "portion": "1個",
-   "grams": 85,
-   "aliases": [
-    "キウイフルーツ"
-   ],
-   "role": "fruit"
-  },
-  {
-   "id": "07148",
-   "name": "りんご",
-   "portion": "1/2個",
-   "grams": 120,
-   "aliases": [
-    "リンゴ",
-    "林檎"
-   ],
-   "role": "fruit"
-  },
-  {
-   "id": "05001",
-   "name": "アーモンド",
-   "portion": "10粒",
-   "grams": 15,
-   "aliases": [
-    "ナッツ"
-   ],
-   "role": "snack"
-  },
-  {
-   "id": "18028",
-   "name": "豚汁",
-   "portion": "1杯",
-   "grams": 200,
-   "aliases": [
-    "とん汁",
-    "ぶたじる"
-   ],
-   "role": "soup"
-  },
-  {
-   "id": "18036",
-   "name": "肉じゃが",
-   "portion": "1皿",
-   "grams": 200,
-   "aliases": [
-    "にくじゃが"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "18049",
-   "name": "麻婆豆腐",
-   "portion": "1皿",
-   "grams": 200,
-   "aliases": [
-    "マーボー豆腐"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "18040",
-   "name": "チキンカレー（ルー）",
-   "portion": "1皿",
-   "grams": 200,
-   "aliases": [
-    "カレー"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "18054",
-   "name": "唐揚げ",
-   "portion": "3個",
-   "grams": 100,
-   "aliases": [
-    "からあげ",
-    "から揚げ"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "18050",
-   "name": "ハンバーグ",
-   "portion": "1個",
-   "grams": 150,
-   "aliases": [
-    "はんばーぐ"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "18002",
-   "name": "餃子",
-   "portion": "5個",
-   "grams": 125,
-   "aliases": [
-    "ぎょうざ"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "18057",
-   "name": "チャーハン",
-   "portion": "1皿",
-   "grams": 250,
-   "aliases": [
-    "炒飯"
-   ],
-   "role": "set"
-  },
-  {
-   "id": "18037",
-   "name": "ひじきの煮物",
-   "portion": "小鉢1杯",
-   "grams": 50,
-   "aliases": [
-    "ひじき煮"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "18033",
-   "name": "きんぴらごぼう",
-   "portion": "小鉢1杯",
-   "grams": 50,
-   "aliases": [
-    "きんぴら"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "18039",
-   "name": "もやしのナムル",
-   "portion": "小鉢1杯",
-   "grams": 70,
-   "aliases": [
-    "ナムル"
-   ],
-   "role": "side"
-  },
-  {
-   "id": "18031",
-   "name": "牛丼の具",
-   "portion": "1人前",
-   "grams": 150,
-   "aliases": [
-    "牛丼",
-    "牛飯"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "18030",
-   "name": "親子丼の具",
-   "portion": "1人前",
-   "grams": 200,
-   "aliases": [
-    "親子丼"
-   ],
-   "role": "main"
-  },
-  {
-   "id": "17045",
-   "name": "みそ（淡色辛みそ）",
-   "portion": "大さじ1",
-   "grams": 18,
-   "aliases": [
-    "味噌",
-    "みそ汁"
-   ],
-   "role": "seasoning"
-  },
-  {
-   "id": "17007",
-   "name": "しょうゆ",
-   "portion": "大さじ1",
-   "grams": 18,
-   "aliases": [
-    "醤油",
-    "こいくちしょうゆ"
-   ],
-   "role": "seasoning"
-  }
- ]
+  "note": "よく食べる食品と1人前の目安量。目安量はアプリ作者が設定した参考値で、記録時に変更できます。",
+  "items": [
+    {"id": "01088", "name": "ごはん", "portion": "茶碗1杯", "grams": 150, "aliases": ["白米", "ご飯", "ライス", "米"], "role": "staple"},
+    {"id": "01085", "name": "玄米ごはん", "portion": "茶碗1杯", "grams": 150, "aliases": ["玄米"], "role": "staple"},
+    {"id": "01111", "name": "おにぎり", "portion": "1個", "grams": 100, "aliases": ["おむすび"], "role": "staple"},
+    {"id": "01026", "name": "食パン", "portion": "6枚切り1枚", "grams": 60, "aliases": ["パン", "トースト"], "role": "staple"},
+    {"id": "01039", "name": "うどん（ゆで）", "portion": "1玉", "grams": 230, "aliases": ["うどん"], "role": "staple"},
+    {"id": "01128", "name": "そば（ゆで）", "portion": "1玉", "grams": 200, "aliases": ["蕎麦"], "role": "staple"},
+    {"id": "01064", "name": "スパゲッティ（ゆで）", "portion": "1人前", "grams": 250, "aliases": ["パスタ"], "role": "staple"},
+    {"id": "01048", "name": "中華めん（ゆで）", "portion": "1玉", "grams": 230, "aliases": ["ラーメンの麺", "中華麺"], "role": "staple"},
+    {"id": "01004", "name": "オートミール", "portion": "1食", "grams": 30, "aliases": ["オーツ"], "role": "staple"},
+    {"id": "12004", "name": "卵", "portion": "1個", "grams": 50, "aliases": ["たまご", "玉子", "鶏卵", "生卵"], "role": "main"},
+    {"id": "04046", "name": "納豆", "portion": "1パック", "grams": 45, "aliases": ["なっとう"], "role": "main"},
+    {"id": "04032", "name": "木綿豆腐", "portion": "1/3丁", "grams": 100, "aliases": ["豆腐", "とうふ"], "role": "main"},
+    {"id": "04033", "name": "絹ごし豆腐", "portion": "1/3丁", "grams": 100, "aliases": ["豆腐", "とうふ"], "role": "main"},
+    {"id": "04039", "name": "厚揚げ", "portion": "1/2枚", "grams": 100, "aliases": ["生揚げ", "あつあげ"], "role": "main"},
+    {"id": "04052", "name": "豆乳", "portion": "コップ1杯", "grams": 200, "aliases": ["とうにゅう"], "role": "dairy"},
+    {"id": "13003", "name": "牛乳", "portion": "コップ1杯", "grams": 200, "aliases": ["ミルク", "ぎゅうにゅう"], "role": "dairy"},
+    {"id": "13025", "name": "ヨーグルト（無糖）", "portion": "1カップ", "grams": 100, "aliases": ["ヨーグルト"], "role": "dairy"},
+    {"id": "13040", "name": "プロセスチーズ", "portion": "1個", "grams": 20, "aliases": ["チーズ"], "role": "dairy"},
+    {"id": "11221", "name": "鶏もも肉", "portion": "1人前", "grams": 100, "aliases": ["とりもも", "鶏肉", "チキン"], "role": "main"},
+    {"id": "11220", "name": "鶏むね肉（皮なし）", "portion": "1人前", "grams": 100, "aliases": ["とりむね", "鶏胸肉", "鶏肉", "チキン"], "role": "main"},
+    {"id": "11227", "name": "ささみ", "portion": "1本", "grams": 50, "aliases": ["ササミ", "鶏肉"], "role": "main"},
+    {"id": "11123", "name": "豚ロース", "portion": "1人前", "grams": 100, "aliases": ["豚肉", "ぶたにく"], "role": "main"},
+    {"id": "11163", "name": "豚ひき肉", "portion": "1人前", "grams": 80, "aliases": ["ひき肉", "挽肉"], "role": "main"},
+    {"id": "11232", "name": "鶏レバー", "portion": "1人前", "grams": 50, "aliases": ["レバー"], "role": "main"},
+    {"id": "10136", "name": "鮭（焼き）", "portion": "1切れ", "grams": 80, "aliases": ["さけ", "サーモン", "焼き鮭", "焼鮭"], "role": "main"},
+    {"id": "10156", "name": "さば（焼き）", "portion": "1切れ", "grams": 80, "aliases": ["鯖", "サバ", "焼きさば"], "role": "main"},
+    {"id": "10263", "name": "ツナ缶（油漬）", "portion": "1缶", "grams": 70, "aliases": ["ツナ", "シーチキン"], "role": "main"},
+    {"id": "10055", "name": "しらす干し", "portion": "大さじ2", "grams": 10, "aliases": ["しらす"], "role": "side"},
+    {"id": "10174", "name": "さんま（焼き）", "portion": "1尾", "grams": 100, "aliases": ["秋刀魚", "サンマ"], "role": "main"},
+    {"id": "06264", "name": "ブロッコリー（ゆで）", "portion": "小房5個", "grams": 60, "aliases": ["ぶろっこりー"], "role": "side"},
+    {"id": "06268", "name": "ほうれん草（ゆで）", "portion": "小鉢1杯", "grams": 70, "aliases": ["ほうれんそう", "おひたし"], "role": "side"},
+    {"id": "06087", "name": "小松菜（ゆで）", "portion": "小鉢1杯", "grams": 70, "aliases": ["こまつな"], "role": "side"},
+    {"id": "06061", "name": "キャベツ", "portion": "葉1枚", "grams": 50, "aliases": ["きゃべつ", "千切りキャベツ"], "role": "side"},
+    {"id": "06182", "name": "トマト", "portion": "1/2個", "grams": 100, "aliases": ["とまと"], "role": "side"},
+    {"id": "06183", "name": "ミニトマト", "portion": "5個", "grams": 50, "aliases": ["プチトマト"], "role": "side"},
+    {"id": "06214", "name": "にんじん", "portion": "1/3本", "grams": 50, "aliases": ["人参", "ニンジン"], "role": "side"},
+    {"id": "06153", "name": "たまねぎ", "portion": "1/4個", "grams": 50, "aliases": ["玉ねぎ", "タマネギ"], "role": "side"},
+    {"id": "06049", "name": "かぼちゃ（ゆで）", "portion": "3切れ", "grams": 80, "aliases": ["南瓜", "カボチャ"], "role": "side"},
+    {"id": "06245", "name": "ピーマン", "portion": "1個", "grams": 30, "aliases": ["ぴーまん"], "role": "side"},
+    {"id": "06288", "name": "大豆もやし（ゆで）", "portion": "1/2袋", "grams": 100, "aliases": ["もやし"], "role": "side"},
+    {"id": "06016", "name": "枝豆（ゆで）", "portion": "小鉢1杯", "grams": 50, "aliases": ["えだまめ"], "role": "side"},
+    {"id": "08016", "name": "しめじ", "portion": "1/2パック", "grams": 50, "aliases": ["ぶなしめじ", "きのこ"], "role": "side"},
+    {"id": "09041", "name": "わかめ（もどし）", "portion": "小鉢1杯", "grams": 20, "aliases": ["ワカメ"], "role": "side"},
+    {"id": "09051", "name": "ひじき（ゆで）", "portion": "小鉢1杯", "grams": 30, "aliases": ["ヒジキ"], "role": "side"},
+    {"id": "02018", "name": "じゃがいも（蒸し）", "portion": "1個", "grams": 120, "aliases": ["ジャガイモ", "ポテト"], "role": "side"},
+    {"id": "02007", "name": "さつまいも（蒸し）", "portion": "1/2本", "grams": 100, "aliases": ["サツマイモ", "焼き芋"], "role": "side"},
+    {"id": "07107", "name": "バナナ", "portion": "1本", "grams": 100, "aliases": ["ばなな"], "role": "fruit"},
+    {"id": "07027", "name": "みかん", "portion": "1個", "grams": 80, "aliases": ["ミカン", "蜜柑"], "role": "fruit"},
+    {"id": "07054", "name": "キウイ", "portion": "1個", "grams": 85, "aliases": ["キウイフルーツ"], "role": "fruit"},
+    {"id": "07148", "name": "りんご", "portion": "1/2個", "grams": 120, "aliases": ["リンゴ", "林檎"], "role": "fruit"},
+    {"id": "05001", "name": "アーモンド", "portion": "10粒", "grams": 15, "aliases": ["ナッツ"], "role": "snack"},
+    {"id": "18028", "name": "豚汁", "portion": "1杯", "grams": 200, "aliases": ["とん汁", "ぶたじる"], "role": "soup"},
+    {"id": "18036", "name": "肉じゃが", "portion": "1皿", "grams": 200, "aliases": ["にくじゃが"], "role": "main"},
+    {"id": "18049", "name": "麻婆豆腐", "portion": "1皿", "grams": 200, "aliases": ["マーボー豆腐"], "role": "main"},
+    {"id": "18040", "name": "チキンカレー（ルー）", "portion": "1皿", "grams": 200, "aliases": ["カレー"], "role": "main"},
+    {"id": "18054", "name": "唐揚げ", "portion": "3個", "grams": 100, "aliases": ["からあげ", "から揚げ"], "role": "main"},
+    {"id": "18050", "name": "ハンバーグ", "portion": "1個", "grams": 150, "aliases": ["はんばーぐ"], "role": "main"},
+    {"id": "18002", "name": "餃子", "portion": "5個", "grams": 125, "aliases": ["ぎょうざ"], "role": "main"},
+    {"id": "18057", "name": "チャーハン", "portion": "1皿", "grams": 250, "aliases": ["炒飯"], "role": "set"},
+    {"id": "18037", "name": "ひじきの煮物", "portion": "小鉢1杯", "grams": 50, "aliases": ["ひじき煮"], "role": "side"},
+    {"id": "18033", "name": "きんぴらごぼう", "portion": "小鉢1杯", "grams": 50, "aliases": ["きんぴら"], "role": "side"},
+    {"id": "18039", "name": "もやしのナムル", "portion": "小鉢1杯", "grams": 70, "aliases": ["ナムル"], "role": "side"},
+    {"id": "18031", "name": "牛丼の具", "portion": "1人前", "grams": 150, "aliases": ["牛丼", "牛飯"], "role": "main"},
+    {"id": "18030", "name": "親子丼の具", "portion": "1人前", "grams": 200, "aliases": ["親子丼"], "role": "main"},
+    {"id": "17045", "name": "みそ（淡色辛みそ）", "portion": "大さじ1", "grams": 18, "aliases": ["味噌", "みそ汁"], "role": "seasoning"},
+    {"id": "17007", "name": "しょうゆ", "portion": "大さじ1", "grams": 18, "aliases": ["醤油", "こいくちしょうゆ"], "role": "seasoning"},
+    {"id": "16037", "name": "緑茶（ペットボトル）", "portion": "1本", "grams": 500, "aliases": ["お茶", "緑茶", "ペットボトルのお茶", "おーいお茶", "綾鷹", "伊右衛門"], "role": "drink"},
+    {"id": "16055", "name": "麦茶", "portion": "コップ1杯", "grams": 200, "aliases": ["むぎ茶"], "role": "drink"},
+    {"id": "16042", "name": "ウーロン茶", "portion": "1本", "grams": 500, "aliases": ["烏龍茶"], "role": "drink"},
+    {"id": "16045", "name": "コーヒー（ブラック）", "portion": "カップ1杯", "grams": 150, "aliases": ["コーヒー", "ブラックコーヒー", "珈琲"], "role": "drink"},
+    {"id": "16047", "name": "缶コーヒー（ミルク・砂糖入り）", "portion": "1缶", "grams": 185, "aliases": ["缶コーヒー", "カフェオレ", "ボス", "ジョージア"], "role": "drink"},
+    {"id": "16044", "name": "紅茶（ストレート）", "portion": "カップ1杯", "grams": 150, "aliases": ["紅茶"], "role": "drink"},
+    {"id": "07042", "name": "オレンジジュース", "portion": "コップ1杯", "grams": 200, "aliases": ["ジュース", "オレンジ"], "role": "drink"},
+    {"id": "06185", "name": "トマトジュース", "portion": "1缶", "grams": 190, "aliases": ["野菜ジュース"], "role": "drink"},
+    {"id": "16057", "name": "スポーツドリンク", "portion": "1本", "grams": 500, "aliases": ["ポカリ", "ポカリスエット", "アクエリアス", "スポドリ"], "role": "drink"},
+    {"id": "16054", "name": "サイダー・炭酸飲料", "portion": "1本", "grams": 500, "aliases": ["炭酸", "サイダー", "三ツ矢サイダー", "ソーダ"], "role": "drink"},
+    {"id": "16053", "name": "コーラ", "portion": "1本", "grams": 500, "aliases": ["コカ・コーラ", "ペプシ"], "role": "drink"},
+    {"id": "13028", "name": "乳酸菌飲料", "portion": "1本", "grams": 65, "aliases": ["ヤクルト", "ジョア"], "role": "drink"},
+    {"id": "16006", "name": "ビール", "portion": "1缶", "grams": 350, "aliases": ["ビール", "お酒", "酒", "発泡酒"], "role": "drink"},
+    {"id": "16059", "name": "缶チューハイ（レモン）", "portion": "1缶", "grams": 350, "aliases": ["チューハイ", "サワー", "レモンサワー", "お酒"], "role": "drink"},
+    {"id": "15103", "name": "ポテトチップス", "portion": "1袋", "grams": 60, "aliases": ["ポテチ", "スナック", "お菓子"], "role": "snack"},
+    {"id": "15102", "name": "コーンスナック", "portion": "1袋", "grams": 75, "aliases": ["スナック菓子", "とんがりコーン", "うまい棒", "お菓子"], "role": "snack"},
+    {"id": "15116", "name": "チョコレート", "portion": "板1枚", "grams": 50, "aliases": ["チョコ", "ミルクチョコ", "お菓子"], "role": "snack"},
+    {"id": "15098", "name": "クッキー", "portion": "3枚", "grams": 30, "aliases": ["ビスケット", "お菓子"], "role": "snack"},
+    {"id": "13045", "name": "アイス（カップ）", "portion": "1個", "grams": 120, "aliases": ["アイス", "アイスクリーム", "ラクトアイス"], "role": "snack"},
+    {"id": "13047", "name": "ソフトクリーム", "portion": "1個", "grams": 120, "aliases": ["ソフト"], "role": "snack"},
+    {"id": "15086", "name": "プリン", "portion": "1個", "grams": 100, "aliases": ["カスタードプリン", "デザート"], "role": "snack"},
+    {"id": "15073", "name": "シュークリーム", "portion": "1個", "grams": 70, "aliases": ["シュー", "デザート"], "role": "snack"},
+    {"id": "15170", "name": "ショートケーキ", "portion": "1個", "grams": 110, "aliases": ["ケーキ", "デザート"], "role": "snack"},
+    {"id": "15077", "name": "ドーナツ", "portion": "1個", "grams": 60, "aliases": ["ドーナッツ", "ミスド"], "role": "snack"},
+    {"id": "15023", "name": "大福", "portion": "1個", "grams": 70, "aliases": ["だいふく", "和菓子"], "role": "snack"},
+    {"id": "15027", "name": "どら焼き", "portion": "1個", "grams": 80, "aliases": ["どらやき", "和菓子"], "role": "snack"},
+    {"id": "15087", "name": "ゼリー", "portion": "1個", "grams": 150, "aliases": ["デザート"], "role": "snack"},
+    {"id": "15041", "name": "あめ", "portion": "1個", "grams": 4, "aliases": ["飴", "キャンディ", "のど飴"], "role": "snack"},
+    {"id": "15035", "name": "肉まん", "portion": "1個", "grams": 100, "aliases": ["中華まん"], "role": "snack"}
+  ]
 }
