@@ -12,15 +12,17 @@ function field(label, input, hint) {
  * @param {string} submitLabel
  */
 export function profileForm(initial, onSubmit, submitLabel) {
-  const p = { age: '', sex: 'male', heightCm: '', weightKg: '', activity: 1, menstruating: false, ...initial };
+  const p = { age: '', sex: 'unspecified', heightCm: '', weightKg: '', activity: 1, menstruating: false, ...initial };
+  if (p.isDefault) Object.assign(p, { age: '', weightKg: '' });
 
   const age = h('input', { type: 'number', name: 'age', inputmode: 'numeric', min: 18, max: 120, required: true, value: p.age });
-  const height = h('input', { type: 'number', name: 'height', inputmode: 'decimal', min: 100, max: 250, step: 0.1, value: p.heightCm });
-  const weight = h('input', { type: 'number', name: 'weight', inputmode: 'decimal', min: 25, max: 250, step: 0.1, required: true, value: p.weightKg });
+  const height = h('input', { type: 'number', name: 'height', inputmode: 'decimal', min: 100, max: 250, step: 0.1, placeholder: '任意', value: p.heightCm ?? '' });
+  const weight = h('input', { type: 'number', name: 'weight', inputmode: 'decimal', min: 25, max: 250, step: 0.1, placeholder: '未入力なら標準体重', value: p.weightKg ?? '' });
 
   const sexInputs = [
     ['male', '男性'],
     ['female', '女性'],
+    ['unspecified', '回答しない'],
   ].map(([value, label]) =>
     h('label', { class: 'chip' }, h('input', { type: 'radio', name: 'sex', value, checked: p.sex === value }), h('span', {}, label)),
   );
@@ -59,7 +61,7 @@ export function profileForm(initial, onSubmit, submitLabel) {
       age: Number(fd.get('age')),
       sex: fd.get('sex'),
       heightCm: fd.get('height') ? Number(fd.get('height')) : null,
-      weightKg: Number(fd.get('weight')),
+      weightKg: fd.get('weight') ? Number(fd.get('weight')) : null,
       activity: Number(fd.get('activity')),
       menstruating: fd.get('sex') === 'female' && fd.get('menstruating') === 'on',
     };
@@ -70,7 +72,7 @@ export function profileForm(initial, onSubmit, submitLabel) {
     menstruatingField.hidden = profile.sex !== 'female';
     try {
       const { targets, meta } = computeTargets(profile);
-      preview.textContent = `目標エネルギー：${targets.energy.toLocaleString()} kcal／日（${meta.ageGroup}・活動量係数 ${meta.pal}）`;
+      preview.textContent = `目標エネルギー：${targets.energy.toLocaleString()} kcal／日（${meta.ageGroup}・活動量係数 ${meta.pal}${meta.estimated ? '・標準体重で計算' : ''}）`;
     } catch {
       preview.textContent = '';
     }

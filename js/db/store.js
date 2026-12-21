@@ -1,6 +1,6 @@
 // IndexedDB への保存・読み込み。記録はすべて端末のブラウザ内に保存し、外部には送らない。
 const DB_NAME = 'gourmet-note';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise;
 
@@ -8,12 +8,18 @@ function open() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
+    // バージョンが上がったときに、足りない保存先だけを作る（既存のデータは消さない）
+    req.onupgradeneeded = (e) => {
       const db = req.result;
-      db.createObjectStore('profile');
-      const logs = db.createObjectStore('logs', { keyPath: 'id' });
-      logs.createIndex('date', 'date');
-      db.createObjectStore('dishes', { keyPath: 'id' });
+      if (e.oldVersion < 1) {
+        db.createObjectStore('profile');
+        const logs = db.createObjectStore('logs', { keyPath: 'id' });
+        logs.createIndex('date', 'date');
+        db.createObjectStore('dishes', { keyPath: 'id' });
+      }
+      if (e.oldVersion < 2) {
+        db.createObjectStore('weights', { keyPath: 'date' });
+      }
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -54,6 +60,17 @@ export const store = {
 
   allDishes: () => tx('dishes', 'readonly', (s) => done(s.getAll())),
   saveDish: (dish) => tx('dishes', 'readwrite', (s) => done(s.put(dish))),
+  deleteDish: (id) => tx('dishes', 'readwrite', (s) => done(s.delete(id))),
+
+  /** 期間内で記録がある日付の一覧（カレンダーの印に使う） */
+  async logDates(from, to) {
+    return new Set((await this.logsBetween(from, to)).map((l) => l.date));
+  },
+
+  saveWeight: (date, kg) => tx('weights', 'readwrite', (s) => done(s.put({ date, kg }))),
+  deleteWeight: (date) => tx('weights', 'readwrite', (s) => done(s.delete(date))),
+  weightsBetween: (from, to) => tx('weights', 'readonly', (s) => done(s.getAll(IDBKeyRange.bound(from, to)))),
+  allWeights: () => tx('weights', 'readonly', (s) => done(s.getAll())),
 
   /** バックアップ用に全データを書き出す */
   async exportAll() {
@@ -64,6 +81,7 @@ export const store = {
       profile: await this.getProfile(),
       logs: await this.allLogs(),
       dishes: await this.allDishes(),
+      weights: await this.allWeights(),
     };
   },
 
@@ -73,9 +91,10 @@ export const store = {
     if (data.profile) await this.saveProfile(data.profile);
     await tx('logs', 'readwrite', (s) => Promise.all((data.logs ?? []).map((l) => done(s.put(l)))));
     await tx('dishes', 'readwrite', (s) => Promise.all((data.dishes ?? []).map((d) => done(s.put(d)))));
+    await tx('weights', 'readwrite', (s) => Promise.all((data.weights ?? []).map((w) => done(s.put(w)))));
   },
 
   async clearAll() {
-    for (const name of ['profile', 'logs', 'dishes']) await tx(name, 'readwrite', (s) => done(s.clear()));
+    for (const name of ['profile', 'logs', 'dishes', 'weights']) await tx(name, 'readwrite', (s) => done(s.clear()));
   },
 };

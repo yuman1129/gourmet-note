@@ -10,16 +10,28 @@ export function normalize(text) {
 }
 
 /**
- * 検索用の索引を作る。よく食べる食品（common）は別名でも引けて、上位に出る。
+ * 成分表の正式名称を読みやすくする。
+ * 「＜畜肉類＞ ぶた [大型種肉] ロース 脂身つき 生」→「ぶた 大型種肉 ロース 脂身つき 生」
+ */
+export function displayName(name) {
+  return String(name)
+    .replace(/＜[^＞]*＞\s*/g, '')
+    .replace(/^（[^）]*）\s*/, '')
+    .replace(/\[([^\]]*)\]/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * 検索用の索引を作る。よく食べる食品（common）・料理（dishes: マイ料理と外食メニュー）は
+ * 別名でも引けて、成分表の食品より上位に出る。
  * @param {{id:string,n:string}[]} foods 成分表の食品
  * @param {{id:string,name:string,aliases?:string[]}[]} common よく食べる食品
+ * @param {{id:string,name:string,aliases?:string[]}[]} dishes マイ料理・外食メニュー
  */
-export function buildIndex(foods, common) {
-  const commonEntries = common.map((c) => ({
-    type: 'common',
-    item: c,
-    keys: [c.name, ...(c.aliases ?? [])].map(normalize),
-  }));
+export function buildIndex(foods, common, dishes = []) {
+  const named = (type) => (c) => ({ type, item: c, keys: [c.name, ...(c.aliases ?? [])].map(normalize) });
+  const commonEntries = [...dishes.map(named('dish')), ...common.map(named('common'))];
   const foodEntries = foods.map((f) => ({ type: 'food', item: f, keys: [normalize(f.n)] }));
   return { commonEntries, foodEntries };
 }
@@ -36,7 +48,7 @@ function rank(keys, q) {
 
 /**
  * 検索する。スペース区切りの語はすべて含むものだけを返す（AND検索）。
- * @returns {{type:'common'|'food', item:object}[]}
+ * @returns {{type:'common'|'dish'|'food', item:object}[]}
  */
 export function search(index, query, limit = 30) {
   const words = String(query ?? '')
@@ -57,7 +69,9 @@ export function search(index, query, limit = 30) {
         }
         score += r;
       }
-      if (score !== Infinity) hits.push({ entry: e, score: base + score * 10 + e.keys[0].length / 1000 });
+      // 同じ一致度なら、料理（外食・マイ料理）→ よく食べる食品 → 名前が短いもの の順
+      const typeBias = e.type === 'dish' ? 0 : 1;
+      if (score !== Infinity) hits.push({ entry: e, score: base + score * 10 + typeBias + e.keys[0].length / 1000 });
     }
   };
   collect(index.commonEntries, 0);

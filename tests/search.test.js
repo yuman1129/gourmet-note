@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIndex, normalize, search } from '../js/domain/search.js';
+import { buildIndex, displayName, normalize, search } from '../js/domain/search.js';
 
 describe('normalize', () => {
   it('カタカナをひらがなに、全角を半角にし、記号を除く', () => {
@@ -29,5 +29,19 @@ describe('search', () => {
   });
   it('空の検索語は何も返さない', () => {
     expect(search(index, '  ')).toEqual([]);
+  });
+});
+
+describe('displayName', () => {
+  it('成分表の分類表示を外して読みやすくする', () => {
+    expect(displayName('＜畜肉類＞ ぶた [大型種肉] ロース 脂身つき 生')).toBe('ぶた 大型種肉 ロース 脂身つき 生');
+    expect(displayName('（トマト類） 赤色トマト 果実 生')).toBe('赤色トマト 果実 生');
+  });
+});
+
+describe('search（料理）', () => {
+  const index = buildIndex([{ id: '01048', n: 'こむぎ [中華めん類] 中華めん ゆで' }], [], [{ id: 'menu:ramen', name: 'ラーメン（外食）', aliases: ['らーめん', 'マック'] }]);
+  it('外食メニューやマイ料理が別名で見つかり、成分表より先に出る', () => {
+    expect(search(index, 'ラーメン')[0]).toMatchObject({ type: 'dish', item: { id: 'menu:ramen' } });
   });
 });

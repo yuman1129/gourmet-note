@@ -19,14 +19,14 @@ export function nextMealLabel(hour) {
  * 不足している栄養素を、不足率の大きい順に返す。
  * @returns {{key:string, deficit:number, ratio:number}[]}
  */
-export function findShortfalls(totals, targets, keys = BOOST_KEYS) {
+export function findShortfalls(totals, targets, keys = BOOST_KEYS, threshold = SHORTFALL_THRESHOLD) {
   return keys
     .filter((k) => targets[k] > 0)
     .map((k) => {
       const deficit = Math.max(0, targets[k] - (totals[k] ?? 0));
       return { key: k, deficit, ratio: deficit / targets[k] };
     })
-    .filter((s) => s.ratio >= SHORTFALL_THRESHOLD)
+    .filter((s) => s.ratio > 0 && s.ratio >= threshold)
     .sort((a, b) => b.ratio - a.ratio);
 }
 

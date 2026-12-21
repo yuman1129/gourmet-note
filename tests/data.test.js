@@ -6,6 +6,7 @@ import { parseCell } from '../scripts/convert-foods.mjs';
 
 const foods = JSON.parse(readFileSync(new URL('../data/foods.json', import.meta.url)));
 const common = JSON.parse(readFileSync(new URL('../data/common-foods.json', import.meta.url)));
+const menu = JSON.parse(readFileSync(new URL('../data/menu-items.json', import.meta.url)));
 
 describe('foods.json', () => {
   it('成分表（八訂）増補2023年の2,538食品がそろっている', () => {
@@ -25,6 +26,26 @@ describe('common-foods.json', () => {
     for (const c of common.items) {
       expect(ids.has(c.id), c.id).toBe(true);
       expect(c.grams).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('common-foods.json の役割', () => {
+  it('すべての食品に献立用の役割がある', () => {
+    const roles = new Set(['staple', 'main', 'side', 'soup', 'fruit', 'dairy', 'snack', 'set', 'seasoning']);
+    for (const c of common.items) expect(roles.has(c.role), c.id).toBe(true);
+  });
+});
+
+describe('menu-items.json', () => {
+  it('材料の食品番号がすべて成分表に存在し、IDが重複しない', () => {
+    const ids = new Set(foods.foods.map((f) => f.id));
+    const menuIds = new Set();
+    for (const m of menu.items) {
+      expect(m.id.startsWith('menu:')).toBe(true);
+      expect(menuIds.has(m.id)).toBe(false);
+      menuIds.add(m.id);
+      for (const p of [...m.ingredients, ...(m.seasonings ?? [])]) expect(ids.has(p.foodId), `${m.id} ${p.foodId}`).toBe(true);
     }
   });
 });

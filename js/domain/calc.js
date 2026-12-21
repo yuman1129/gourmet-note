@@ -21,10 +21,12 @@ export function toRecord(vector) {
 }
 
 /**
- * 料理（マイ料理・母のレシピ）1人前の栄養を計算する。
- * 材料と調味料をすべて足して、何人分かで割る。
+ * 料理（マイ料理・母のレシピ・外食メニュー）1人前の栄養を計算する。
+ * 材料と調味料をすべて足して、何人分かで割る。成分表示から登録したものは表示の値を使う。
  */
 export function dishPerServing(dish, foodsById) {
+  // 栄養成分表示から登録した料理は、表示の値（1食分）をそのまま使う
+  if (dish.nutrition) return NUTRIENT_KEYS.map((k) => Number(dish.nutrition[k]) || 0);
   const parts = [...(dish.ingredients ?? []), ...(dish.seasonings ?? [])];
   const total = sumVectors(
     parts.map((p) => {

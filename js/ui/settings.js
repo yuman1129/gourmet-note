@@ -11,6 +11,9 @@ export function renderSettings(view, app) {
   const { targets, kind, meta } = app.targetInfo;
 
   view.append(h('h1', { class: 'page-title' }, '設定'));
+  view.append(
+    h('section', { class: 'card' }, h('h2', {}, 'マイ料理'), h('p', { class: 'muted small' }, `登録数：${app.dishes.length}件。コンビニ商品や母のレシピを登録できます。`), h('a', { class: 'btn block', href: '#/dishes' }, 'マイ料理を管理する')),
+  );
 
   view.append(
     h(
@@ -35,7 +38,7 @@ export function renderSettings(view, app) {
       'section',
       { class: 'card' },
       h('h2', {}, 'あなたの1日の目標'),
-      h('p', { class: 'muted small' }, `${meta.ageGroup}・基礎代謝 約${meta.bmr.toLocaleString()} kcal × 活動量係数 ${meta.pal} で計算しています。`),
+      h('p', { class: 'muted small' }, `${meta.ageGroup}・基礎代謝 約${meta.bmr.toLocaleString()} kcal × 活動量係数 ${meta.pal} で計算しています。${meta.estimated ? '体重が未入力のため、年齢・性別ごとの標準体重を使っています。' : ''}${app.profile.sex === 'unspecified' ? '性別は男女の平均値を使っています。' : ''}`),
       h(
         'table',
         { class: 'ntable' },
@@ -118,7 +121,7 @@ export function renderSettings(view, app) {
         {},
         h('li', {}, '食品の栄養成分：', h('a', { href: 'https://www.mext.go.jp/a_menu/syokuhinseibun/mext_00001.html', target: '_blank', rel: 'noopener' }, '文部科学省「日本食品標準成分表（八訂）増補2023年」'), '（2,538食品）を加工して作成'),
         h('li', {}, '1日の目標値：', h('a', { href: 'https://www.mhlw.go.jp/stf/newpage_44138.html', target: '_blank', rel: 'noopener' }, '厚生労働省「日本人の食事摂取基準（2025年版）」')),
-        h('li', {}, '「1人前の目安量」はアプリ作者が設定した参考値です。'),
+        h('li', {}, '「1人前の目安量」と外食・コンビニメニューの栄養は、成分表の食品を組み合わせた推計値です。特定のお店や商品の値ではありません。'),
       ),
       h('p', { class: 'muted small' }, 'このアプリは健康管理の目安を示すもので、医療上の助言ではありません。'),
     ),

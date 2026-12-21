@@ -51,3 +51,44 @@ export function formatDateLabel(dateKey, todayKey) {
 export function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
+
+/**
+ * 画面下から出るシート（ダイアログ）を開く。背景を押すか「閉じる」で閉じる。
+ * @param {{title:string, subtitle?:string, body?:Node|Node[], actions?:{label:string, primary?:boolean, onClick?:() => (void|boolean|Promise<void|boolean>)}[]}} options
+ *   onClick が false を返したときは閉じない
+ */
+export function openSheet({ title, subtitle, body, actions = [{ label: '閉じる' }] }) {
+  const titleId = `sheet-${Math.random().toString(36).slice(2)}`;
+  const dialog = h(
+    'dialog',
+    { class: 'sheet', 'aria-labelledby': titleId },
+    h('div', { class: 'sheet-handle', 'aria-hidden': 'true' }),
+    h('header', { class: 'sheet-header' }, h('h2', { id: titleId }, title), subtitle && h('p', { class: 'muted small' }, subtitle)),
+    h('div', { class: 'sheet-body' }, body),
+    h(
+      'div',
+      { class: `sheet-actions n${actions.length}` },
+      actions.map((a) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: `btn ${a.primary ? 'primary' : ''}`,
+            onclick: async () => {
+              const keepOpen = (await a.onClick?.()) === false;
+              if (!keepOpen) dialog.close();
+            },
+          },
+          a.label,
+        ),
+      ),
+    ),
+  );
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close(); // 背景を押したら閉じる
+  });
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+  return dialog;
+}

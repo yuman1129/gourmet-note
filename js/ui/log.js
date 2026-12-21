@@ -1,9 +1,10 @@
-// 記録画面: 食品を検索して、量を決めて記録する
+// 記録画面: 食べたものを文章で入力すると候補に結びつけ、量を決めて記録する
 import { newId, store } from '../db/store.js';
-import { addDays, entryVector, scale, toRecord } from '../domain/calc.js';
+import { addDays, dishPerServing, entryVector, scale, toRecord } from '../domain/calc.js';
 import { formatAmount } from '../domain/nutrients.js';
-import { search } from '../domain/search.js';
-import { clear, h, toast } from './dom.js';
+import { parseMealText, portionMultiplier, splitItems } from '../domain/parse.js';
+import { displayName, search } from '../domain/search.js';
+import { clear, h, openSheet, toast } from './dom.js';
 import { icon } from './icons.js';
 import { MEALS, dateNav, mealForHour } from './components.js';
 
@@ -37,62 +38,155 @@ export async function renderLog(view, app) {
   );
   view.append(tabs);
 
-  // 検索
-  const input = h('input', { type: 'search', placeholder: '食品名で検索（例：ごはん、たまご、納豆）', 'aria-label': '食品を検索', autocomplete: 'off', enterkeyhint: 'search' });
-  const results = h('ul', { class: 'results', 'aria-live': 'polite' });
-  view.append(h('section', { class: 'card' }, h('div', { class: 'search-box' }, icon('search', 20), input), results));
+  // 入力欄
+  const input = h('input', { type: 'search', placeholder: '例：ラーメン、ライス、からあげ2個', 'aria-label': '食べたものを入力', autocomplete: 'off', enterkeyhint: 'done' });
+  const results = h('div', { class: 'results', 'aria-live': 'polite' });
+  view.append(
+    h(
+      'section',
+      { class: 'card' },
+      h('h2', {}, '何を食べましたか？'),
+      h('p', { class: 'muted small' }, '「、」で区切ると、まとめて入力できます。「大盛り」「2個」などの量も読み取ります。'),
+      h('div', { class: 'search-box' }, icon('search', 20), input),
+      results,
+    ),
+  );
 
-  const openSheet = (choice) =>
-    amountSheet(app, choice, async (grams, label) => {
-      await store.addLog({ id: newId(), date: app.date, meal, ref: { type: 'food', id: choice.id }, grams, label, createdAt: Date.now() });
-      toast(`${label}を記録しました`);
-      input.value = '';
-      showSuggestions();
-      refreshEntries();
+  const addLog = async (choice, amount) => {
+    const log =
+      choice.kind === 'dish'
+        ? { ref: { type: 'dish', id: choice.id }, servings: amount.servings }
+        : { ref: { type: 'food', id: choice.id }, grams: amount.grams, label: choice.name };
+    await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), ...log });
+  };
+
+  const afterAdd = (message) => {
+    toast(message);
+    input.value = '';
+    update();
+    refreshEntries();
+  };
+
+  const openAmount = (choice) =>
+    amountSheet(app, choice, async (amount) => {
+      await addLog(choice, amount);
+      afterAdd(`${choice.name}を記録しました`);
     });
 
-  const resultItem = (choice) =>
+  const resultRow = (choice) =>
     h(
-      'li',
-      {},
-      h(
-        'button',
-        { type: 'button', class: 'result', onclick: () => openSheet(choice) },
-        h('span', { class: 'result-name' }, choice.name),
-        h('span', { class: 'muted small' }, choice.sub),
-        icon('plus', 20),
-      ),
+      'button',
+      { type: 'button', class: 'result', onclick: () => openAmount(choice) },
+      h('span', { class: 'result-name' }, choice.name, choice.tag && h('span', { class: `tag ${choice.tagClass ?? ''}` }, choice.tag)),
+      h('span', { class: 'muted small' }, choice.sub),
+      icon('plus', 20),
     );
 
-  const toChoice = (hit) => {
-    if (hit.type === 'common') {
-      const c = hit.item;
-      const kcal = Math.round((app.foodsById.get(c.id).v[0] * c.grams) / 100);
-      return { id: c.id, name: c.name, portion: c.portion, grams: c.grams, sub: `${c.portion}（${c.grams}g）${kcal}kcal` };
-    }
-    const f = hit.item;
-    return { id: f.id, name: f.n, portion: null, grams: 100, sub: `100gあたり ${f.v[0] ?? '—'}kcal` };
-  };
+  const notFound = (q) =>
+    h('a', { class: 'not-found', href: `#/dishes?new=${encodeURIComponent(q)}` }, `「${q}」が見つからない？ パッケージの栄養成分表示から登録 →`);
 
   // 検索語が空のときは「よく食べるもの」を出す
   const recent = await recentChoices(app);
   function showSuggestions() {
-    clear(results);
-    const list = recent.length ? recent : app.common.slice(0, 8).map((c) => toChoice({ type: 'common', item: c }));
-    results.append(h('li', { class: 'results-head muted small' }, recent.length ? 'よく食べるもの' : 'よく使われる食品'), ...list.map(resultItem));
+    const list = recent.length ? recent : app.common.slice(0, 6).map((c) => toChoice(app, { type: 'common', item: c }));
+    const menuChips = h(
+      'div',
+      { class: 'quick-chips' },
+      ['ラーメン', 'マック', 'コンビニ弁当', 'おにぎり', 'みそ汁'].map((q) => h('button', { type: 'button', class: 'chip-btn', onclick: () => ((input.value = q), update(), input.focus()) }, q)),
+      h('a', { class: 'chip-btn outline', href: '#/dishes' }, '＋ マイ料理'),
+    );
+    results.replaceChildren(h('p', { class: 'results-head' }, recent.length ? 'よく食べるもの' : 'よく使われる食品'), ...list.map(resultRow), h('p', { class: 'results-head' }, 'すぐに探す'), menuChips);
+  }
+
+  function showSearch(q) {
+    const hits = search(app.index, q, 30).map((hit) => toChoice(app, hit));
+    if (hits.length === 0) {
+      results.replaceChildren(h('p', { class: 'muted' }, '見つかりませんでした。ひらがなや別の言い方でも試してみてください。'), notFound(q));
+      return;
+    }
+    // マイ料理・外食・よく食べる食品と、成分表の食品を分けて見せる
+    const top = hits.filter((c) => c.source !== 'food');
+    const raw = hits.filter((c) => c.source === 'food');
+    results.replaceChildren(
+      ...(top.length ? [h('p', { class: 'results-head' }, '候補'), ...top.map(resultRow)] : []),
+      ...(raw.length ? [h('p', { class: 'results-head' }, '食品成分表から'), ...raw.slice(0, 15).map(resultRow)] : []),
+      notFound(q),
+    );
+  }
+
+  // まとめて入力: それぞれの品目を一番近い候補に結びつけて、確認してから記録する
+  function showBatch(text) {
+    const rows = parseMealText(text).map((p) => {
+      const options = search(app.index, p.query, 6).map((hit) => toChoice(app, hit));
+      return { ...p, options, selected: options.length ? 0 : -1 };
+    });
+    const list = h('ul', { class: 'batch' });
+    const submit = h('button', { type: 'button', class: 'btn primary block' });
+
+    const draw = () => {
+      let kcal = 0;
+      list.replaceChildren(
+        ...rows.map((r) => {
+          const choice = r.options[r.selected];
+          const amount = choice ? amountFromText(choice, r) : null;
+          const energy = choice ? nutritionOf(app, choice, amount).energy : 0;
+          kcal += energy;
+          const select = h(
+            'select',
+            {
+              'aria-label': `${r.raw}の候補`,
+              onchange: (e) => {
+                r.selected = Number(e.target.value);
+                draw();
+              },
+            },
+            r.options.map((o, i) => h('option', { value: i, selected: i === r.selected }, o.name)),
+            h('option', { value: -1, selected: r.selected === -1 }, '記録しない'),
+          );
+          return h(
+            'li',
+            { class: choice ? '' : 'unmatched' },
+            h('span', { class: 'batch-raw' }, r.raw),
+            h(
+              'div',
+              { class: 'batch-match' },
+              r.options.length ? select : h('span', { class: 'muted small' }, '見つかりませんでした'),
+              choice ? h('span', { class: 'muted small' }, `${amountLabel(choice, amount)}・${Math.round(energy)}kcal`) : notFound(r.query),
+            ),
+          );
+        }),
+      );
+      const count = rows.filter((r) => r.selected >= 0).length;
+      submit.textContent = `${count}品を記録する（約${Math.round(kcal)}kcal）`;
+      submit.disabled = count === 0;
+    };
+    submit.addEventListener('click', async () => {
+      const chosen = rows.filter((r) => r.selected >= 0);
+      for (const r of chosen) await addLog(r.options[r.selected], amountFromText(r.options[r.selected], r));
+      afterAdd(`${chosen.length}品を記録しました`);
+    });
+    draw();
+    results.replaceChildren(h('p', { class: 'results-head' }, 'この内容で記録しますか？ 違うときは候補を選び直せます'), list, submit);
   }
 
   let timer;
-  input.addEventListener('input', () => {
+  function update() {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      const q = input.value.trim();
-      if (!q) return showSuggestions();
-      const hits = search(app.index, q, 40).map(toChoice);
-      clear(results);
-      if (hits.length === 0) results.append(h('li', { class: 'muted' }, '見つかりませんでした。ひらがなや別の言い方でも試してみてください。'));
-      else results.append(...hits.map(resultItem));
-    }, 120);
+      const text = input.value.trim();
+      if (!text) return showSuggestions();
+      if (splitItems(text).length > 1) return showBatch(text);
+      const [p] = parseMealText(text);
+      return showSearch(p?.query ?? text);
+    }, 150);
+  }
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (text) showBatch(text);
+    }
   });
   showSuggestions();
 
@@ -105,7 +199,7 @@ export async function renderLog(view, app) {
     const label = MEALS.find((m) => m.key === meal).label;
     clear(entriesBox).append(h('h2', {}, `${label}に記録したもの`));
     if (entries.length === 0) {
-      entriesBox.append(h('p', { class: 'muted' }, 'まだありません。上の検索から追加できます。'));
+      entriesBox.append(h('p', { class: 'muted' }, 'まだありません。'));
       return;
     }
     let kcalSum = 0;
@@ -141,13 +235,49 @@ export async function renderLog(view, app) {
   refreshEntries();
 }
 
-/** 直近14日でよく記録した食品（最大8件） */
+/** 検索結果を、画面で扱う「選択肢」の形にそろえる */
+function toChoice(app, hit) {
+  if (hit.type === 'dish') {
+    const d = hit.item;
+    const kcal = Math.round(dishPerServing(d, app.foodsById)[0]);
+    const tag = d.category ? d.category : d.source === 'mom' ? '母のレシピ' : 'マイ料理';
+    return { kind: 'dish', source: 'dish', id: d.id, name: d.name, tag, tagClass: d.category ? 'menu' : 'mine', estimated: !!d.category, sub: `1人前 ${kcal}kcal` };
+  }
+  if (hit.type === 'common') {
+    const c = hit.item;
+    const kcal = Math.round((app.foodsById.get(c.id).v[0] * c.grams) / 100);
+    return { kind: 'food', source: 'common', id: c.id, name: c.name, portion: c.portion, grams: c.grams, sub: `${c.portion}（${c.grams}g）${kcal}kcal` };
+  }
+  const f = hit.item;
+  return { kind: 'food', source: 'food', id: f.id, name: displayName(f.n), portion: null, grams: 100, sub: `100gあたり ${f.v[0] ?? '—'}kcal` };
+}
+
+/** まとめて入力の量（「2個」「大盛り」「45g」）を、記録する量に変換する */
+function amountFromText(choice, parsed) {
+  if (choice.kind === 'dish') return { servings: parsed.multiplier };
+  return { grams: parsed.grams ?? Math.round(choice.grams * portionMultiplier(parsed, choice.portion)) };
+}
+
+function amountLabel(choice, amount) {
+  if (choice.kind === 'dish') return `${amount.servings}人前`;
+  if (choice.portion) {
+    const times = amount.grams / choice.grams;
+    return Number.isInteger(times * 2) ? `${choice.portion}×${times}` : `${amount.grams}g`;
+  }
+  return `${amount.grams}g`;
+}
+
+function nutritionOf(app, choice, amount) {
+  if (choice.kind === 'dish') return toRecord(dishPerServing(app.dishesById.get(choice.id), app.foodsById).map((v) => v * amount.servings));
+  return toRecord(scale(app.foodsById.get(choice.id).v, amount.grams));
+}
+
+/** 直近14日でよく記録したもの（最大6件） */
 async function recentChoices(app) {
   const logs = await store.logsBetween(addDays(app.todayKey, -14), app.todayKey);
   const counts = new Map();
   for (const l of logs) {
-    if (l.ref.type !== 'food') continue;
-    const key = `${l.ref.id}|${l.label ?? ''}`;
+    const key = `${l.ref.type}|${l.ref.id}|${l.label ?? ''}`;
     const c = counts.get(key) ?? { count: 0, log: l };
     c.count += 1;
     c.log = l;
@@ -155,82 +285,81 @@ async function recentChoices(app) {
   }
   return [...counts.values()]
     .sort((a, b) => b.count - a.count)
-    .slice(0, 8)
     .map(({ log }) => {
+      if (log.ref.type === 'dish') {
+        const d = app.dishesById.get(log.ref.id);
+        return d ? toChoice(app, { type: 'dish', item: d }) : null;
+      }
       const common = app.common.find((c) => c.id === log.ref.id && c.name === log.label);
+      if (common) return toChoice(app, { type: 'common', item: common });
       const food = app.foodsById.get(log.ref.id);
-      if (common) return { id: common.id, name: common.name, portion: common.portion, grams: common.grams, sub: `${common.portion}（${common.grams}g）` };
-      return { id: food.id, name: food.n, portion: null, grams: log.grams, sub: `前回 ${Math.round(log.grams)}g` };
-    });
+      return food ? { ...toChoice(app, { type: 'food', item: food }), grams: log.grams, sub: `前回 ${Math.round(log.grams)}g` } : null;
+    })
+    .filter(Boolean)
+    .slice(0, 6);
 }
 
-/** 量を決めるシート（ダイアログ） */
+/** 量を決めるシート */
 function amountSheet(app, choice, onAdd) {
-  const food = app.foodsById.get(choice.id);
-  let grams = choice.grams;
+  // 料理は人前、1人前の目安がある食品は倍率、それ以外はグラムで量を決める
+  const isDish = choice.kind === 'dish';
+  const step = isDish || choice.portion ? 0.5 : 10;
+  let value = isDish || choice.portion ? 1 : choice.grams;
+  const amount = () => (isDish ? { servings: value } : { grams: choice.portion ? Math.round(choice.grams * value) : value });
 
-  const gramsInput = h('input', { type: 'number', inputmode: 'decimal', min: 1, max: 3000, step: 1, value: grams, 'aria-label': 'グラム数' });
-  const preview = h('dl', { class: 'preview-grid' });
-  const update = () => {
-    const n = toRecord(scale(food.v, grams));
-    clear(preview).append(
-      ...['energy', 'protein', 'fat', 'carbs', 'salt'].map((k) => h('div', {}, h('dt', {}, { energy: 'エネルギー', protein: 'たんぱく質', fat: '脂質', carbs: '炭水化物', salt: '食塩' }[k]), h('dd', {}, formatAmount(k, n[k])))),
+  const valueText = h('strong', { class: 'stepper-value' });
+  const subText = h('span', { class: 'muted small' });
+  const gramsInput = h('input', { type: 'number', inputmode: 'decimal', min: 1, max: 3000, 'aria-label': 'グラム数', class: 'grams-input' });
+  const kcal = h('strong', { class: 'sheet-kcal' });
+  const grid = h('dl', { class: 'nutri-grid' });
+
+  const draw = () => {
+    const a = amount();
+    if (isDish) valueText.textContent = `${value}人前`;
+    else if (choice.portion) valueText.textContent = `${choice.portion} × ${Math.round(value * 100) / 100}`;
+    else valueText.textContent = `${value}g`;
+    subText.textContent = !isDish && choice.portion ? `= ${a.grams}g` : '';
+    if (document.activeElement !== gramsInput) gramsInput.value = a.grams ?? '';
+    const n = nutritionOf(app, choice, a);
+    kcal.textContent = `${Math.round(n.energy)} kcal`;
+    grid.replaceChildren(
+      ...[
+        ['たんぱく質', 'protein'],
+        ['脂質', 'fat'],
+        ['炭水化物', 'carbs'],
+        ['食塩', 'salt'],
+      ].map(([label, k]) => h('div', {}, h('dt', {}, label), h('dd', {}, formatAmount(k, n[k])))),
     );
   };
 
-  const portionButtons = choice.portion
-    ? h(
-        'div',
-        { class: 'chips' },
-        [0.5, 1, 1.5, 2].map((times) =>
-          h(
-            'button',
-            {
-              type: 'button',
-              class: `chip-btn ${times === 1 ? 'active' : ''}`,
-              onclick: (e) => {
-                grams = Math.round(choice.grams * times);
-                gramsInput.value = grams;
-                for (const b of e.currentTarget.parentElement.children) b.classList.toggle('active', b === e.currentTarget);
-                update();
-              },
-            },
-            `${choice.portion}×${times}`,
-          ),
-        ),
-      )
-    : null;
-
+  const stepBy = (dir) => {
+    value = Math.max(step, Math.round((value + dir * step) * 10) / 10);
+    draw();
+  };
   gramsInput.addEventListener('input', () => {
-    grams = Math.max(0, Number(gramsInput.value) || 0);
-    portionButtons?.querySelectorAll('.chip-btn').forEach((b) => b.classList.remove('active'));
-    update();
+    const g = Number(gramsInput.value);
+    if (!(g > 0)) return;
+    value = choice.portion ? g / choice.grams : g;
+    draw();
   });
 
-  const dialog = h(
-    'dialog',
-    { class: 'sheet', 'aria-labelledby': 'sheet-title' },
+  const body = [
     h(
-      'form',
-      { method: 'dialog' },
-      h('h2', { id: 'sheet-title' }, choice.name),
-      choice.portion ? h('p', { class: 'muted small' }, food.n) : null,
-      portionButtons,
-      h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, '量'), gramsInput, h('span', {}, 'g')),
-      preview,
-      h(
-        'div',
-        { class: 'sheet-actions' },
-        h('button', { class: 'btn', value: 'cancel', type: 'submit' }, 'やめる'),
-        h('button', { class: 'btn primary', value: 'add', type: 'submit' }, '記録する'),
-      ),
+      'div',
+      { class: 'stepper' },
+      h('button', { type: 'button', class: 'step-btn', 'aria-label': '減らす', onclick: () => stepBy(-1) }, '−'),
+      h('div', { class: 'stepper-center' }, valueText, subText),
+      h('button', { type: 'button', class: 'step-btn', 'aria-label': '増やす', onclick: () => stepBy(1) }, '＋'),
     ),
-  );
-  dialog.addEventListener('close', () => {
-    if (dialog.returnValue === 'add' && grams > 0) onAdd(grams, choice.name);
-    dialog.remove();
+    !isDish && h('label', { class: 'grams-row' }, h('span', { class: 'muted small' }, 'グラムで入力'), gramsInput, h('span', { class: 'muted small' }, 'g')),
+    h('div', { class: 'nutri-card' }, kcal, grid),
+    choice.estimated && h('p', { class: 'muted small' }, '※ 食品成分表から推計した目安です。お店や商品の表示があれば「マイ料理」に登録すると正確になります。'),
+  ];
+  openSheet({
+    title: choice.name,
+    subtitle: choice.source === 'common' ? displayName(app.foodsById.get(choice.id).n) : choice.tag,
+    body,
+    actions: [{ label: 'やめる' }, { label: '記録する', primary: true, onClick: () => onAdd(amount()) }],
   });
-  document.body.append(dialog);
-  update();
-  dialog.showModal();
+  draw();
 }
