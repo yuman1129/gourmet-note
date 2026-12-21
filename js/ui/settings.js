@@ -1,0 +1,126 @@
+// 設定画面: プロフィール、目標値の根拠、バックアップ、データの出典
+import { store } from '../db/store.js';
+import { NUTRIENTS, formatAmount } from '../domain/nutrients.js';
+import { clear, h, toast } from './dom.js';
+import { profileForm } from './profile-form.js';
+
+const KIND_TEXT = { min: '以上を目指す', max: '未満に抑える', range: '目安' };
+
+export function renderSettings(view, app) {
+  const rerender = () => renderSettings(clear(view), app);
+  const { targets, kind, meta } = app.targetInfo;
+
+  view.append(h('h1', { class: 'page-title' }, '設定'));
+
+  view.append(
+    h(
+      'section',
+      { class: 'card' },
+      h('h2', {}, 'プロフィール'),
+      profileForm(
+        app.profile,
+        async (profile) => {
+          await store.saveProfile(profile);
+          app.setProfile(profile);
+          toast('保存しました。目標値を更新しました');
+          rerender();
+        },
+        '保存する',
+      ),
+    ),
+  );
+
+  view.append(
+    h(
+      'section',
+      { class: 'card' },
+      h('h2', {}, 'あなたの1日の目標'),
+      h('p', { class: 'muted small' }, `${meta.ageGroup}・基礎代謝 約${meta.bmr.toLocaleString()} kcal × 活動量係数 ${meta.pal} で計算しています。`),
+      h(
+        'table',
+        { class: 'ntable' },
+        h('tbody', {}, NUTRIENTS.map((n) => h('tr', {}, h('th', { scope: 'row' }, n.label), h('td', {}, formatAmount(n.key, targets[n.key])), h('td', { class: 'muted' }, KIND_TEXT[kind[n.key]])))),
+      ),
+    ),
+  );
+
+  // バックアップ
+  const fileInput = h('input', {
+    type: 'file',
+    accept: 'application/json',
+    hidden: true,
+    onchange: async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        await store.importAll(JSON.parse(await file.text()));
+        app.setProfile(await store.getProfile());
+        await app.loadDishes();
+        toast('読み込みました');
+        rerender();
+      } catch (err) {
+        toast(`読み込めませんでした：${err.message}`);
+      }
+    },
+  });
+  view.append(
+    h(
+      'section',
+      { class: 'card' },
+      h('h2', {}, 'データのバックアップ'),
+      h('p', { class: 'muted small' }, '記録はこの端末のブラウザの中だけに保存されています。機種変更の前に書き出しておきましょう。'),
+      h(
+        'div',
+        { class: 'btn-row' },
+        h(
+          'button',
+          {
+            class: 'btn',
+            type: 'button',
+            onclick: async () => {
+              const data = await store.exportAll();
+              const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+              const a = h('a', { href: url, download: `gourmet-note-${app.todayKey}.json` });
+              a.click();
+              URL.revokeObjectURL(url);
+            },
+          },
+          '書き出す',
+        ),
+        h('button', { class: 'btn', type: 'button', onclick: () => fileInput.click() }, '読み込む'),
+        fileInput,
+      ),
+      h(
+        'button',
+        {
+          class: 'btn danger-text',
+          type: 'button',
+          onclick: async () => {
+            if (!window.confirm('すべての記録とプロフィールを削除します。元に戻せません。よろしいですか？')) return;
+            await store.clearAll();
+            app.setProfile(null);
+            await app.loadDishes();
+            app.render();
+          },
+        },
+        'すべてのデータを削除',
+      ),
+    ),
+  );
+
+  view.append(
+    h(
+      'section',
+      { class: 'card sources' },
+      h('h2', {}, 'データの出典'),
+      h(
+        'ul',
+        {},
+        h('li', {}, '食品の栄養成分：', h('a', { href: 'https://www.mext.go.jp/a_menu/syokuhinseibun/mext_00001.html', target: '_blank', rel: 'noopener' }, '文部科学省「日本食品標準成分表（八訂）増補2023年」'), '（2,538食品）を加工して作成'),
+        h('li', {}, '1日の目標値：', h('a', { href: 'https://www.mhlw.go.jp/stf/newpage_44138.html', target: '_blank', rel: 'noopener' }, '厚生労働省「日本人の食事摂取基準（2025年版）」')),
+        h('li', {}, '「1人前の目安量」はアプリ作者が設定した参考値です。'),
+      ),
+      h('p', { class: 'muted small' }, 'このアプリは健康管理の目安を示すもので、医療上の助言ではありません。'),
+    ),
+  );
+}

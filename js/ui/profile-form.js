@@ -1,0 +1,95 @@
+// プロフィール入力フォーム（初回設定と設定画面で共用）
+import { ACTIVITY_LEVELS, computeTargets } from '../domain/dri.js';
+import { h } from './dom.js';
+
+function field(label, input, hint) {
+  return h('label', { class: 'field' }, h('span', { class: 'field-label' }, label), input, hint && h('small', { class: 'hint' }, hint));
+}
+
+/**
+ * @param {object|null} initial 既存のプロフィール
+ * @param {(profile:object) => Promise<void>} onSubmit
+ * @param {string} submitLabel
+ */
+export function profileForm(initial, onSubmit, submitLabel) {
+  const p = { age: '', sex: 'male', heightCm: '', weightKg: '', activity: 1, menstruating: false, ...initial };
+
+  const age = h('input', { type: 'number', name: 'age', inputmode: 'numeric', min: 18, max: 120, required: true, value: p.age });
+  const height = h('input', { type: 'number', name: 'height', inputmode: 'decimal', min: 100, max: 250, step: 0.1, value: p.heightCm });
+  const weight = h('input', { type: 'number', name: 'weight', inputmode: 'decimal', min: 25, max: 250, step: 0.1, required: true, value: p.weightKg });
+
+  const sexInputs = [
+    ['male', '男性'],
+    ['female', '女性'],
+  ].map(([value, label]) =>
+    h('label', { class: 'chip' }, h('input', { type: 'radio', name: 'sex', value, checked: p.sex === value }), h('span', {}, label)),
+  );
+
+  const activityInputs = ACTIVITY_LEVELS.map((a) =>
+    h(
+      'label',
+      { class: 'choice' },
+      h('input', { type: 'radio', name: 'activity', value: a.value, checked: Number(p.activity) === a.value }),
+      h('span', {}, h('strong', {}, a.label), h('small', {}, a.hint)),
+    ),
+  );
+
+  const menstruating = h('input', { type: 'checkbox', name: 'menstruating', checked: p.menstruating });
+  const menstruatingField = h('label', { class: 'check' }, menstruating, h('span', {}, '月経がある（鉄の目標値に反映します）'));
+
+  const preview = h('p', { class: 'preview', 'aria-live': 'polite' });
+  const error = h('p', { class: 'form-error', role: 'alert' });
+
+  const form = h(
+    'form',
+    { class: 'profile-form', novalidate: true },
+    field('年齢', age, '18歳以上が対象です'),
+    h('fieldset', { class: 'field' }, h('legend', { class: 'field-label' }, '性別'), h('div', { class: 'chips' }, sexInputs)),
+    h('div', { class: 'row-2' }, field('身長（cm）', height), field('体重（kg）', weight)),
+    h('fieldset', { class: 'field' }, h('legend', { class: 'field-label' }, 'ふだんの活動量'), h('div', { class: 'choices' }, activityInputs)),
+    menstruatingField,
+    preview,
+    error,
+    h('button', { class: 'btn primary block', type: 'submit' }, submitLabel),
+  );
+
+  const read = () => {
+    const fd = new FormData(form);
+    return {
+      age: Number(fd.get('age')),
+      sex: fd.get('sex'),
+      heightCm: fd.get('height') ? Number(fd.get('height')) : null,
+      weightKg: Number(fd.get('weight')),
+      activity: Number(fd.get('activity')),
+      menstruating: fd.get('sex') === 'female' && fd.get('menstruating') === 'on',
+    };
+  };
+
+  const update = () => {
+    const profile = read();
+    menstruatingField.hidden = profile.sex !== 'female';
+    try {
+      const { targets, meta } = computeTargets(profile);
+      preview.textContent = `目標エネルギー：${targets.energy.toLocaleString()} kcal／日（${meta.ageGroup}・活動量係数 ${meta.pal}）`;
+    } catch {
+      preview.textContent = '';
+    }
+  };
+  form.addEventListener('input', update);
+  update();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const profile = read();
+    try {
+      computeTargets(profile);
+    } catch (err) {
+      error.textContent = err.message;
+      return;
+    }
+    error.textContent = '';
+    await onSubmit(profile);
+  });
+
+  return form;
+}
