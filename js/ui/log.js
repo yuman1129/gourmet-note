@@ -12,7 +12,7 @@ const ESTIMATE_NOTE = '「〜風」は成分表から計算した目安です。
 
 // 記録画面の「お店・ジャンルから選ぶ」
 const SHOP_GROUPS = [
-  { label: '飲み物', water: true, common: (c) => c.role === 'drink' || c.id === '13003' || c.id === '04052', match: (d) => d.id === 'menu:cola-m', note: '水やお茶も記録すると、ホームで1日の水分量がわかります。' },
+  { label: '飲み物', water: true, common: (c) => c.role === 'drink' || c.id === '13003' || c.id === '04052', match: (d) => d.category === '飲み物' || d.id === 'menu:cola-m', note: '水やお茶も記録すると、ホームで1日の水分量がわかります。' },
   { label: 'お菓子', common: (c) => c.role === 'snack', match: (d) => d.id === 'menu:melonpan' },
   { label: 'セブン-イレブン', shop: 'セブン-イレブン', match: (d) => d.shop === 'セブン-イレブン', note: ESTIMATE_NOTE },
   { label: 'ローソン', shop: 'ローソン', match: (d) => d.shop === 'ローソン', note: ESTIMATE_NOTE },
@@ -23,6 +23,14 @@ const SHOP_GROUPS = [
   { label: '外食', match: (d) => d.category === '外食', note: ESTIMATE_NOTE },
 ];
 const MY_GROUP = { label: 'マイ料理' };
+
+// 記録画面の「料理のジャンルから選ぶ」（主食・主菜・副菜・汁物の順に並べる）
+const ROLE_ORDER = { onedish: 0, main: 1, side: 2, soup: 3, staple: 4 };
+const GENRE_GROUPS = ['和食', '洋食', '中華', 'イタリアン', 'フレンチ'].map((genre) => ({
+  label: genre,
+  genre,
+  note: '1人前の量と栄養は、成分表から計算した目安です。量は記録するときに変えられます。',
+}));
 
 export async function renderLog(view, app) {
   const rerender = () => renderLog(clear(view), app);
@@ -112,10 +120,17 @@ export async function renderLog(view, app) {
       h('button', { type: 'button', class: 'chip-btn', onclick: () => showGroup(MY_GROUP) }, 'マイ料理'),
       h('a', { class: 'chip-btn outline', href: '#/dishes?new=&scan=1' }, icon('camera', 16), ' 成分表示を撮って登録'),
     );
+    const genreChips = h(
+      'div',
+      { class: 'quick-chips' },
+      GENRE_GROUPS.map((g) => h('button', { type: 'button', class: 'chip-btn', onclick: () => showGroup(g) }, g.label)),
+    );
     results.replaceChildren(
       h('p', { class: 'results-head' }, recent.length ? 'よく食べるもの' : 'よく使われる食品'),
       ...list.map(resultRow),
-      h('p', { class: 'results-head' }, 'お店・ジャンルから選ぶ'),
+      h('p', { class: 'results-head' }, '料理のジャンルから選ぶ'),
+      genreChips,
+      h('p', { class: 'results-head' }, 'お店・飲み物・お菓子から選ぶ'),
       groupChips,
     );
   }
@@ -139,7 +154,12 @@ export async function renderLog(view, app) {
   // お店やジャンルごとの一覧（外食メニュー＋そのお店で登録したマイ料理）
   function showGroup(group) {
     const mine = app.dishes.filter((d) => (group === MY_GROUP ? true : d.shop === group.shop && group.shop));
-    const menu = group === MY_GROUP ? [] : app.menu.filter(group.match);
+    const menu =
+      group === MY_GROUP
+        ? []
+        : group.genre
+          ? app.genreDishes.filter((d) => d.genres.includes(group.genre)).sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role])
+          : app.menu.filter(group.match);
     const choices = [
       ...(group.common ? app.common.filter(group.common).map((c) => toChoice(app, { type: 'common', item: c })) : []),
       ...[...mine, ...menu].map((d) => toChoice(app, { type: 'dish', item: d })),

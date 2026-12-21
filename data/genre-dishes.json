@@ -1,0 +1,2470 @@
+{
+ "note": "料理ジャンル別の定番料理。日本食品標準成分表（八訂）増補2023年の食品と調理済み食品を組み合わせた推計値で、1人前の量はアプリ作者が設定した目安です。",
+ "genres": [
+  "和食",
+  "洋食",
+  "中華",
+  "イタリアン",
+  "フレンチ"
+ ],
+ "items": [
+  {
+   "id": "genre:rice",
+   "name": "ごはん",
+   "aliases": [],
+   "category": "和食",
+   "genres": [
+    "和食",
+    "洋食",
+    "中華"
+   ],
+   "role": "staple",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01088",
+     "grams": 150
+    }
+   ]
+  },
+  {
+   "id": "genre:brown-rice",
+   "name": "玄米ごはん",
+   "aliases": [],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "staple",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01085",
+     "grams": 150
+    }
+   ]
+  },
+  {
+   "id": "genre:toast",
+   "name": "トースト（バター）",
+   "aliases": [
+    "トースト",
+    "パン"
+   ],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "staple",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01026",
+     "grams": 60
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14017",
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "id": "genre:roll",
+   "name": "ロールパン 2個",
+   "aliases": [],
+   "category": "洋食",
+   "genres": [
+    "洋食",
+    "フレンチ"
+   ],
+   "role": "staple",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01034",
+     "grams": 60
+    }
+   ]
+  },
+  {
+   "id": "genre:baguette",
+   "name": "フランスパン",
+   "aliases": [
+    "バゲット"
+   ],
+   "category": "イタリアン",
+   "genres": [
+    "イタリアン",
+    "フレンチ"
+   ],
+   "role": "staple",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01031",
+     "grams": 60
+    }
+   ]
+  },
+  {
+   "id": "genre:croissant",
+   "name": "クロワッサン",
+   "aliases": [],
+   "category": "フレンチ",
+   "genres": [
+    "フレンチ"
+   ],
+   "role": "staple",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01209",
+     "grams": 45
+    }
+   ]
+  },
+  {
+   "id": "genre:congee",
+   "name": "中華がゆ",
+   "aliases": [
+    "おかゆ",
+    "お粥"
+   ],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "staple",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01093",
+     "grams": 250
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17093",
+     "grams": 1.5
+    }
+   ]
+  },
+  {
+   "id": "genre:salmon",
+   "name": "焼き鮭",
+   "aliases": [
+    "鮭",
+    "塩鮭",
+    "焼き魚"
+   ],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "main",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "10136",
+     "grams": 70
+    }
+   ]
+  },
+  {
+   "id": "genre:natto",
+   "name": "納豆",
+   "aliases": [],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "main",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "04046",
+     "grams": 45
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "id": "genre:dashimaki",
+   "name": "だし巻き卵",
+   "aliases": [
+    "卵焼き",
+    "たまご焼き"
+   ],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "main",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "12019",
+     "grams": 70
+    }
+   ]
+  },
+  {
+   "id": "genre:saba",
+   "name": "さばの塩焼き",
+   "aliases": [
+    "さば",
+    "焼き魚"
+   ],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "10156",
+     "grams": 80
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17012",
+     "grams": 0.6
+    }
+   ]
+  },
+  {
+   "id": "genre:buri",
+   "name": "ぶりの照り焼き",
+   "aliases": [
+    "ぶり照り"
+   ],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "10242",
+     "grams": 80
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 8
+    },
+    {
+     "foodId": "16025",
+     "grams": 8
+    },
+    {
+     "foodId": "03003",
+     "grams": 2
+    }
+   ]
+  },
+  {
+   "id": "genre:teriyaki-chicken",
+   "name": "鶏の照り焼き",
+   "aliases": [
+    "照り焼きチキン"
+   ],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "11221",
+     "grams": 100
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 9
+    },
+    {
+     "foodId": "16025",
+     "grams": 9
+    },
+    {
+     "foodId": "03003",
+     "grams": 2
+    },
+    {
+     "foodId": "14006",
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "id": "genre:shogayaki",
+   "name": "豚のしょうが焼き",
+   "aliases": [
+    "生姜焼き"
+   ],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "11123",
+     "grams": 90
+    },
+    {
+     "foodId": "06153",
+     "grams": 30
+    },
+    {
+     "foodId": "06061",
+     "grams": 40
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 9
+    },
+    {
+     "foodId": "16025",
+     "grams": 6
+    },
+    {
+     "foodId": "06103",
+     "grams": 3
+    },
+    {
+     "foodId": "14006",
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "id": "genre:nikujaga",
+   "name": "肉じゃが",
+   "aliases": [],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18036",
+     "grams": 250
+    }
+   ]
+  },
+  {
+   "id": "genre:oyakodon",
+   "name": "親子丼",
+   "aliases": [],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01088",
+     "grams": 250
+    },
+    {
+     "foodId": "18030",
+     "grams": 170
+    }
+   ]
+  },
+  {
+   "id": "genre:gyudon",
+   "name": "牛丼",
+   "aliases": [],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01088",
+     "grams": 250
+    },
+    {
+     "foodId": "18031",
+     "grams": 120
+    }
+   ]
+  },
+  {
+   "id": "genre:udon",
+   "name": "かけうどん（ねぎ・わかめ）",
+   "aliases": [
+    "うどん"
+   ],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01039",
+     "grams": 230
+    },
+    {
+     "foodId": "06226",
+     "grams": 10
+    },
+    {
+     "foodId": "09041",
+     "grams": 10
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17021",
+     "grams": 300
+    },
+    {
+     "foodId": "17007",
+     "grams": 15
+    },
+    {
+     "foodId": "16025",
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "id": "genre:soba",
+   "name": "ざるそば",
+   "aliases": [
+    "そば"
+   ],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01128",
+     "grams": 200
+    },
+    {
+     "foodId": "06226",
+     "grams": 5
+    },
+    {
+     "foodId": "09004",
+     "grams": 1
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17021",
+     "grams": 60
+    },
+    {
+     "foodId": "17007",
+     "grams": 15
+    },
+    {
+     "foodId": "16025",
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "id": "genre:ohitashi",
+   "name": "ほうれん草のおひたし",
+   "aliases": [],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "side",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "06268",
+     "grams": 70
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 4
+    },
+    {
+     "foodId": "17021",
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "id": "genre:hiyayakko",
+   "name": "冷ややっこ",
+   "aliases": [
+    "豆腐"
+   ],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "side",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "04033",
+     "grams": 100
+    },
+    {
+     "foodId": "06226",
+     "grams": 3
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "id": "genre:shiraae",
+   "name": "青菜の白和え",
+   "aliases": [],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "side",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18024",
+     "grams": 80
+    }
+   ]
+  },
+  {
+   "id": "genre:kinpira",
+   "name": "きんぴらごぼう",
+   "aliases": [],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "side",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18033",
+     "grams": 60
+    }
+   ]
+  },
+  {
+   "id": "genre:hijiki",
+   "name": "ひじきの煮物",
+   "aliases": [],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "side",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18037",
+     "grams": 60
+    }
+   ]
+  },
+  {
+   "id": "genre:kiriboshi",
+   "name": "切り干し大根の煮物",
+   "aliases": [],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "side",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18032",
+     "grams": 60
+    }
+   ]
+  },
+  {
+   "id": "genre:miso-soup",
+   "name": "みそ汁（豆腐・わかめ）",
+   "aliases": [
+    "みそ汁",
+    "味噌汁"
+   ],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "soup",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "04033",
+     "grams": 30
+    },
+    {
+     "foodId": "09041",
+     "grams": 10
+    },
+    {
+     "foodId": "06226",
+     "grams": 3
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17021",
+     "grams": 150
+    },
+    {
+     "foodId": "17045",
+     "grams": 12
+    }
+   ]
+  },
+  {
+   "id": "genre:tonjiru",
+   "name": "豚汁",
+   "aliases": [],
+   "category": "和食",
+   "genres": [
+    "和食"
+   ],
+   "role": "soup",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18028",
+     "grams": 200
+    }
+   ]
+  },
+  {
+   "id": "genre:bacon-egg",
+   "name": "ベーコンエッグ",
+   "aliases": [
+    "目玉焼き"
+   ],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "main",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "12021",
+     "grams": 50
+    },
+    {
+     "foodId": "11183",
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "id": "genre:ham-salad",
+   "name": "ハムとゆで卵のサラダ",
+   "aliases": [],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "main",
+   "meals": [
+    "breakfast",
+    "lunch"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "11176",
+     "grams": 20
+    },
+    {
+     "foodId": "12005",
+     "grams": 50
+    },
+    {
+     "foodId": "06312",
+     "grams": 30
+    },
+    {
+     "foodId": "06182",
+     "grams": 50
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17040",
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "id": "genre:hamburg",
+   "name": "ハンバーグ",
+   "aliases": [],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18050",
+     "grams": 150
+    },
+    {
+     "foodId": "06264",
+     "grams": 40
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17036",
+     "grams": 10
+    },
+    {
+     "foodId": "17001",
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "id": "genre:chicken-saute",
+   "name": "チキンソテー",
+   "aliases": [],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "11221",
+     "grams": 120
+    },
+    {
+     "foodId": "06264",
+     "grams": 40
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14001",
+     "grams": 4
+    },
+    {
+     "foodId": "17012",
+     "grams": 0.8
+    }
+   ]
+  },
+  {
+   "id": "genre:ebifry",
+   "name": "えびフライ",
+   "aliases": [
+    "エビフライ"
+   ],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18020",
+     "grams": 90
+    },
+    {
+     "foodId": "06061",
+     "grams": 30
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17042",
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "id": "genre:croquette",
+   "name": "ポテトコロッケ",
+   "aliases": [
+    "コロッケ"
+   ],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18018",
+     "grams": 100
+    },
+    {
+     "foodId": "06061",
+     "grams": 30
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17002",
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "id": "genre:curry",
+   "name": "ビーフカレー",
+   "aliases": [
+    "カレー",
+    "カレーライス"
+   ],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01088",
+     "grams": 250
+    },
+    {
+     "foodId": "18001",
+     "grams": 200
+    }
+   ]
+  },
+  {
+   "id": "genre:omurice",
+   "name": "オムライス",
+   "aliases": [],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01088",
+     "grams": 200
+    },
+    {
+     "foodId": "12004",
+     "grams": 100
+    },
+    {
+     "foodId": "11221",
+     "grams": 30
+    },
+    {
+     "foodId": "06153",
+     "grams": 30
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17036",
+     "grams": 35
+    },
+    {
+     "foodId": "14006",
+     "grams": 6
+    },
+    {
+     "foodId": "14017",
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "id": "genre:pilaf",
+   "name": "えびピラフ",
+   "aliases": [
+    "ピラフ"
+   ],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18014",
+     "grams": 300
+    }
+   ]
+  },
+  {
+   "id": "genre:green-salad",
+   "name": "グリーンサラダ",
+   "aliases": [
+    "サラダ"
+   ],
+   "category": "洋食",
+   "genres": [
+    "洋食",
+    "イタリアン",
+    "フレンチ"
+   ],
+   "role": "side",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "06312",
+     "grams": 40
+    },
+    {
+     "foodId": "06182",
+     "grams": 50
+    },
+    {
+     "foodId": "06065",
+     "grams": 30
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17040",
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "id": "genre:potato-salad",
+   "name": "ポテトサラダ",
+   "aliases": [],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "side",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "02063",
+     "grams": 70
+    },
+    {
+     "foodId": "06065",
+     "grams": 15
+    },
+    {
+     "foodId": "06214",
+     "grams": 10
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17042",
+     "grams": 12
+    }
+   ]
+  },
+  {
+   "id": "genre:broccoli-salad",
+   "name": "ブロッコリーとゆで卵のサラダ",
+   "aliases": [],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "side",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "06264",
+     "grams": 60
+    },
+    {
+     "foodId": "12005",
+     "grams": 25
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17042",
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "id": "genre:corn-soup",
+   "name": "コーンスープ",
+   "aliases": [
+    "コーンポタージュ"
+   ],
+   "category": "洋食",
+   "genres": [
+    "洋食"
+   ],
+   "role": "soup",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18005",
+     "grams": 150
+    }
+   ]
+  },
+  {
+   "id": "genre:yogurt-banana",
+   "name": "ヨーグルト＆バナナ",
+   "aliases": [],
+   "category": "洋食",
+   "genres": [
+    "洋食",
+    "イタリアン",
+    "フレンチ"
+   ],
+   "role": "side",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "13025",
+     "grams": 100
+    },
+    {
+     "foodId": "07107",
+     "grams": 50
+    }
+   ]
+  },
+  {
+   "id": "genre:mapo",
+   "name": "麻婆豆腐",
+   "aliases": [],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18049",
+     "grams": 200
+    }
+   ]
+  },
+  {
+   "id": "genre:subuta",
+   "name": "酢豚",
+   "aliases": [],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18047",
+     "grams": 250
+    }
+   ]
+  },
+  {
+   "id": "genre:happosai",
+   "name": "八宝菜",
+   "aliases": [],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18048",
+     "grams": 250
+    }
+   ]
+  },
+  {
+   "id": "genre:gyoza",
+   "name": "焼きぎょうざ（6個）",
+   "aliases": [
+    "餃子",
+    "ぎょうざ"
+   ],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18002",
+     "grams": 120
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 3
+    },
+    {
+     "foodId": "17015",
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "id": "genre:shumai",
+   "name": "しゅうまい（4個）",
+   "aliases": [
+    "焼売"
+   ],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18012",
+     "grams": 100
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "id": "genre:hoikoro",
+   "name": "回鍋肉",
+   "aliases": [
+    "ホイコーロー"
+   ],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "11123",
+     "grams": 80
+    },
+    {
+     "foodId": "06061",
+     "grams": 100
+    },
+    {
+     "foodId": "06245",
+     "grams": 20
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17106",
+     "grams": 12
+    },
+    {
+     "foodId": "14006",
+     "grams": 6
+    }
+   ]
+  },
+  {
+   "id": "genre:chinjao",
+   "name": "青椒肉絲",
+   "aliases": [
+    "チンジャオロース"
+   ],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "11123",
+     "grams": 70
+    },
+    {
+     "foodId": "06245",
+     "grams": 60
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 6
+    },
+    {
+     "foodId": "16001",
+     "grams": 5
+    },
+    {
+     "foodId": "02034",
+     "grams": 3
+    },
+    {
+     "foodId": "14006",
+     "grams": 6
+    }
+   ]
+  },
+  {
+   "id": "genre:boiled-egg-c",
+   "name": "ゆで卵",
+   "aliases": [],
+   "category": "中華",
+   "genres": [
+    "中華",
+    "和食"
+   ],
+   "role": "main",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "12005",
+     "grams": 50
+    }
+   ]
+  },
+  {
+   "id": "genre:nikuman",
+   "name": "肉まん",
+   "aliases": [],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "onedish",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "15035",
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "id": "genre:fried-rice",
+   "name": "チャーハン",
+   "aliases": [
+    "炒飯"
+   ],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18057",
+     "grams": 300
+    }
+   ]
+  },
+  {
+   "id": "genre:ramen",
+   "name": "しょうゆラーメン",
+   "aliases": [
+    "ラーメン"
+   ],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01048",
+     "grams": 200
+    },
+    {
+     "foodId": "11176",
+     "grams": 20
+    },
+    {
+     "foodId": "06226",
+     "grams": 10
+    },
+    {
+     "foodId": "06268",
+     "grams": 20
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17024",
+     "grams": 300
+    },
+    {
+     "foodId": "17007",
+     "grams": 25
+    }
+   ]
+  },
+  {
+   "id": "genre:namul",
+   "name": "もやしのナムル",
+   "aliases": [],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "side",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18039",
+     "grams": 70
+    }
+   ]
+  },
+  {
+   "id": "genre:chingensai",
+   "name": "青菜のにんにく炒め",
+   "aliases": [
+    "チンゲン菜炒め"
+   ],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "side",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "06160",
+     "grams": 100
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14002",
+     "grams": 4
+    },
+    {
+     "foodId": "17093",
+     "grams": 1
+    },
+    {
+     "foodId": "06223",
+     "grams": 2
+    }
+   ]
+  },
+  {
+   "id": "genre:egg-soup",
+   "name": "中華たまごスープ",
+   "aliases": [
+    "かき玉スープ"
+   ],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "soup",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "12004",
+     "grams": 25
+    },
+    {
+     "foodId": "06226",
+     "grams": 5
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17024",
+     "grams": 180
+    },
+    {
+     "foodId": "02034",
+     "grams": 2
+    }
+   ]
+  },
+  {
+   "id": "genre:wakame-soup",
+   "name": "わかめスープ",
+   "aliases": [],
+   "category": "中華",
+   "genres": [
+    "中華"
+   ],
+   "role": "soup",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "09041",
+     "grams": 10
+    },
+    {
+     "foodId": "05018",
+     "grams": 1
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17024",
+     "grams": 180
+    },
+    {
+     "foodId": "14002",
+     "grams": 2
+    }
+   ]
+  },
+  {
+   "id": "genre:frittata",
+   "name": "フリッタータ（イタリア風オムレツ）",
+   "aliases": [
+    "オムレツ"
+   ],
+   "category": "イタリアン",
+   "genres": [
+    "イタリアン"
+   ],
+   "role": "main",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "12004",
+     "grams": 100
+    },
+    {
+     "foodId": "02063",
+     "grams": 40
+    },
+    {
+     "foodId": "06153",
+     "grams": 20
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14001",
+     "grams": 5
+    },
+    {
+     "foodId": "17012",
+     "grams": 0.5
+    }
+   ]
+  },
+  {
+   "id": "genre:caprese",
+   "name": "カプレーゼ",
+   "aliases": [],
+   "category": "イタリアン",
+   "genres": [
+    "イタリアン"
+   ],
+   "role": "side",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "06182",
+     "grams": 80
+    },
+    {
+     "foodId": "13056",
+     "grams": 50
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14001",
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "id": "genre:meat-sauce",
+   "name": "ミートソーススパゲッティ",
+   "aliases": [
+    "ミートソース",
+    "スパゲッティ",
+    "パスタ"
+   ],
+   "category": "イタリアン",
+   "genres": [
+    "イタリアン"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01064",
+     "grams": 250
+    },
+    {
+     "foodId": "13038",
+     "grams": 3
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17033",
+     "grams": 150
+    }
+   ]
+  },
+  {
+   "id": "genre:carbonara",
+   "name": "カルボナーラ",
+   "aliases": [
+    "パスタ"
+   ],
+   "category": "イタリアン",
+   "genres": [
+    "イタリアン"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01064",
+     "grams": 250
+    },
+    {
+     "foodId": "11183",
+     "grams": 30
+    },
+    {
+     "foodId": "12004",
+     "grams": 50
+    },
+    {
+     "foodId": "13014",
+     "grams": 30
+    },
+    {
+     "foodId": "13038",
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "id": "genre:peperoncino",
+   "name": "ペペロンチーノ",
+   "aliases": [
+    "パスタ"
+   ],
+   "category": "イタリアン",
+   "genres": [
+    "イタリアン"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01064",
+     "grams": 250
+    },
+    {
+     "foodId": "06223",
+     "grams": 5
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14001",
+     "grams": 15
+    },
+    {
+     "foodId": "17012",
+     "grams": 1
+    }
+   ]
+  },
+  {
+   "id": "genre:vongole",
+   "name": "ボンゴレ・ビアンコ",
+   "aliases": [
+    "ボンゴレ",
+    "パスタ"
+   ],
+   "category": "イタリアン",
+   "genres": [
+    "イタリアン"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01064",
+     "grams": 250
+    },
+    {
+     "foodId": "10281",
+     "grams": 80
+    },
+    {
+     "foodId": "06223",
+     "grams": 5
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14001",
+     "grams": 12
+    },
+    {
+     "foodId": "16010",
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "id": "genre:margherita",
+   "name": "マルゲリータ（ピザ）",
+   "aliases": [
+    "ピザ"
+   ],
+   "category": "イタリアン",
+   "genres": [
+    "イタリアン"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01076",
+     "grams": 120
+    },
+    {
+     "foodId": "06184",
+     "grams": 60
+    },
+    {
+     "foodId": "13056",
+     "grams": 60
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14001",
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "id": "genre:risotto",
+   "name": "きのこのリゾット",
+   "aliases": [
+    "リゾット"
+   ],
+   "category": "イタリアン",
+   "genres": [
+    "イタリアン"
+   ],
+   "role": "onedish",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01088",
+     "grams": 200
+    },
+    {
+     "foodId": "08016",
+     "grams": 40
+    },
+    {
+     "foodId": "13038",
+     "grams": 8
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14017",
+     "grams": 8
+    },
+    {
+     "foodId": "17027",
+     "grams": 2
+    }
+   ]
+  },
+  {
+   "id": "genre:tomato-chicken",
+   "name": "鶏肉のトマト煮",
+   "aliases": [],
+   "category": "イタリアン",
+   "genres": [
+    "イタリアン"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "11221",
+     "grams": 120
+    },
+    {
+     "foodId": "06184",
+     "grams": 120
+    },
+    {
+     "foodId": "06153",
+     "grams": 40
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14001",
+     "grams": 6
+    },
+    {
+     "foodId": "06223",
+     "grams": 3
+    },
+    {
+     "foodId": "17012",
+     "grams": 0.8
+    }
+   ]
+  },
+  {
+   "id": "genre:acqua-pazza",
+   "name": "白身魚のアクアパッツァ",
+   "aliases": [],
+   "category": "イタリアン",
+   "genres": [
+    "イタリアン"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "10205",
+     "grams": 100
+    },
+    {
+     "foodId": "10281",
+     "grams": 40
+    },
+    {
+     "foodId": "06183",
+     "grams": 50
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14001",
+     "grams": 8
+    },
+    {
+     "foodId": "16010",
+     "grams": 20
+    },
+    {
+     "foodId": "17012",
+     "grams": 0.6
+    }
+   ]
+  },
+  {
+   "id": "genre:minestrone",
+   "name": "ミネストローネ",
+   "aliases": [],
+   "category": "イタリアン",
+   "genres": [
+    "イタリアン"
+   ],
+   "role": "soup",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "06184",
+     "grams": 60
+    },
+    {
+     "foodId": "06153",
+     "grams": 30
+    },
+    {
+     "foodId": "06214",
+     "grams": 20
+    },
+    {
+     "foodId": "06061",
+     "grams": 30
+    },
+    {
+     "foodId": "02063",
+     "grams": 30
+    },
+    {
+     "foodId": "11183",
+     "grams": 10
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17027",
+     "grams": 2
+    },
+    {
+     "foodId": "14001",
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "id": "genre:omelette",
+   "name": "プレーンオムレツ",
+   "aliases": [
+    "オムレツ"
+   ],
+   "category": "フレンチ",
+   "genres": [
+    "フレンチ"
+   ],
+   "role": "main",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "12004",
+     "grams": 100
+    },
+    {
+     "foodId": "13003",
+     "grams": 15
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14017",
+     "grams": 6
+    },
+    {
+     "foodId": "17012",
+     "grams": 0.5
+    }
+   ]
+  },
+  {
+   "id": "genre:quiche",
+   "name": "ほうれん草とベーコンのキッシュ",
+   "aliases": [
+    "キッシュ"
+   ],
+   "category": "フレンチ",
+   "genres": [
+    "フレンチ"
+   ],
+   "role": "main",
+   "meals": [
+    "breakfast",
+    "lunch"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "15079",
+     "grams": 40
+    },
+    {
+     "foodId": "12004",
+     "grams": 50
+    },
+    {
+     "foodId": "13014",
+     "grams": 30
+    },
+    {
+     "foodId": "11183",
+     "grams": 20
+    },
+    {
+     "foodId": "06267",
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "id": "genre:cream-stew",
+   "name": "鶏肉のクリーム煮（フリカッセ）",
+   "aliases": [
+    "クリーム煮"
+   ],
+   "category": "フレンチ",
+   "genres": [
+    "フレンチ"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "11221",
+     "grams": 120
+    },
+    {
+     "foodId": "13014",
+     "grams": 40
+    },
+    {
+     "foodId": "13003",
+     "grams": 50
+    },
+    {
+     "foodId": "06153",
+     "grams": 40
+    },
+    {
+     "foodId": "08031",
+     "grams": 30
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14017",
+     "grams": 8
+    },
+    {
+     "foodId": "17012",
+     "grams": 0.8
+    }
+   ]
+  },
+  {
+   "id": "genre:meuniere",
+   "name": "白身魚のムニエル",
+   "aliases": [
+    "ムニエル"
+   ],
+   "category": "フレンチ",
+   "genres": [
+    "フレンチ"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "10205",
+     "grams": 100
+    },
+    {
+     "foodId": "01015",
+     "grams": 5
+    },
+    {
+     "foodId": "06264",
+     "grams": 40
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14017",
+     "grams": 8
+    },
+    {
+     "foodId": "17012",
+     "grams": 0.6
+    }
+   ]
+  },
+  {
+   "id": "genre:pot-au-feu",
+   "name": "ポトフ",
+   "aliases": [],
+   "category": "フレンチ",
+   "genres": [
+    "フレンチ"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "11186",
+     "grams": 40
+    },
+    {
+     "foodId": "02063",
+     "grams": 80
+    },
+    {
+     "foodId": "06214",
+     "grams": 40
+    },
+    {
+     "foodId": "06061",
+     "grams": 80
+    },
+    {
+     "foodId": "06153",
+     "grams": 50
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17027",
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "id": "genre:beef-stew",
+   "name": "ビーフシチュー",
+   "aliases": [],
+   "category": "フレンチ",
+   "genres": [
+    "フレンチ",
+    "洋食"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18011",
+     "grams": 250
+    }
+   ]
+  },
+  {
+   "id": "genre:gratin",
+   "name": "えびグラタン",
+   "aliases": [
+    "グラタン"
+   ],
+   "category": "フレンチ",
+   "genres": [
+    "フレンチ",
+    "洋食"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18003",
+     "grams": 250
+    }
+   ]
+  },
+  {
+   "id": "genre:carottes-rapees",
+   "name": "キャロットラペ",
+   "aliases": [],
+   "category": "フレンチ",
+   "genres": [
+    "フレンチ"
+   ],
+   "role": "side",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "06214",
+     "grams": 70
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14001",
+     "grams": 5
+    },
+    {
+     "foodId": "17015",
+     "grams": 5
+    },
+    {
+     "foodId": "17012",
+     "grams": 0.3
+    }
+   ]
+  },
+  {
+   "id": "genre:potage",
+   "name": "かぼちゃのポタージュ",
+   "aliases": [
+    "ポタージュ"
+   ],
+   "category": "フレンチ",
+   "genres": [
+    "フレンチ"
+   ],
+   "role": "soup",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "18042",
+     "grams": 150
+    }
+   ]
+  },
+  {
+   "id": "genre:consomme",
+   "name": "野菜のコンソメスープ",
+   "aliases": [
+    "コンソメスープ"
+   ],
+   "category": "フレンチ",
+   "genres": [
+    "フレンチ",
+    "洋食"
+   ],
+   "role": "soup",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "06153",
+     "grams": 20
+    },
+    {
+     "foodId": "06214",
+     "grams": 10
+    },
+    {
+     "foodId": "06061",
+     "grams": 20
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17027",
+     "grams": 2
+    }
+   ]
+  }
+ ]
+}

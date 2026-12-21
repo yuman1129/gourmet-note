@@ -428,3 +428,34 @@ input.ocr-filled { border: 2px solid var(--accent); background: var(--accent-sof
 .water-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .water-row .result-name { flex: 1 0 100%; }
 .quick-chips .chip-btn svg { vertical-align: -3px; }
+
+/* v0.5: マイページ */
+.profile-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.avatar { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 1.5rem; font-weight: 800; }
+.profile-name { font-size: 1.2rem; font-weight: 800; margin: 0; }
+.profile-head p { margin: 0; }
+.profile-edit { margin-top: 12px; }
+.profile-edit > summary { list-style: none; text-align: center; }
+.profile-edit > summary::-webkit-details-marker { display: none; }
+.profile-edit[open] > summary { margin-bottom: 12px; }
+.welcome-card { border: 2px solid var(--accent); }
+
+/* v0.5: からだへの負担 */
+.burden-head { font-weight: 700; margin: 0 0 10px; }
+.burden-head.good { color: var(--good); }
+.burden-head.warn { color: var(--warn); }
+.burden-head.bad { color: var(--bad); }
+.burden-card.bad { border: 2px solid var(--bad); }
+.burden-list { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 14px; }
+.burden-label { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.92rem; }
+.burden-track { position: relative; height: 12px; background: var(--line); border-radius: 6px; margin: 6px 0 4px; overflow: visible; }
+.burden-fill { height: 100%; border-radius: 6px; }
+.burden-fill.good { background: var(--good); }
+.burden-fill.warn { background: var(--warn); }
+.burden-fill.bad { background: var(--bad); }
+.burden-limit { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.burden-nums { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+.genre-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chip-btn.selected { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.role-tag { display: inline-block; font-size: 0.7rem; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; margin-right: 6px; }
+.plan-meal h3 { display: flex; align-items: center; gap: 6px; }

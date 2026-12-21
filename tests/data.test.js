@@ -45,7 +45,7 @@ describe('menu-items.json', () => {
       expect(m.id.startsWith('menu:')).toBe(true);
       expect(menuIds.has(m.id)).toBe(false);
       menuIds.add(m.id);
-      for (const p of [...m.ingredients, ...(m.seasonings ?? [])]) expect(ids.has(p.foodId), `${m.id} ${p.foodId}`).toBe(true);
+      for (const p of [...(m.ingredients ?? []), ...(m.seasonings ?? [])]) expect(ids.has(p.foodId), `${m.id} ${p.foodId}`).toBe(true);
     }
   });
 

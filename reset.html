@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>グルメノート｜読み込み直し・リセット</title>
+    <meta name="robots" content="noindex" />
+    <style>
+      /* アプリ本体の CSS や JS に頼らず、このページだけで動くようにしている */
+      :root { color-scheme: light dark; --accent: #e8590c; }
+      body { font-family: system-ui, -apple-system, 'Hiragino Sans', sans-serif; margin: 0; padding: 24px 18px; line-height: 1.7; max-width: 520px; margin-inline: auto; }
+      h1 { font-size: 1.3rem; }
+      section { border: 1px solid #8884; border-radius: 16px; padding: 16px; margin: 16px 0; }
+      h2 { font-size: 1.05rem; margin: 0 0 6px; }
+      p { margin: 0 0 12px; font-size: 0.92rem; }
+      button { width: 100%; min-height: 48px; border-radius: 999px; border: 2px solid var(--accent); font: inherit; font-weight: 700; cursor: pointer; background: none; color: var(--accent); }
+      button.primary { background: var(--accent); color: #fff; }
+      #status { font-weight: 700; white-space: pre-wrap; }
+      a { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <h1>グルメノートの読み込み直し</h1>
+    <p>「読み込み中」のまま動かないときや、最初からやり直したいときに使うページです。</p>
+
+    <section>
+      <h2>1. 最新の版を読み込み直す（記録は残す）</h2>
+      <p>古い版の保存データ（キャッシュ）だけを消して、アプリを開き直します。</p>
+      <button type="button" class="primary" id="refresh">最新の版で開き直す</button>
+    </section>
+
+    <section>
+      <h2>2. すべて消して最初からやり直す</h2>
+      <p>プロフィール・記録・マイ料理をすべて消して、初期設定の画面から始めます。消した記録は元に戻せません。</p>
+      <button type="button" id="reset">すべて消して最初から</button>
+    </section>
+
+    <p id="status" role="status"></p>
+    <p><a href="./">アプリに戻る</a></p>
+
+    <script>
+      const status = document.getElementById('status');
+
+      async function clearCaches() {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+        if (window.caches) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+      }
+
+      function deleteDatabase() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.deleteDatabase('gourmet-note');
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+          req.onblocked = () => reject(new Error('グルメノートがほかのタブで開いたままです。ほかのタブを閉じてから、もう一度押してください。'));
+        });
+      }
+
+      // 新しい版を確実に読み込むため、アドレスに時刻をつけて開く
+      const reopen = () => location.replace(`./?t=${Date.now()}`);
+
+      document.getElementById('refresh').addEventListener('click', async () => {
+        status.textContent = '読み込み直しています…';
+        try {
+          await clearCaches();
+          reopen();
+        } catch (e) {
+          status.textContent = `うまくいきませんでした：${e.message}`;
+        }
+      });
+
+      document.getElementById('reset').addEventListener('click', async () => {
+        if (!confirm('プロフィールと記録をすべて消して、最初からやり直しますか？')) return;
+        status.textContent = '消しています…';
+        try {
+          await clearCaches();
+          await deleteDatabase();
+          try {
+            localStorage.clear();
+            sessionStorage.clear();
+          } catch {}
+          status.textContent = '消しました。初期設定の画面を開きます。';
+          setTimeout(reopen, 600);
+        } catch (e) {
+          status.textContent = `うまくいきませんでした：${e.message}`;
+        }
+      });
+    </script>
+  </body>
+</html>

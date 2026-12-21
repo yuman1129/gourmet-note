@@ -88,12 +88,14 @@ export function addDays(dateKey, days) {
  * 飲み物からとった水分（mL）。水の記録と、飲み物の食品（1g ≒ 1mL とみなす）を合計する
  * @param {Array} entries その日の記録
  * @param {(foodId: string) => boolean} isDrink 飲み物かどうか
+ * @param {Map} dishesById 料理（エナジードリンクなど volumeMl を持つもの）
  */
-export function fluidIntake(entries, isDrink) {
+export function fluidIntake(entries, isDrink, dishesById = new Map()) {
   let ml = 0;
   for (const e of entries) {
     if (e.ref.type === 'water') ml += e.ml ?? 0;
     else if (e.ref.type === 'food' && isDrink(e.ref.id)) ml += e.grams ?? 0;
+    else if (e.ref.type === 'dish') ml += (dishesById.get(e.ref.id)?.volumeMl ?? 0) * (e.servings ?? 1);
   }
   return Math.round(ml);
 }

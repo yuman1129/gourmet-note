@@ -13,8 +13,8 @@ export function renderOnboarding(view, app) {
       h(
         'div',
         { class: 'card' },
-        h('h2', {}, 'あなたに合った目標を計算します'),
-        h('p', { class: 'muted small' }, '厚生労働省「日本人の食事摂取基準（2025年版）」から1日の目標を計算します。入力した内容はこの端末の中だけに保存されます。あとからいつでも変えられます。'),
+        h('h2', {}, 'はじめに、あなたのことを教えてください'),
+        h('p', { class: 'muted small' }, '年齢や職業から、厚生労働省「日本人の食事摂取基準（2025年版）」をもとに1日の目標を計算します。入力した内容はこのスマホの中だけに保存され、次に開いたときもそのまま使えます。あとからマイページで変えられます。'),
         h(
           'button',
           {
@@ -23,7 +23,8 @@ export function renderOnboarding(view, app) {
             onclick: async () => {
               await store.saveProfile(DEFAULT_PROFILE);
               app.setProfile(DEFAULT_PROFILE);
-              app.go('log');
+              sessionStorage.setItem('welcome', '1');
+              app.go('settings');
             },
           },
           'あとで設定して、すぐ記録をはじめる',
@@ -34,7 +35,8 @@ export function renderOnboarding(view, app) {
           async (profile) => {
             await store.saveProfile(profile);
             app.setProfile(profile);
-            app.go('home');
+            sessionStorage.setItem('welcome', '1');
+            app.go('settings');
           },
           'はじめる',
         ),
