@@ -6,7 +6,7 @@ import { parseMealText, portionMultiplier, splitItems } from '../domain/parse.js
 import { displayName, search } from '../domain/search.js';
 import { clear, h, openSheet, toast } from './dom.js';
 import { icon } from './icons.js';
-import { MEALS, dateNav, mealForHour } from './components.js';
+import { MEALS, dateNav, defaultTime, mealForHour } from './components.js';
 
 const ESTIMATE_NOTE = '「〜風」は成分表から計算した目安です。正確に記録したいときは、パッケージの栄養成分表示から登録してください。';
 
@@ -26,7 +26,7 @@ const MY_GROUP = { label: 'マイ料理' };
 
 // 記録画面の「料理のジャンルから選ぶ」（主食・主菜・副菜・汁物の順に並べる）
 const ROLE_ORDER = { onedish: 0, main: 1, side: 2, soup: 3, staple: 4 };
-const GENRE_GROUPS = ['和食', '洋食', '中華', 'イタリアン', 'フレンチ'].map((genre) => ({
+const GENRE_GROUPS = ['和食', '洋食', '中華', 'イタリアン', 'フレンチ', 'からだづくり'].map((genre) => ({
   label: genre,
   genre,
   note: '1人前の量と栄養は、成分表から計算した目安です。量は記録するときに変えられます。',
@@ -76,12 +76,14 @@ export async function renderLog(view, app) {
     ),
   );
 
-  const addLog = async (choice, amount) => {
+  const addLog = async (choice, amount, extra = {}) => {
     const log =
       choice.kind === 'dish'
         ? { ref: { type: 'dish', id: choice.id }, servings: amount.servings }
         : { ref: { type: 'food', id: choice.id }, grams: amount.grams, label: choice.name };
-    await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), ...log });
+    const eatenAt = extra.eatenAt || defaultTime(app, meal);
+    const price = extra.price ?? estimatePrice(app, choice, amount);
+    await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), eatenAt, ...(price != null ? { price } : {}), ...log });
   };
 
   const afterAdd = (message) => {
@@ -92,8 +94,8 @@ export async function renderLog(view, app) {
   };
 
   const openAmount = (choice) =>
-    amountSheet(app, choice, async (amount) => {
-      await addLog(choice, amount);
+    amountSheet(app, choice, defaultTime(app, meal), async (amount, extra) => {
+      await addLog(choice, amount, extra);
       afterAdd(`${choice.name}を記録しました`);
     });
 
@@ -138,7 +140,7 @@ export async function renderLog(view, app) {
   // 水はワンタップで記録する
   function waterRow() {
     const add = async (ml) => {
-      await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), ref: { type: 'water' }, ml });
+      await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), eatenAt: defaultTime(app, meal), ref: { type: 'water' }, ml });
       toast(`水 ${ml}mL を記録しました`);
       refreshEntries();
     };
@@ -271,7 +273,7 @@ export async function renderLog(view, app) {
   view.append(entriesBox);
 
   async function refreshEntries() {
-    const entries = (await store.logsByDate(app.date)).filter((e) => e.meal === meal).sort((a, b) => a.createdAt - b.createdAt);
+    const entries = (await store.logsByDate(app.date)).filter((e) => e.meal === meal).sort((a, b) => (a.eatenAt ?? '').localeCompare(b.eatenAt ?? '') || a.createdAt - b.createdAt);
     const label = MEALS.find((m) => m.key === meal).label;
     clear(entriesBox).append(h('h2', {}, `${label}に記録したもの`));
     if (entries.length === 0) {
@@ -279,15 +281,23 @@ export async function renderLog(view, app) {
       return;
     }
     let kcalSum = 0;
+    let yenSum = 0;
     const list = h('ul', { class: 'entries' });
     for (const e of entries) {
       const n = toRecord(entryVector(e, app.foodsById, app.dishesById));
       kcalSum += n.energy;
+      yenSum += e.price ?? 0;
       list.append(
         h(
           'li',
           {},
-          h('div', {}, h('span', {}, app.entryName(e)), h('small', { class: 'muted' }, e.ml ? ` ${e.ml}mL` : e.grams ? ` ${Math.round(e.grams)}g` : ` ${e.servings}人前`)),
+          h(
+            'button',
+            { type: 'button', class: 'entry-main', 'aria-label': `${app.entryName(e)}の時間と値段を変える`, onclick: () => editEntrySheet(app, e, refreshEntries) },
+            h('span', {}, app.entryName(e)),
+            h('small', { class: 'muted' }, e.ml ? ` ${e.ml}mL` : e.grams ? ` ${Math.round(e.grams)}g` : ` ${e.servings}人前`),
+            h('small', { class: 'entry-meta' }, `${e.eatenAt ?? '時間なし'}${e.price != null ? `・${e.price.toLocaleString()}円` : ''}`),
+          ),
           h('span', { class: 'kcal' }, `${Math.round(n.energy)}kcal`),
           h(
             'button',
@@ -306,7 +316,11 @@ export async function renderLog(view, app) {
         ),
       );
     }
-    entriesBox.append(list, h('p', { class: 'total' }, `合計 ${Math.round(kcalSum)} kcal`));
+    entriesBox.append(
+      list,
+      h('p', { class: 'total' }, `合計 ${Math.round(kcalSum)} kcal${yenSum ? `・${yenSum.toLocaleString()}円` : ''}`),
+      h('p', { class: 'muted small' }, '名前を押すと、食べた時間と値段を変えられます。'),
+    );
   }
   refreshEntries();
 }
@@ -377,7 +391,7 @@ async function recentChoices(app) {
 }
 
 /** 量を決めるシート */
-function amountSheet(app, choice, onAdd) {
+function amountSheet(app, choice, initialTime, onAdd) {
   // 料理は人前、1人前の目安がある食品は倍率、それ以外はグラムで量を決める
   const isDish = choice.kind === 'dish';
   const step = isDish || choice.portion ? 0.5 : 10;
@@ -389,6 +403,10 @@ function amountSheet(app, choice, onAdd) {
   const gramsInput = h('input', { type: 'number', inputmode: 'decimal', min: 1, max: 3000, 'aria-label': 'グラム数', class: 'grams-input' });
   const kcal = h('strong', { class: 'sheet-kcal' });
   const grid = h('dl', { class: 'nutri-grid' });
+  const timeInput = h('input', { type: 'time', value: initialTime, 'aria-label': '食べた時間' });
+  const priceInput = h('input', { type: 'number', inputmode: 'numeric', min: 0, max: 100000, placeholder: 'わからなければ空でOK', 'aria-label': '値段（円）' });
+  let priceTouched = false;
+  priceInput.addEventListener('input', () => (priceTouched = true));
 
   const draw = () => {
     const a = amount();
@@ -397,6 +415,7 @@ function amountSheet(app, choice, onAdd) {
     else valueText.textContent = `${value}g`;
     subText.textContent = !isDish && choice.portion ? `= ${a.grams}g` : '';
     if (document.activeElement !== gramsInput) gramsInput.value = a.grams ?? '';
+    if (!priceTouched) priceInput.value = estimatePrice(app, choice, a) ?? '';
     const n = nutritionOf(app, choice, a);
     kcal.textContent = `${Math.round(n.energy)} kcal`;
     grid.replaceChildren(
@@ -430,13 +449,64 @@ function amountSheet(app, choice, onAdd) {
     ),
     !isDish && h('label', { class: 'grams-row' }, h('span', { class: 'muted small' }, 'グラムで入力'), gramsInput, h('span', { class: 'muted small' }, 'g')),
     h('div', { class: 'nutri-card' }, kcal, grid),
+    h(
+      'div',
+      { class: 'row-2 sheet-extra' },
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, '食べた時間'), timeInput),
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, '値段（円）'), priceInput),
+    ),
     choice.estimated && h('p', { class: 'muted small' }, '※ 食品成分表から推計した目安です。お店や商品の表示があれば「マイ料理」に登録すると正確になります。'),
   ];
   openSheet({
     title: choice.name,
     subtitle: choice.source === 'common' ? displayName(app.foodsById.get(choice.id).n) : choice.tag,
     body,
-    actions: [{ label: 'やめる' }, { label: '記録する', primary: true, onClick: () => onAdd(amount()) }],
+    actions: [
+      { label: 'やめる' },
+      {
+        label: '記録する',
+        primary: true,
+        onClick: () => onAdd(amount(), { eatenAt: timeInput.value || initialTime, price: priceInput.value === '' ? null : Math.round(Number(priceInput.value)) }),
+      },
+    ],
   });
   draw();
+}
+
+/** 値段の目安（円）。外食・コンビニは購入価格、ジャンル別の料理は材料費、飲み物・お菓子は1本・1個の価格から計算する */
+function estimatePrice(app, choice, amount) {
+  if (choice.kind === 'dish') {
+    const d = app.dishesById.get(choice.id);
+    const unit = d?.price ?? d?.cost;
+    return unit != null ? Math.round(unit * (amount.servings ?? 1)) : null;
+  }
+  const item = app.common.find((c) => c.id === choice.id && c.name === choice.name);
+  if (item?.price == null) return null;
+  return Math.round((item.price * (amount.grams ?? item.grams)) / item.grams);
+}
+
+/** 記録した後に、食べた時間と値段を直す */
+function editEntrySheet(app, entry, onSaved) {
+  const timeInput = h('input', { type: 'time', value: entry.eatenAt ?? '', 'aria-label': '食べた時間' });
+  const priceInput = h('input', { type: 'number', inputmode: 'numeric', min: 0, value: entry.price ?? '', placeholder: '空でOK', 'aria-label': '値段（円）' });
+  openSheet({
+    title: app.entryName(entry),
+    subtitle: '食べた時間と値段',
+    body: [h('div', { class: 'row-2 sheet-extra' }, h('label', { class: 'field' }, h('span', { class: 'field-label' }, '食べた時間'), timeInput), h('label', { class: 'field' }, h('span', { class: 'field-label' }, '値段（円）'), priceInput))],
+    actions: [
+      { label: 'やめる' },
+      {
+        label: '保存する',
+        primary: true,
+        onClick: async () => {
+          const next = { ...entry, eatenAt: timeInput.value || undefined };
+          if (priceInput.value === '') delete next.price;
+          else next.price = Math.round(Number(priceInput.value));
+          await store.addLog(next);
+          toast('保存しました');
+          onSaved();
+        },
+      },
+    ],
+  });
 }

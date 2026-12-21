@@ -4,14 +4,50 @@ import { addDays } from '../domain/calc.js';
 import { NUTRIENTS, formatAmount } from '../domain/nutrients.js';
 import { clear, cssVar, h, toast } from './dom.js';
 import { STATUS_TEXT, dateNav, openAdvice, statusOf } from './components.js';
+import { renderMoney } from './money.js';
+import { renderTiming } from './timing.js';
 
 const charts = [];
 let rangeDays = 7;
+let analysisMode = 'nutrition';
 
 export async function renderAnalysis(view, app) {
   const rerender = () => renderAnalysis(clear(view), app);
   const { targets, kind } = app.targetInfo;
+  const requested = sessionStorage.getItem('analysisMode');
+  if (requested) {
+    analysisMode = requested;
+    sessionStorage.removeItem('analysisMode');
+  }
   view.append(dateNav(app, rerender));
+
+  // 栄養・食費・食事の時間の切り替え
+  view.append(
+    h(
+      'div',
+      { class: 'segmented three mode-tabs', role: 'tablist', 'aria-label': '見るもの' },
+      [
+        ['nutrition', '栄養'],
+        ['money', '食費'],
+        ['time', '食事の時間'],
+      ].map(([value, label]) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            role: 'tab',
+            'aria-selected': String(analysisMode === value),
+            onclick: () => {
+              analysisMode = value;
+              rerender();
+            },
+          },
+          label,
+        ),
+      ),
+    ),
+  );
+  if (analysisMode === 'money') return renderMoney(view, app, rerender);
 
   // 期間の切り替え
   view.append(
@@ -35,6 +71,8 @@ export async function renderAnalysis(view, app) {
       ),
     ),
   );
+
+  if (analysisMode === 'time') return renderTiming(view, app, rangeDays);
 
   const days = Array.from({ length: rangeDays }, (_, i) => addDays(app.date, i - rangeDays + 1));
   const [daily, weights] = await Promise.all([Promise.all(days.map((d) => app.totalsFor(d))), store.weightsBetween(days[0], days.at(-1))]);

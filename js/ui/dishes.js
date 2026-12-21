@@ -91,6 +91,8 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
     ['', ...SHOPS].map((v) => h('option', { value: v, selected: (state.shop ?? '') === v }, v || 'なし（自炊・その他）')),
   );
 
+  const priceInput = h('input', { type: 'number', inputmode: 'numeric', min: 0, max: 100000, value: state.price ?? '', placeholder: '任意（例：550）', oninput: (e) => (state.price = e.target.value) });
+
   const modeTabs = h(
     'div',
     { class: 'segmented two', role: 'tablist' },
@@ -337,7 +339,7 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
       toast('材料を1つ以上追加してください');
       return;
     }
-    const saved = { id: state.id, name: trimmed, source: state.source, shop: state.shop || undefined, role: 'set', aliases: state.aliases ?? [], note: state.note ?? '', updatedAt: Date.now(), ...data };
+    const saved = { id: state.id, name: trimmed, source: state.source, shop: state.shop || undefined, price: state.price === '' || state.price == null ? undefined : Math.round(Number(state.price)), role: 'set', aliases: state.aliases ?? [], note: state.note ?? '', updatedAt: Date.now(), ...data };
     await store.saveDish(saved);
     await app.loadDishes();
     toast(`${trimmed}を${isNew ? '登録' : '更新'}しました`);
@@ -360,6 +362,7 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
       h('label', { class: 'field' }, h('span', { class: 'field-label' }, '料理名'), name),
       h('fieldset', { class: 'field' }, h('legend', { class: 'field-label' }, '種類'), sourceChips),
       h('label', { class: 'field' }, h('span', { class: 'field-label' }, '買ったお店・ジャンル（任意）'), shopSelect),
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, '値段（1人前・円）'), priceInput, h('small', { class: 'hint' }, '記録するときに食費として自動で入ります')),
       h('div', { class: 'field' }, h('span', { class: 'field-label' }, '登録のしかた'), modeTabs),
       body,
       preview,

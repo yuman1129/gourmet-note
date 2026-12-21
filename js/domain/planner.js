@@ -3,7 +3,7 @@
 // 足りない栄養素を一番よく埋めて、食塩とエネルギーをとりすぎない組み合わせを選ぶ。
 import { BOOST_KEYS, NUTRIENT_KEYS } from './nutrients.js';
 
-export const GENRES = ['和食', '洋食', '中華', 'イタリアン', 'フレンチ'];
+export const GENRES = ['和食', '洋食', '中華', 'イタリアン', 'フレンチ', 'からだづくり'];
 
 /** 食事ごとの型（どれか1つを使う）と、1日の目標のうちその食事でとりたい割合 */
 export const MEAL_PATTERNS = [
@@ -44,9 +44,9 @@ function* combinations(patterns, byRole) {
 /**
  * くらし方・予算に合わせた点数の調整（大きいほどよい）
  * @param {object[]} combo 料理のリスト
- * @param {{budget?: number|null, household?: string, children?: number, largeMain?: boolean}} life
+ * @param {{budget?: number|null, household?: string, children?: number, largeMain?: boolean, goal?: string}} life
  */
-export function lifestyleAdjust(combo, { budget = null, household = 'single', children = 0 } = {}) {
+export function lifestyleAdjust(combo, { budget = null, household = 'single', children = 0, goal = 'health' } = {}) {
   let adj = 0;
   const cost = combo.reduce((s, d) => s + (d.cost ?? 0) * (d.servings ?? 1), 0);
   const minutes = combo.reduce((s, d) => s + (d.minutes ?? 0), 0);
@@ -60,6 +60,10 @@ export function lifestyleAdjust(combo, { budget = null, household = 'single', ch
   // 子どもがいる家庭は、辛い料理を避けて、子どもが食べやすい料理を選ぶ
   if (children > 0) {
     for (const d of combo) adj += d.spicy ? -1 : d.kid ? 0.1 : -0.1;
+  }
+  // 筋トレ・ダイエット中は、それに向く料理（高たんぱく・低脂質など）を選ぶ
+  if (goal === 'muscle' || goal === 'diet') {
+    for (const d of combo) if (d.fitness?.includes(goal)) adj += 0.15;
   }
   // 高齢の家族がいるときは、やわらかい料理を選ぶ
   if (household === 'elderly') {

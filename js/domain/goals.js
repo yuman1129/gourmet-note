@@ -4,7 +4,7 @@ const round = (x, step) => Math.round(x / step) * step;
 export const GOALS = [
   { value: 'health', label: '健康を保ちたい', hint: '食事摂取基準どおりの目標です' },
   { value: 'muscle', label: '筋トレ・体づくり', hint: 'たんぱく質を体重1kgあたり1.6g、エネルギーを1割多めにします' },
-  { value: 'diet', label: 'やせたい', hint: 'エネルギーを15%控えめにし、たんぱく質は体重1kgあたり1.2gを確保します' },
+  { value: 'diet', label: 'やせたい', hint: 'エネルギーを15%控えめにし、たんぱく質は体重1kgあたり1.6gを確保します' },
   { value: 'women', label: '女性の体調を整えたい', hint: '鉄・カルシウム・ビタミンDを多めにとれる献立にします' },
 ];
 
@@ -46,7 +46,8 @@ export function applyGoal(info, goal = 'health') {
     // 1日あたりの減らしすぎを防ぐため、基礎代謝の1.2倍は下回らないようにする
     const factor = Math.max(0.85, (meta.bmr * 1.2) / t.energy);
     scaleEnergy(Math.min(factor, 1));
-    t.protein = Math.max(t.protein, Math.ceil(meta.weight * 1.2 * 2) / 2);
+    // 減量中は筋肉を落とさないよう、たんぱく質を多めに（ISSN 2017: 運動する人は1.4〜2.0g/kg、減量中はさらに多め）
+    t.protein = Math.max(t.protein, Math.ceil(meta.weight * 1.6 * 2) / 2);
     emphasis = ['protein', 'fiber'];
     note = 'エネルギーを15%控えめにし、たんぱく質と食物繊維をしっかりとれるようにしています。';
   } else if (goal === 'women') {

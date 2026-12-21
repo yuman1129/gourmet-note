@@ -6,6 +6,18 @@ import { NUTRIENT_BY_KEY, formatAmount } from '../domain/nutrients.js';
 import { formatDateLabel, h, openSheet } from './dom.js';
 import { icon } from './icons.js';
 
+// 食事ごとのふつうの時間（記録するときの初期値）
+export const MEAL_TIMES = { breakfast: '07:30', lunch: '12:30', dinner: '19:00', snack: '15:00' };
+
+/** 記録の初期の時間: 今日のいまの食事なら今の時刻、それ以外はふつうの時間 */
+export function defaultTime(app, meal) {
+  const now = new Date();
+  if (app.date === app.todayKey && mealForHour(now.getHours()) === meal) {
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  }
+  return MEAL_TIMES[meal] ?? '12:00';
+}
+
 export const MEALS = [
   { key: 'breakfast', label: '朝食' },
   { key: 'lunch', label: '昼食' },

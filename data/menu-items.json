@@ -1,5 +1,5 @@
 {
-  "note": "外食・コンビニ・カップ麺の定番メニューを、日本食品標準成分表の食品の組み合わせで推計したもの。お店の名前は「どのお店で買ったか」で探しやすくするための目印で、各社の公式の値ではありません。正確に記録したいときは、商品の栄養成分表示から「マイ料理」に登録してください。 エナジードリンクは主な市販品の表示をもとにした一般的な目安（1本あたり）。",
+  "note": "外食・コンビニ・カップ麺の定番メニューを、日本食品標準成分表の食品の組み合わせで推計したもの。お店の名前は「どのお店で買ったか」で探しやすくするための目印で、各社の公式の値ではありません。正確に記録したいときは、商品の栄養成分表示から「マイ料理」に登録してください。 エナジードリンクは主な市販品の表示をもとにした一般的な目安（1本あたり）。 price は購入するときの価格の目安（円・税込、2026年ごろの一般的な価格をもとに作者が設定）。",
   "items": [
     {
       "id": "menu:ramen-tonkotsu",
@@ -50,7 +50,8 @@
           "grams": 25,
           "label": "背脂・香味油"
         }
-      ]
+      ],
+      "price": 900
     },
     {
       "id": "menu:ramen-tonkotsu-nosoup",
@@ -95,7 +96,8 @@
           "foodId": "14016",
           "grams": 12.5
         }
-      ]
+      ],
+      "price": 900
     },
     {
       "id": "menu:hamburger",
@@ -130,7 +132,8 @@
           "foodId": "17036",
           "grams": 8
         }
-      ]
+      ],
+      "price": 190
     },
     {
       "id": "menu:cheeseburger",
@@ -169,7 +172,8 @@
           "foodId": "17036",
           "grams": 8
         }
-      ]
+      ],
+      "price": 220
     },
     {
       "id": "menu:fries-m",
@@ -192,7 +196,8 @@
           "foodId": "17014",
           "grams": 0.8
         }
-      ]
+      ],
+      "price": 330
     },
     {
       "id": "menu:nuggets-5",
@@ -209,7 +214,8 @@
           "foodId": "11292",
           "grams": 90
         }
-      ]
+      ],
+      "price": 240
     },
     {
       "id": "menu:cola-m",
@@ -229,7 +235,8 @@
       "sweet": true,
       "extras": {
         "caffeine": 33
-      }
+      },
+      "price": 260
     },
     {
       "id": "menu:makunouchi",
@@ -266,7 +273,8 @@
           "foodId": "06138",
           "grams": 8
         }
-      ]
+      ],
+      "price": 550
     },
     {
       "id": "menu:karaage-bento",
@@ -296,7 +304,8 @@
           "foodId": "06138",
           "grams": 8
         }
-      ]
+      ],
+      "price": 550
     },
     {
       "id": "menu:nori-bento",
@@ -339,7 +348,8 @@
           "foodId": "17007",
           "grams": 5
         }
-      ]
+      ],
+      "price": 450
     },
     {
       "id": "menu:gyudon",
@@ -359,7 +369,8 @@
           "foodId": "18031",
           "grams": 120
         }
-      ]
+      ],
+      "price": 470
     },
     {
       "id": "menu:onigiri-salmon",
@@ -379,7 +390,8 @@
           "foodId": "10136",
           "grams": 12
         }
-      ]
+      ],
+      "price": 170
     },
     {
       "id": "menu:onigiri-tunamayo",
@@ -405,7 +417,8 @@
           "foodId": "17042",
           "grams": 8
         }
-      ]
+      ],
+      "price": 160
     },
     {
       "id": "menu:sandwich-mix",
@@ -439,7 +452,8 @@
           "foodId": "17042",
           "grams": 8
         }
-      ]
+      ],
+      "price": 350
     },
     {
       "id": "menu:salad-chicken",
@@ -461,7 +475,8 @@
           "foodId": "17014",
           "grams": 1.0
         }
-      ]
+      ],
+      "price": 250
     },
     {
       "id": "menu:cup-noodle",
@@ -478,7 +493,8 @@
           "foodId": "01200",
           "grams": 400
         }
-      ]
+      ],
+      "price": 240
     },
     {
       "id": "menu:miso-soup",
@@ -508,7 +524,8 @@
           "foodId": "17045",
           "grams": 12
         }
-      ]
+      ],
+      "price": 40
     },
     {
       "id": "menu:melonpan",
@@ -524,7 +541,8 @@
           "grams": 100
         }
       ],
-      "sweet": true
+      "sweet": true,
+      "price": 160
     },
     {
       "id": "menu:cup-shoyu-regular",
@@ -543,7 +561,8 @@
           "foodId": "01191",
           "grams": 78
         }
-      ]
+      ],
+      "price": 240
     },
     {
       "id": "menu:cup-shoyu-big",
@@ -561,7 +580,8 @@
           "foodId": "01191",
           "grams": 105
         }
-      ]
+      ],
+      "price": 280
     },
     {
       "id": "menu:cup-shio",
@@ -579,7 +599,8 @@
           "foodId": "01193",
           "grams": 75
         }
-      ]
+      ],
+      "price": 240
     },
     {
       "id": "menu:cup-nonfry",
@@ -597,7 +618,8 @@
           "foodId": "01061",
           "grams": 95
         }
-      ]
+      ],
+      "price": 300
     },
     {
       "id": "menu:cup-wafu-udon",
@@ -616,7 +638,8 @@
           "foodId": "01062",
           "grams": 96
         }
-      ]
+      ],
+      "price": 240
     },
     {
       "id": "menu:cup-wafu-soba",
@@ -634,7 +657,8 @@
           "foodId": "01062",
           "grams": 101
         }
-      ]
+      ],
+      "price": 240
     },
     {
       "id": "menu:cup-yakisoba",
@@ -654,7 +678,8 @@
           "foodId": "01060",
           "grams": 110
         }
-      ]
+      ],
+      "price": 230
     },
     {
       "id": "menu:cup-yakisoba-big",
@@ -672,7 +697,8 @@
           "foodId": "01060",
           "grams": 150
         }
-      ]
+      ],
+      "price": 280
     },
     {
       "id": "menu:seven-karaage",
@@ -710,7 +736,8 @@
           "grams": 5
         }
       ],
-      "shop": "セブン-イレブン"
+      "shop": "セブン-イレブン",
+      "price": 560
     },
     {
       "id": "menu:seven-makunouchi",
@@ -750,7 +777,8 @@
           "grams": 6
         }
       ],
-      "shop": "セブン-イレブン"
+      "shop": "セブン-イレブン",
+      "price": 600
     },
     {
       "id": "menu:seven-napolitan",
@@ -792,7 +820,8 @@
           "grams": 8
         }
       ],
-      "shop": "セブン-イレブン"
+      "shop": "セブン-イレブン",
+      "price": 500
     },
     {
       "id": "menu:seven-shogayaki",
@@ -834,7 +863,8 @@
           "grams": 4
         }
       ],
-      "shop": "セブン-イレブン"
+      "shop": "セブン-イレブン",
+      "price": 600
     },
     {
       "id": "menu:lawson-karaagekun",
@@ -853,7 +883,8 @@
           "grams": 100
         }
       ],
-      "shop": "ローソン"
+      "shop": "ローソン",
+      "price": 260
     },
     {
       "id": "menu:lawson-nori",
@@ -894,7 +925,8 @@
           "grams": 5
         }
       ],
-      "shop": "ローソン"
+      "shop": "ローソン",
+      "price": 480
     },
     {
       "id": "menu:lawson-hamburg",
@@ -931,7 +963,8 @@
           "grams": 15
         }
       ],
-      "shop": "ローソン"
+      "shop": "ローソン",
+      "price": 600
     },
     {
       "id": "menu:lawson-oyako",
@@ -954,7 +987,8 @@
           "grams": 170
         }
       ],
-      "shop": "ローソン"
+      "shop": "ローソン",
+      "price": 530
     },
     {
       "id": "menu:seico-katsudon",
@@ -996,7 +1030,8 @@
           "grams": 40
         }
       ],
-      "shop": "セイコーマート"
+      "shop": "セイコーマート",
+      "price": 600
     },
     {
       "id": "menu:seico-chicken",
@@ -1016,7 +1051,8 @@
           "grams": 110
         }
       ],
-      "shop": "セイコーマート"
+      "shop": "セイコーマート",
+      "price": 220
     },
     {
       "id": "menu:seico-zangi",
@@ -1044,7 +1080,8 @@
           "grams": 20
         }
       ],
-      "shop": "セイコーマート"
+      "shop": "セイコーマート",
+      "price": 550
     },
     {
       "id": "menu:seico-yakisoba",
@@ -1084,7 +1121,8 @@
           "grams": 8
         }
       ],
-      "shop": "セイコーマート"
+      "shop": "セイコーマート",
+      "price": 450
     },
     {
       "id": "menu:energy-250",
@@ -1112,7 +1150,8 @@
         "caffeine": 90
       },
       "sweet": true,
-      "volumeMl": 250
+      "volumeMl": 250,
+      "price": 230
     },
     {
       "id": "menu:energy-355",
@@ -1140,7 +1179,8 @@
         "caffeine": 130
       },
       "sweet": true,
-      "volumeMl": 355
+      "volumeMl": 355,
+      "price": 260
     },
     {
       "id": "menu:energy-500",
@@ -1168,7 +1208,8 @@
         "caffeine": 180
       },
       "sweet": true,
-      "volumeMl": 500
+      "volumeMl": 500,
+      "price": 300
     },
     {
       "id": "menu:energy-zero",
@@ -1198,7 +1239,8 @@
         "caffeine": 130
       },
       "sweet": false,
-      "volumeMl": 355
+      "volumeMl": 355,
+      "price": 260
     }
   ],
   "shops": [
