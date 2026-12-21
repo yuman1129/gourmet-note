@@ -1,12 +1,14 @@
-// ホーム画面: 今日の摂取量、栄養素の達成率、次の食事のおすすめ
+// ホーム画面: 今日の摂取量、栄養素の達成率、次の食事のおすすめ、明日の献立
 import { newId, store } from '../db/store.js';
-import { pfcRatio } from '../domain/calc.js';
-import { NUTRIENT_BY_KEY, NUTRIENT_KEYS } from '../domain/nutrients.js';
-import { nextMealLabel, recommend } from '../domain/recommend.js';
+import { pfcRatio, sumVectors, toRecord } from '../domain/calc.js';
+import { NUTRIENT_BY_KEY, NUTRIENT_KEYS, formatAmount } from '../domain/nutrients.js';
+import { planDay } from '../domain/planner.js';
+import { findShortfalls, nextMealLabel, recommend } from '../domain/recommend.js';
 import { clear, cssVar, h, toast } from './dom.js';
-import { MEALS, dateNav, emptyState, mealForHour, nutrientBar } from './components.js';
+import { MEALS, dateNav, emptyState, mealForHour, nutrientBar, openAdvice, statusOf } from './components.js';
 
 let pfcChart;
+const planExclude = new Set();
 
 export async function renderHome(view, app) {
   const rerender = () => renderHome(clear(view), app);
@@ -16,6 +18,12 @@ export async function renderHome(view, app) {
 
   view.append(dateNav(app, rerender));
 
+  if (app.profile.isDefault) {
+    view.append(
+      h('a', { class: 'banner', href: '#/settings' }, h('strong', {}, 'プロフィール未設定'), h('span', {}, '25歳・標準体型の目安で計算しています。年齢や体重を入れると、あなたに合った目標になります →')),
+    );
+  }
+
   // エネルギーのまとめ
   const eaten = Math.round(totals.energy);
   const left = targets.energy - eaten;
@@ -24,9 +32,11 @@ export async function renderHome(view, app) {
     h(
       'section',
       { class: 'card energy-card' },
+      h('p', { class: 'muted small' }, 'エネルギー'),
       h('div', { class: 'energy-main' }, h('span', { class: 'energy-num' }, eaten.toLocaleString()), h('span', { class: 'energy-unit' }, `/ ${targets.energy.toLocaleString()} kcal`)),
-      h('div', { class: 'energy-track' }, h('div', { class: `energy-fill ${ratio > 1.1 ? 'over' : ''}`, style: { width: `${(ratio / 1.2) * 100}%` } })),
-      h('p', { class: 'muted' }, left >= 0 ? `あと ${left.toLocaleString()} kcal` : `${(-left).toLocaleString()} kcal オーバー`),
+      h('div', { class: 'energy-track' }, h('div', { class: `energy-fill ${ratio > 1.1 ? 'over' : ''}`, style: { width: `${(ratio / 1.2) * 100}%` } }), h('div', { class: 'energy-goal', style: { left: `${100 / 1.2}%` } })),
+      h('p', { class: left >= 0 ? 'muted' : 'over-text' }, left >= 0 ? `あと ${left.toLocaleString()} kcal` : `${(-left).toLocaleString()} kcal オーバー`),
+      h('div', { class: 'macro-row' }, ['protein', 'fat', 'carbs', 'salt'].map((k) => h('div', {}, h('span', { class: 'muted small' }, NUTRIENT_BY_KEY[k].label.replace('相当量', '')), h('strong', {}, formatAmount(k, totals[k]))))),
     ),
   );
 
@@ -43,16 +53,21 @@ export async function renderHome(view, app) {
   // 次の食事のおすすめ（今日のみ）
   if (isToday && entries.length > 0) view.append(recommendSection(app, totals, targets, rerender));
 
-  // 栄養素の達成率
-  const list = h('ul', { class: 'nbars' });
-  for (const key of NUTRIENT_KEYS) {
-    if (key === 'energy') continue;
-    list.append(nutrientBar(key, totals[key], targets[key], kind[key]));
-  }
-  view.append(h('section', { class: 'card' }, h('h2', {}, '栄養素の達成率'), h('p', { class: 'muted small' }, '縦線が1日の目標（食事摂取基準2025年版）です。'), list));
+  // 栄養素の達成率（気をつけたいものを先に）
+  const order = { low: 0, over: 1, neutral: 2, good: 3 };
+  const keys = NUTRIENT_KEYS.filter((k) => k !== 'energy').sort((a, b) => {
+    const sa = statusOf(kind[a], (totals[a] / targets[a]) * 100);
+    const sb = statusOf(kind[b], (totals[b] / targets[b]) * 100);
+    return order[sa] - order[sb];
+  });
+  const list = h('ul', { class: 'nbars' }, keys.map((key) => nutrientBar(key, totals[key], targets[key], kind[key], () => openAdvice(app, key, { value: totals[key], target: targets[key], kind: kind[key] }))));
+  view.append(h('section', { class: 'card' }, h('h2', {}, '栄養素の達成率'), h('p', { class: 'muted small' }, '気をつけたいものから順に並んでいます。押すと、はたらきと多く含む食品がわかります。'), list));
 
   // PFCバランス
   if (entries.length > 0) view.append(pfcSection(totals, targets, ranges));
+
+  // 明日の献立
+  if (isToday) view.append(planSection(app, totals, targets));
 
   // 食事ごとの記録
   const byMeal = MEALS.map((m) => ({ ...m, items: entries.filter((e) => e.meal === m.key) }));
@@ -68,7 +83,7 @@ export async function renderHome(view, app) {
           h(
             'li',
             {},
-            h('a', { href: '#/log', onclick: () => sessionStorage.setItem('meal', m.key) }, h('span', { class: 'meal-name' }, m.label), h('span', { class: 'muted' }, m.items.length ? m.items.map((e) => e.label ?? app.entryName(e)).join('、') : '未記録')),
+            h('a', { href: '#/log', onclick: () => sessionStorage.setItem('meal', m.key) }, h('span', { class: 'meal-name' }, m.label), h('span', { class: 'muted' }, m.items.length ? m.items.map((e) => app.entryName(e)).join('、') : '未記録')),
           ),
         ),
       ),
@@ -78,7 +93,7 @@ export async function renderHome(view, app) {
 
 function recommendSection(app, totals, targets, rerender) {
   const hour = new Date().getHours();
-  const { focus, items } = recommend(totals, targets, app.candidates());
+  const { focus, items } = recommend(totals, targets, app.candidates({ includeMenu: false }));
   const section = h('section', { class: 'card recommend' }, h('h2', {}, `${nextMealLabel(hour)}のおすすめ`));
 
   if (focus.length === 0) {
@@ -86,18 +101,18 @@ function recommendSection(app, totals, targets, rerender) {
     return section;
   }
   section.append(
-    h('p', { class: 'muted small' }, '不足している栄養素：', focus.map((f) => `${NUTRIENT_BY_KEY[f.key].label}（あと${Math.round(f.ratio * 100)}%）`).join('、')),
+    h('div', { class: 'focus-chips' }, h('span', { class: 'muted small' }, '足りないもの'), focus.map((f) => h('button', { type: 'button', class: 'focus-chip', onclick: () => openAdvice(app, f.key, { value: totals[f.key], target: targets[f.key], kind: 'min' }) }, `${NUTRIENT_BY_KEY[f.key].label} あと${Math.round(f.ratio * 100)}%`))),
   );
   const meal = hour >= 20 ? 'breakfast' : mealForHour(hour);
   const list = h('ul', { class: 'rec-list' });
   for (const item of items) {
-    const reason = `${NUTRIENT_BY_KEY[item.reason.key].label}の不足分の約${Math.round(item.reason.coverage * 100)}%を補えます`;
-    const canAdd = hour < 20 && item.source === 'common';
+    const reason = `${NUTRIENT_BY_KEY[item.reason.key].label}の不足分の約${Math.round(item.reason.coverage * 100)}%`;
+    const canAdd = hour < 20;
     list.append(
       h(
         'li',
         { class: 'rec-item' },
-        h('div', {}, h('strong', {}, item.name), h('span', { class: 'muted small' }, ` ${item.portion}`), h('p', { class: 'small' }, reason)),
+        h('div', {}, h('strong', {}, item.name), h('span', { class: 'muted small' }, ` ${item.portion}`), h('p', { class: 'small' }, h('span', { class: 'reason' }, reason), 'を補えます')),
         canAdd &&
           h(
             'button',
@@ -105,9 +120,12 @@ function recommendSection(app, totals, targets, rerender) {
               class: 'btn small',
               type: 'button',
               onclick: async () => {
-                const c = app.common.find((x) => x.id === item.id);
-                await store.addLog({ id: newId(), date: app.date, meal, ref: { type: 'food', id: c.id }, grams: c.grams, label: c.name, createdAt: Date.now() });
-                toast(`${c.name}を記録しました`);
+                const common = app.common.find((x) => x.id === item.id);
+                const log = common
+                  ? { ref: { type: 'food', id: common.id }, grams: common.grams, label: common.name }
+                  : { ref: { type: 'dish', id: item.id }, servings: 1 };
+                await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), ...log });
+                toast(`${item.name}を記録しました`);
                 rerender();
               },
             },
@@ -120,19 +138,56 @@ function recommendSection(app, totals, targets, rerender) {
   return section;
 }
 
+function planSection(app, totals, targets) {
+  const section = h('section', { class: 'card plan' });
+  const draw = () => {
+    const emphasis = findShortfalls(totals, targets).map((f) => f.key);
+    const plan = planDay(targets, app.candidates({ includeMenu: false }), { emphasis, exclude: planExclude });
+    const sum = toRecord(sumVectors(plan.meals.flatMap((m) => m.items.map((i) => i.vector))));
+    section.replaceChildren(
+      h('h2', {}, '明日の献立案'),
+      h('p', { class: 'muted small' }, emphasis.length ? `今日足りなかった${emphasis.map((k) => NUTRIENT_BY_KEY[k].label).join('・')}を多めにとれるように組みました。` : '1日の目標に近づくように組みました。'),
+      h(
+        'div',
+        { class: 'plan-meals' },
+        plan.meals.map((m) => h('div', { class: 'plan-meal' }, h('h3', {}, m.label), h('ul', {}, m.items.map((i) => h('li', {}, i.name, h('small', { class: 'muted' }, ` ${i.portion}`)))))),
+      ),
+      h('p', { class: 'small' }, `合計 約${Math.round(sum.energy).toLocaleString()} kcal・たんぱく質 ${Math.round(sum.protein)} g・食塩 ${sum.salt.toFixed(1)} g（調味料は含みません）`),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn small',
+          onclick: () => {
+            // 主菜・副菜を入れ替えた別の案を出す
+            plan.meals.flatMap((m) => m.items).filter((i) => i.role !== 'staple').forEach((i) => planExclude.add(i.id));
+            if (app.candidates({ includeMenu: false }).filter((c) => c.role === 'main' && !planExclude.has(c.id)).length < 3) planExclude.clear();
+            draw();
+          },
+        },
+        '別の案を見る',
+      ),
+    );
+  };
+  draw();
+  return section;
+}
+
 function pfcSection(totals, targets, ranges) {
   const r = pfcRatio(totals);
   const canvas = h('canvas', { width: 160, height: 160, role: 'img', 'aria-label': `PFCバランス たんぱく質${Math.round(r.protein)}% 脂質${Math.round(r.fat)}% 炭水化物${Math.round(r.carbs)}%` });
   const pct = (g, kcalPerG) => Math.round(((g * kcalPerG) / targets.energy) * 100);
   const legend = [
-    ['protein', 'たんぱく質', r.protein, `${pct(ranges.protein[0], 4)}〜${pct(ranges.protein[1], 4)}%`, '--c-protein'],
-    ['fat', '脂質', r.fat, '20〜30%', '--c-fat'],
-    ['carbs', '炭水化物', r.carbs, '50〜65%', '--c-carbs'],
+    ['protein', 'たんぱく質', r.protein, [pct(ranges.protein[0], 4), pct(ranges.protein[1], 4)], '--c-protein'],
+    ['fat', '脂質', r.fat, [20, 30], '--c-fat'],
+    ['carbs', '炭水化物', r.carbs, [50, 65], '--c-carbs'],
   ];
+  const judge = (v, [lo, hi]) => (v < lo ? '少なめ' : v > hi ? '多め' : 'ちょうどいい');
   const section = h(
     'section',
     { class: 'card' },
     h('h2', {}, 'PFCバランス'),
+    h('p', { class: 'muted small' }, 'エネルギーのうち、たんぱく質・脂質・炭水化物からとった割合です。'),
     h(
       'div',
       { class: 'pfc' },
@@ -141,7 +196,14 @@ function pfcSection(totals, targets, ranges) {
         'ul',
         { class: 'pfc-legend' },
         legend.map(([, label, value, goal, color]) =>
-          h('li', {}, h('span', { class: 'dot', style: { background: `var(${color})` } }), h('span', {}, label), h('strong', {}, `${Math.round(value)}%`), h('small', { class: 'muted' }, `目標 ${goal}`)),
+          h(
+            'li',
+            {},
+            h('span', { class: 'dot', style: { background: `var(${color})` } }),
+            h('span', {}, label),
+            h('strong', {}, `${Math.round(value)}%`),
+            h('small', { class: `muted ${judge(value, goal) !== 'ちょうどいい' ? 'warn-text' : ''}` }, `目標 ${goal[0]}〜${goal[1]}%・${judge(value, goal)}`),
+          ),
         ),
       ),
     ),
@@ -154,9 +216,9 @@ function pfcSection(totals, targets, ranges) {
       type: 'doughnut',
       data: {
         labels: legend.map((l) => l[1]),
-        datasets: [{ data: legend.map((l) => l[2]), backgroundColor: legend.map((l) => cssVar(l[4])), borderWidth: 0 }],
+        datasets: [{ data: legend.map((l) => l[2]), backgroundColor: legend.map((l) => cssVar(l[4])), borderWidth: 2, borderColor: cssVar('--card') }],
       },
-      options: { cutout: '62%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.label} ${Math.round(c.raw)}%` } } }, animation: { duration: 400 } },
+      options: { cutout: '60%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.label} ${Math.round(c.raw)}%` } } }, animation: { duration: 400 } },
     });
   });
   return section;

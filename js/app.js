@@ -2,7 +2,7 @@
 import { store } from './db/store.js';
 import { dailyTotals, dishPerServing, scale, toDateKey } from './domain/calc.js';
 import { computeTargets } from './domain/dri.js';
-import { buildIndex } from './domain/search.js';
+import { buildIndex, displayName } from './domain/search.js';
 import { clear, h } from './ui/dom.js';
 import { icon } from './ui/icons.js';
 import { renderHome } from './ui/home.js';
@@ -10,12 +10,18 @@ import { renderLog } from './ui/log.js';
 import { renderAnalysis } from './ui/analysis.js';
 import { renderSettings } from './ui/settings.js';
 import { renderOnboarding } from './ui/onboarding.js';
+import { renderDishes } from './ui/dishes.js';
 
 const ROUTES = {
   home: { label: 'ホーム', render: renderHome },
   log: { label: '記録', render: renderLog },
   analysis: { label: '分析', render: renderAnalysis },
   settings: { label: '設定', render: renderSettings },
+};
+
+// タブバーに出さない画面
+const SUB_ROUTES = {
+  dishes: { tab: 'log', render: renderDishes },
 };
 
 const GROUP_NAMES = {
@@ -27,6 +33,7 @@ export const app = {
   foods: [],
   foodsById: new Map(),
   common: [],
+  menu: [],
   dishes: [],
   dishesById: new Map(),
   index: null,
@@ -47,9 +54,16 @@ export const app = {
     this.targetInfo = profile ? computeTargets(profile) : null;
   },
 
+  /** マイ料理を読み込み直し、外食メニューと合わせて検索できるようにする */
   async loadDishes() {
-    this.dishes = await store.allDishes();
-    this.dishesById = new Map(this.dishes.map((d) => [d.id, d]));
+    this.dishes = (await store.allDishes()).sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
+    this.dishesById = new Map([...this.menu, ...this.dishes].map((d) => [d.id, d]));
+    this.index = buildIndex(this.foods, this.common, [...this.dishes, ...this.menu]);
+  },
+
+  /** 食品・料理の表示名 */
+  foodName(foodId) {
+    return displayName(this.foodsById.get(foodId)?.n ?? '（不明な食品）');
   },
 
   async totalsFor(date) {
@@ -60,52 +74,65 @@ export const app = {
   /** 記録1件の表示名 */
   entryName(entry) {
     if (entry.ref.type === 'dish') return this.dishesById.get(entry.ref.id)?.name ?? '（削除された料理）';
-    return entry.label ?? this.foodsById.get(entry.ref.id)?.n ?? '（不明な食品）';
+    return entry.label ?? this.foodName(entry.ref.id);
   },
 
-  /** 提案の候補（よく食べる食品＋マイ料理）を、1人前あたりの栄養つきで返す */
-  candidates() {
-    const foods = this.common.map((c) => ({
-      id: c.id,
-      name: c.name,
-      portion: `${c.portion}（${c.grams}g）`,
-      group: this.groupName(c.id),
-      source: 'common',
-      grams: c.grams,
-      vector: scale(this.foodsById.get(c.id).v, c.grams),
-    }));
-    const dishes = this.dishes.map((d) => ({
+  /**
+   * 提案の候補（よく食べる食品＋マイ料理＋外食メニュー）を、1人前あたりの栄養つきで返す
+   * @param {{includeMenu?: boolean}} options 外食メニューを含めるか（献立では含めない）
+   */
+  candidates({ includeMenu = true } = {}) {
+    const foods = this.common
+      .filter((c) => c.role !== 'seasoning')
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        portion: `${c.portion}（${c.grams}g）`,
+        group: this.groupName(c.id),
+        role: c.role,
+        source: 'common',
+        grams: c.grams,
+        vector: scale(this.foodsById.get(c.id).v, c.grams),
+      }));
+    const dishes = [...this.dishes, ...(includeMenu ? this.menu : [])].map((d) => ({
       id: d.id,
       name: d.source === 'mom' ? `母の${d.name}` : d.name,
       portion: '1人前',
-      group: `dish:${d.id}`,
-      source: d.source === 'mom' ? 'mom' : 'dish',
+      group: d.category ? `menu:${d.category}` : `dish:${d.id}`,
+      role: d.role ?? 'set',
+      source: d.category ? 'menu' : d.source === 'mom' ? 'mom' : 'dish',
       vector: dishPerServing(d, this.foodsById),
     }));
     return [...foods, ...dishes];
   },
 
+  /** 画面を移動する（同じ画面なら描き直す） */
   go(route) {
-    location.hash = `#/${route}`;
+    const target = `#/${route}`;
+    if (location.hash === target) this.render();
+    else location.hash = target;
   },
 
   render() {
-    const view = document.getElementById('view');
+    // 描画ごとに新しい入れ物を使う。前の描画の非同期処理が遅れて終わっても、画面に混ざらない
+    const root = document.getElementById('view');
+    const view = h('div', { class: 'page' });
+    root.replaceChildren(view);
     const nav = document.getElementById('tabbar');
-    clear(view);
     if (!this.profile) {
       nav.hidden = true;
       renderOnboarding(view, this);
       return;
     }
     nav.hidden = false;
-    const route = location.hash.replace('#/', '') || 'home';
-    const current = ROUTES[route] ? route : 'home';
+    const route = location.hash.replace('#/', '').split('?')[0] || 'home';
+    const current = ROUTES[route] ?? SUB_ROUTES[route] ?? ROUTES.home;
+    const tab = ROUTES[route] ? route : SUB_ROUTES[route]?.tab ?? 'home';
     for (const a of nav.querySelectorAll('a')) {
-      a.setAttribute('aria-current', a.dataset.route === current ? 'page' : 'false');
+      a.setAttribute('aria-current', a.dataset.route === tab ? 'page' : 'false');
     }
-    ROUTES[current].render(view, this);
-    view.focus({ preventScroll: true });
+    current.render(view, this);
+    root.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   },
 };
@@ -127,15 +154,16 @@ async function loadJson(path) {
 
 async function main() {
   buildTabbar();
-  const [foodData, commonData, profile] = await Promise.all([
+  const [foodData, commonData, menuData, profile] = await Promise.all([
     loadJson('data/foods.json'),
     loadJson('data/common-foods.json'),
+    loadJson('data/menu-items.json'),
     store.getProfile(),
   ]);
   app.foods = foodData.foods;
   app.foodsById = new Map(app.foods.map((f) => [f.id, f]));
   app.common = commonData.items;
-  app.index = buildIndex(app.foods, app.common);
+  app.menu = menuData.items;
   await app.loadDishes();
   app.setProfile(profile ?? null);
 

@@ -55,3 +55,18 @@ describe('computeTargets', () => {
     expect(() => computeTargets({ age: 22, sex: 'male', weightKg: 0 })).toThrow(RangeError);
   });
 });
+
+describe('computeTargets（未設定・体重なし）', () => {
+  it('体重が未入力なら参照体重（18〜29歳男性 63.0kg）で計算する', () => {
+    const t = computeTargets({ age: 22, sex: 'male', weightKg: null, activity: 1 });
+    expect(t.targets.energy).toBe(2610);
+    expect(t.meta.estimated).toBe(true);
+  });
+  it('性別が未設定なら男女の平均を使う', () => {
+    const t = computeTargets({ age: 25, sex: 'unspecified', weightKg: null, activity: 1 });
+    // 男性 2610 と 女性 22.1×51.0×1.75≒1970 の平均
+    expect(t.targets.energy).toBe(2290);
+    expect(t.targets.protein).toBe(57.5);
+    expect(t.targets.salt).toBe(7);
+  });
+});

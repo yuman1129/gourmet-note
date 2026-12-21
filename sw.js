@@ -1,6 +1,6 @@
 // Service Worker: アプリ本体とデータをキャッシュして、オフラインでも動くようにする。
 // ファイルを更新したら CACHE_VERSION を上げると、利用者の端末のキャッシュも入れ替わる。
-const CACHE_VERSION = 'gourmet-note-v1';
+const CACHE_VERSION = 'gourmet-note-v2';
 
 const APP_SHELL = [
   './',
@@ -10,13 +10,17 @@ const APP_SHELL = [
   'vendor/chart.umd.min.js',
   'js/app.js',
   'js/db/store.js',
+  'js/domain/advice.js',
   'js/domain/calc.js',
   'js/domain/dri.js',
   'js/domain/nutrients.js',
+  'js/domain/parse.js',
+  'js/domain/planner.js',
   'js/domain/recommend.js',
   'js/domain/search.js',
   'js/ui/analysis.js',
   'js/ui/components.js',
+  'js/ui/dishes.js',
   'js/ui/dom.js',
   'js/ui/home.js',
   'js/ui/icons.js',
@@ -26,6 +30,7 @@ const APP_SHELL = [
   'js/ui/settings.js',
   'data/foods.json',
   'data/common-foods.json',
+  'data/menu-items.json',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/apple-touch-icon.png',

@@ -1,0 +1,299 @@
+// マイ料理: 自分の料理・母のレシピ・コンビニ商品などを登録して、記録や提案に使う
+import { newId, store } from '../db/store.js';
+import { dishPerServing, toRecord } from '../domain/calc.js';
+import { formatAmount } from '../domain/nutrients.js';
+import { displayName, search } from '../domain/search.js';
+import { clear, h, toast } from './dom.js';
+import { icon } from './icons.js';
+
+const LABEL_FIELDS = [
+  ['energy', 'エネルギー', 'kcal'],
+  ['protein', 'たんぱく質', 'g'],
+  ['fat', '脂質', 'g'],
+  ['carbs', '炭水化物', 'g'],
+  ['salt', '食塩相当量', 'g'],
+];
+
+export function renderDishes(view, app) {
+  const params = new URLSearchParams(location.hash.split('?')[1] ?? '');
+  if (params.has('edit')) return renderEditor(view, app, app.dishes.find((d) => d.id === params.get('edit')));
+  if (params.has('new')) return renderEditor(view, app, null, params.get('new'));
+
+  view.append(
+    h('div', { class: 'page-head' }, h('a', { class: 'icon-btn', href: '#/log', 'aria-label': '記録に戻る' }, icon('chevronLeft')), h('h1', { class: 'page-title' }, 'マイ料理')),
+    h(
+      'section',
+      { class: 'card' },
+      h('p', { class: 'muted small' }, 'よく食べるコンビニ商品や外食、自炊の料理、お母さんのレシピを登録しておくと、記録のときに名前で呼び出せます。'),
+      h('a', { class: 'btn primary block', href: '#/dishes?new=' }, '＋ 新しく登録する'),
+    ),
+  );
+
+  if (app.dishes.length === 0) {
+    view.append(h('section', { class: 'card' }, h('p', { class: 'muted' }, 'まだ登録がありません。')));
+    return;
+  }
+  view.append(
+    h(
+      'section',
+      { class: 'card' },
+      h(
+        'ul',
+        { class: 'dish-list' },
+        app.dishes.map((d) => {
+          const n = toRecord(dishPerServing(d, app.foodsById));
+          return h(
+            'li',
+            {},
+            h(
+              'a',
+              { href: `#/dishes?edit=${d.id}` },
+              h('span', { class: 'result-name' }, d.name, h('span', { class: `tag ${d.source === 'mom' ? 'mom' : 'mine'}` }, d.source === 'mom' ? '母のレシピ' : d.nutrition ? '成分表示' : 'マイ料理')),
+              h('span', { class: 'muted small' }, `1人前 ${Math.round(n.energy)}kcal・たんぱく質 ${formatAmount('protein', n.protein)}・食塩 ${formatAmount('salt', n.salt)}`),
+            ),
+          );
+        }),
+      ),
+    ),
+  );
+}
+
+function renderEditor(view, app, dish, initialName = '') {
+  const isNew = !dish;
+  const state = dish
+    ? structuredClone(dish)
+    : { id: newId(), name: initialName, source: 'self', servings: 1, ingredients: [], seasonings: [], nutrition: { energy: '', protein: '', fat: '', carbs: '', salt: '' } };
+  let mode = state.nutrition ? 'label' : 'recipe';
+  const rows = [...(state.ingredients ?? []).map((i) => ({ ...i, seasoning: false })), ...(state.seasonings ?? []).map((i) => ({ ...i, seasoning: true }))];
+
+  const name = h('input', { type: 'text', value: state.name, placeholder: '例：からあげ弁当、母の肉じゃが', 'aria-label': '料理名', required: true });
+  const preview = h('div', { class: 'nutri-card' });
+  const body = h('div');
+
+  const sourceChips = h(
+    'div',
+    { class: 'chips' },
+    [
+      ['self', '自分の料理・商品'],
+      ['mom', '母のレシピ'],
+    ].map(([value, label]) =>
+      h('label', { class: 'chip' }, h('input', { type: 'radio', name: 'source', value, checked: state.source === value, onchange: () => (state.source = value) }), h('span', {}, label)),
+    ),
+  );
+
+  const modeTabs = h(
+    'div',
+    { class: 'segmented two', role: 'tablist' },
+    [
+      ['label', '栄養成分表示から'],
+      ['recipe', '材料から'],
+    ].map(([value, label]) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          role: 'tab',
+          'aria-selected': String(mode === value),
+          onclick: (e) => {
+            mode = value;
+            for (const b of modeTabs.children) b.setAttribute('aria-selected', String(b === e.currentTarget));
+            drawBody();
+          },
+        },
+        label,
+      ),
+    ),
+  );
+
+  const currentDish = () => {
+    if (mode === 'label') return { nutrition: Object.fromEntries(LABEL_FIELDS.map(([k]) => [k, Number(state.nutrition?.[k]) || 0])) };
+    return {
+      servings: Number(state.servings) || 1,
+      ingredients: rows.filter((r) => !r.seasoning).map(({ foodId, grams, label }) => ({ foodId, grams: Number(grams) || 0, ...(label ? { label } : {}) })),
+      seasonings: rows.filter((r) => r.seasoning).map(({ foodId, grams, label }) => ({ foodId, grams: Number(grams) || 0, ...(label ? { label } : {}) })),
+    };
+  };
+
+  const drawPreview = () => {
+    const n = toRecord(dishPerServing(currentDish(), app.foodsById));
+    preview.replaceChildren(
+      h('span', { class: 'muted small' }, '1人前あたり'),
+      h('strong', { class: 'sheet-kcal' }, `${Math.round(n.energy)} kcal`),
+      h(
+        'dl',
+        { class: 'nutri-grid' },
+        ['protein', 'fat', 'carbs', 'salt'].map((k) => h('div', {}, h('dt', {}, { protein: 'たんぱく質', fat: '脂質', carbs: '炭水化物', salt: '食塩' }[k]), h('dd', {}, formatAmount(k, n[k])))),
+      ),
+    );
+  };
+
+  function drawBody() {
+    if (mode === 'label') {
+      state.nutrition ??= { energy: '', protein: '', fat: '', carbs: '', salt: '' };
+      body.replaceChildren(
+        h('p', { class: 'muted small' }, 'パッケージやお店の公式サイトにある「栄養成分表示（1食あたり）」の数字を入れてください。'),
+        h(
+          'div',
+          { class: 'label-grid' },
+          LABEL_FIELDS.map(([k, label, unit]) =>
+            h(
+              'label',
+              { class: 'field' },
+              h('span', { class: 'field-label' }, `${label}（${unit}）`),
+              h('input', {
+                type: 'number',
+                inputmode: 'decimal',
+                min: 0,
+                step: 'any',
+                value: state.nutrition[k],
+                oninput: (e) => {
+                  state.nutrition[k] = e.target.value;
+                  drawPreview();
+                },
+              }),
+            ),
+          ),
+        ),
+        h('p', { class: 'muted small' }, '「ナトリウム ○mg」しか書いていない場合は、ナトリウム(mg) × 2.54 ÷ 1000 が食塩相当量(g)です。'),
+      );
+    } else {
+      const list = h('ul', { class: 'ingredient-list' });
+      const drawRows = () => {
+        list.replaceChildren(
+          ...rows.map((r, i) =>
+            h(
+              'li',
+              {},
+              h('span', { class: 'ing-name' }, r.label ?? app.foodName(r.foodId)),
+              h('input', {
+                type: 'number',
+                inputmode: 'decimal',
+                min: 0,
+                value: r.grams,
+                'aria-label': 'グラム',
+                oninput: (e) => {
+                  r.grams = e.target.value;
+                  drawPreview();
+                },
+              }),
+              h('span', { class: 'muted small' }, 'g'),
+              h('label', { class: 'check small' }, h('input', { type: 'checkbox', checked: r.seasoning, onchange: (e) => (r.seasoning = e.target.checked) }), '調味料'),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'icon-btn danger',
+                  'aria-label': '材料を削除',
+                  onclick: () => {
+                    rows.splice(i, 1);
+                    drawRows();
+                    drawPreview();
+                  },
+                },
+                icon('trash', 18),
+              ),
+            ),
+          ),
+        );
+        if (rows.length === 0) list.append(h('li', { class: 'muted small' }, 'まだ材料がありません。下で検索して追加してください。'));
+      };
+      const q = h('input', { type: 'search', placeholder: '材料を検索（例：豚肉、しょうゆ）', 'aria-label': '材料を検索', autocomplete: 'off' });
+      const hits = h('div', { class: 'results compact' });
+      q.addEventListener('input', () => {
+        const found = q.value.trim() ? search(app.index, q.value, 12).filter((r) => r.type !== 'dish') : [];
+        hits.replaceChildren(
+          ...found.map((r) => {
+            const foodId = r.item.id;
+            const label = r.type === 'common' ? r.item.name : displayName(r.item.n);
+            const grams = r.type === 'common' ? r.item.grams : 100;
+            return h(
+              'button',
+              {
+                type: 'button',
+                class: 'result',
+                onclick: () => {
+                  rows.push({ foodId, grams, label, seasoning: r.type === 'common' ? r.item.role === 'seasoning' : foodId.startsWith('17') });
+                  q.value = '';
+                  hits.replaceChildren();
+                  drawRows();
+                  drawPreview();
+                },
+              },
+              h('span', { class: 'result-name' }, label),
+              h('span', { class: 'muted small' }, `${grams}g で追加`),
+              icon('plus', 20),
+            );
+          }),
+        );
+      });
+      drawRows();
+      body.replaceChildren(
+        h(
+          'label',
+          { class: 'field inline' },
+          h('span', { class: 'field-label' }, '何人分のレシピ？'),
+          h('input', {
+            type: 'number',
+            min: 1,
+            max: 20,
+            value: state.servings ?? 1,
+            oninput: (e) => {
+              state.servings = e.target.value;
+              drawPreview();
+            },
+          }),
+          h('span', {}, '人分'),
+        ),
+        h('h3', {}, '材料と調味料'),
+        list,
+        h('div', { class: 'search-box' }, icon('search', 20), q),
+        hits,
+      );
+    }
+    drawPreview();
+  }
+
+  const save = async () => {
+    const trimmed = name.value.trim();
+    if (!trimmed) {
+      toast('料理名を入れてください');
+      name.focus();
+      return;
+    }
+    const data = currentDish();
+    if (mode === 'recipe' && data.ingredients.length + data.seasonings.length === 0) {
+      toast('材料を1つ以上追加してください');
+      return;
+    }
+    const saved = { id: state.id, name: trimmed, source: state.source, role: 'set', aliases: state.aliases ?? [], note: state.note ?? '', updatedAt: Date.now(), ...data };
+    await store.saveDish(saved);
+    await app.loadDishes();
+    toast(`${trimmed}を${isNew ? '登録' : '更新'}しました`);
+    location.hash = '#/dishes';
+  };
+
+  const remove = async () => {
+    if (!window.confirm(`${state.name}を削除しますか？`)) return;
+    await store.deleteDish(state.id);
+    await app.loadDishes();
+    toast('削除しました');
+    location.hash = '#/dishes';
+  };
+
+  view.append(
+    h('div', { class: 'page-head' }, h('a', { class: 'icon-btn', href: '#/dishes', 'aria-label': 'マイ料理に戻る' }, icon('chevronLeft')), h('h1', { class: 'page-title' }, isNew ? 'マイ料理を登録' : 'マイ料理を編集')),
+    h(
+      'section',
+      { class: 'card form-card' },
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, '料理名'), name),
+      h('fieldset', { class: 'field' }, h('legend', { class: 'field-label' }, '種類'), sourceChips),
+      h('div', { class: 'field' }, h('span', { class: 'field-label' }, '登録のしかた'), modeTabs),
+      body,
+      preview,
+      h('button', { type: 'button', class: 'btn primary block', onclick: save }, isNew ? '登録する' : '保存する'),
+      !isNew && h('button', { type: 'button', class: 'btn danger-text', onclick: remove }, 'この料理を削除'),
+    ),
+  );
+  drawBody();
+  if (isNew && !initialName) name.focus();
+}

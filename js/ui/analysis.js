@@ -1,40 +1,93 @@
-// 分析画面: 直近7日間の推移と、その日の栄養素の一覧
+// 分析画面: 期間の推移（エネルギー・食塩・体重）と、その日の栄養素の一覧
+import { store } from '../db/store.js';
 import { addDays } from '../domain/calc.js';
 import { NUTRIENTS, formatAmount } from '../domain/nutrients.js';
-import { clear, cssVar, h } from './dom.js';
-import { dateNav, statusOf } from './components.js';
+import { clear, cssVar, h, toast } from './dom.js';
+import { STATUS_TEXT, dateNav, openAdvice, statusOf } from './components.js';
 
 const charts = [];
+let rangeDays = 7;
 
 export async function renderAnalysis(view, app) {
   const rerender = () => renderAnalysis(clear(view), app);
   const { targets, kind } = app.targetInfo;
   view.append(dateNav(app, rerender));
 
-  // 選んだ日を最後とする7日分
-  const days = Array.from({ length: 7 }, (_, i) => addDays(app.date, i - 6));
-  const daily = await Promise.all(days.map((d) => app.totalsFor(d)));
+  // 期間の切り替え
+  view.append(
+    h(
+      'div',
+      { class: 'segmented two', role: 'tablist', 'aria-label': '期間' },
+      [7, 30].map((d) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            role: 'tab',
+            'aria-selected': String(rangeDays === d),
+            onclick: () => {
+              rangeDays = d;
+              rerender();
+            },
+          },
+          `${d}日間`,
+        ),
+      ),
+    ),
+  );
+
+  const days = Array.from({ length: rangeDays }, (_, i) => addDays(app.date, i - rangeDays + 1));
+  const [daily, weights] = await Promise.all([Promise.all(days.map((d) => app.totalsFor(d))), store.weightsBetween(days[0], days.at(-1))]);
   const labels = days.map((d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`);
   const recorded = daily.filter((d) => d.entries.length > 0);
-
-  const energyCanvas = h('canvas', { role: 'img', 'aria-label': '直近7日間のエネルギー摂取量' });
-  const saltCanvas = h('canvas', { role: 'img', 'aria-label': '直近7日間の食塩相当量' });
   const avg = (key) => (recorded.length ? recorded.reduce((s, d) => s + d.totals[key], 0) / recorded.length : 0);
 
+  // まとめの数字
+  const avgEnergy = Math.round(avg('energy'));
+  const avgSalt = avg('salt');
   view.append(
     h(
       'section',
       { class: 'card' },
-      h('h2', {}, '直近7日間'),
+      h('h2', {}, `${rangeDays}日間のまとめ`),
       recorded.length === 0
         ? h('p', { class: 'muted' }, 'この期間の記録がありません。')
-        : h('p', { class: 'muted small' }, `記録した${recorded.length}日の平均：${Math.round(avg('energy')).toLocaleString()} kcal・食塩 ${avg('salt').toFixed(1)} g`),
-      h('h3', {}, 'エネルギー（kcal）'),
+        : h(
+            'div',
+            { class: 'stat-row' },
+            stat('記録した日', `${recorded.length}日`, `${rangeDays}日中`),
+            stat('平均エネルギー', `${avgEnergy.toLocaleString()}`, `kcal（目標 ${targets.energy.toLocaleString()}）`, avgEnergy > targets.energy * 1.1 ? 'over' : avgEnergy < targets.energy * 0.8 ? 'low' : 'good'),
+            stat('平均食塩', avgSalt.toFixed(1), `g（${targets.salt}g未満）`, avgSalt > targets.salt ? 'over' : 'good'),
+          ),
+    ),
+  );
+
+  const energyCanvas = h('canvas', { role: 'img', 'aria-label': `${rangeDays}日間のエネルギー摂取量` });
+  const saltCanvas = h('canvas', { role: 'img', 'aria-label': `${rangeDays}日間の食塩相当量` });
+  view.append(
+    h(
+      'section',
+      { class: 'card' },
+      h('h2', {}, 'エネルギー（kcal）'),
+      legend([
+        ['--good', '目標の範囲'],
+        ['--warn', '少なめ'],
+        ['--bad', '多め'],
+        [null, '点線＝目標'],
+      ]),
       h('div', { class: 'chart-box' }, energyCanvas),
-      h('h3', {}, '食塩相当量（g）'),
+      h('h2', { class: 'mt' }, '食塩相当量（g）'),
+      legend([
+        ['--c-salt', '目標未満'],
+        ['--bad', '目標を超えた日'],
+        [null, '点線＝上限の目標'],
+      ]),
       h('div', { class: 'chart-box' }, saltCanvas),
     ),
   );
+
+  // 体重
+  view.append(weightSection(app, days, labels, weights, rerender));
 
   // その日の一覧表
   const { totals } = daily.at(-1);
@@ -43,6 +96,7 @@ export async function renderAnalysis(view, app) {
       'section',
       { class: 'card' },
       h('h2', {}, 'この日の栄養素'),
+      h('p', { class: 'muted small' }, '行を押すと、はたらきと多く含む食品がわかります。'),
       h(
         'table',
         { class: 'ntable' },
@@ -52,13 +106,14 @@ export async function renderAnalysis(view, app) {
           {},
           NUTRIENTS.map((n) => {
             const pct = (totals[n.key] / targets[n.key]) * 100;
+            const status = statusOf(kind[n.key], pct);
             return h(
               'tr',
-              { class: statusOf(kind[n.key], pct) },
+              { class: `${status} clickable`, tabindex: 0, onclick: () => openAdvice(app, n.key, { value: totals[n.key], target: targets[n.key], kind: kind[n.key] }), onkeydown: (e) => e.key === 'Enter' && e.currentTarget.click() },
               h('th', { scope: 'row' }, n.label),
               h('td', {}, formatAmount(n.key, totals[n.key])),
               h('td', {}, kind[n.key] === 'max' ? `${formatAmount(n.key, targets[n.key])}未満` : formatAmount(n.key, targets[n.key])),
-              h('td', {}, `${Math.round(pct)}%`),
+              h('td', {}, `${Math.round(pct)}%`, h('small', {}, ` ${STATUS_TEXT[status]}`)),
             );
           }),
         ),
@@ -66,28 +121,110 @@ export async function renderAnalysis(view, app) {
     ),
   );
 
+  // グラフを描く
   requestAnimationFrame(() => {
     if (!window.Chart) return;
     while (charts.length) charts.pop().destroy();
+    const Chart = window.Chart;
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = cssVar('--muted');
     const grid = cssVar('--line');
-    const text = cssVar('--muted');
-    const makeChart = (canvas, key, color, target, targetLabel) =>
-      new window.Chart(canvas, {
+    const ink = cssVar('--ink');
+
+    const energyColor = (v) => (v === 0 ? 'transparent' : v > targets.energy * 1.1 ? cssVar('--bad') : v < targets.energy * 0.8 ? cssVar('--warn') : cssVar('--good'));
+    const saltColor = (v) => (v > targets.salt ? cssVar('--bad') : cssVar('--c-salt'));
+    const baseOptions = (unit) => ({
+      maintainAspectRatio: false,
+      animation: { duration: 300 },
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: rangeDays > 7 ? 8 : 7 } },
+        y: { beginAtZero: true, grid: { color: grid }, ticks: { maxTicksLimit: 5 } },
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${c.raw === null ? '記録なし' : `${c.raw.toLocaleString()} ${unit}`}` } },
+      },
+    });
+    const bars = (canvas, key, colorOf, target, unit, digits) => {
+      const data = daily.map((d) => (d.entries.length ? Math.round(d.totals[key] * 10 ** digits) / 10 ** digits : null));
+      return new Chart(canvas, {
         data: {
           labels,
           datasets: [
-            { type: 'bar', label: '摂取量', data: daily.map((d) => Math.round(d.totals[key] * 10) / 10), backgroundColor: color, borderRadius: 6, maxBarThickness: 28 },
-            { type: 'line', label: targetLabel, data: days.map(() => target), borderColor: cssVar('--ink'), borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 },
+            { type: 'bar', label: '摂取量', data, backgroundColor: data.map((v) => colorOf(v ?? 0)), borderRadius: 6, maxBarThickness: 26 },
+            { type: 'line', label: '目標', data: days.map(() => target), borderColor: ink, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 },
           ],
         },
-        options: {
-          maintainAspectRatio: false,
-          animation: { duration: 300 },
-          scales: { x: { grid: { display: false }, ticks: { color: text } }, y: { beginAtZero: true, grid: { color: grid }, ticks: { color: text } } },
-          plugins: { legend: { labels: { color: text, boxWidth: 12 } } },
-        },
+        options: baseOptions(unit),
       });
-    charts.push(makeChart(energyCanvas, 'energy', cssVar('--accent'), targets.energy, '目標'));
-    charts.push(makeChart(saltCanvas, 'salt', cssVar('--c-salt'), targets.salt, '上限の目標'));
+    };
+    charts.push(bars(energyCanvas, 'energy', energyColor, targets.energy, 'kcal', 0));
+    charts.push(bars(saltCanvas, 'salt', saltColor, targets.salt, 'g', 1));
+
+    const weightCanvas = view.querySelector('#weight-chart');
+    if (weightCanvas) {
+      const byDate = new Map(weights.map((w) => [w.date, w.kg]));
+      charts.push(
+        new Chart(weightCanvas, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{ label: '体重', data: days.map((d) => byDate.get(d) ?? null), borderColor: cssVar('--accent'), backgroundColor: cssVar('--accent'), spanGaps: true, tension: 0.25, pointRadius: 4, pointHoverRadius: 6 }],
+          },
+          options: { ...baseOptions('kg'), scales: { x: baseOptions().scales.x, y: { grid: { color: grid }, ticks: { maxTicksLimit: 5 }, grace: 1 } } },
+        }),
+      );
+    }
   });
+}
+
+function stat(label, value, unit, status) {
+  return h('div', { class: `stat ${status ?? ''}` }, h('span', { class: 'muted small' }, label), h('strong', {}, value), h('span', { class: 'muted small' }, unit));
+}
+
+function legend(items) {
+  return h(
+    'ul',
+    { class: 'legend' },
+    items.map(([color, label]) => h('li', {}, color ? h('span', { class: 'dot', style: { background: `var(${color})` } }) : h('span', { class: 'dash' }), label)),
+  );
+}
+
+function weightSection(app, days, labels, weights, rerender) {
+  const today = weights.find((w) => w.date === app.date);
+  const input = h('input', { type: 'number', inputmode: 'decimal', min: 20, max: 300, step: 0.1, value: today?.kg ?? app.profile.weightKg ?? '', 'aria-label': '体重（kg）', placeholder: '例：62.5' });
+  const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
+  const change = sorted.length >= 2 ? sorted.at(-1).kg - sorted[0].kg : null;
+
+  return h(
+    'section',
+    { class: 'card' },
+    h('h2', {}, '体重'),
+    h(
+      'form',
+      {
+        class: 'weight-form',
+        onsubmit: async (e) => {
+          e.preventDefault();
+          const kg = Number(input.value);
+          if (!(kg > 20 && kg < 300)) return toast('体重を正しく入力してください');
+          await store.saveWeight(app.date, kg);
+          // 今日の体重は、目標エネルギーの計算にも使う
+          if (app.date === app.todayKey) {
+            const profile = { ...app.profile, weightKg: kg };
+            await store.saveProfile(profile);
+            app.setProfile(profile);
+          }
+          toast('体重を記録しました');
+          rerender();
+        },
+      },
+      h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, labels.at(-1)), input, h('span', {}, 'kg')),
+      h('button', { class: 'btn primary small', type: 'submit' }, today ? '更新' : '記録'),
+    ),
+    sorted.length === 0
+      ? h('p', { class: 'muted small' }, 'この期間の記録はまだありません。毎朝同じタイミングで量ると、変化がわかりやすくなります。')
+      : h('div', {}, change !== null && h('p', { class: 'small' }, `この期間で ${change > 0 ? '+' : ''}${change.toFixed(1)} kg`), h('div', { class: 'chart-box' }, h('canvas', { id: 'weight-chart', role: 'img', 'aria-label': '体重の推移' }))),
+  );
 }

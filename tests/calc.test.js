@@ -24,6 +24,12 @@ describe('dishPerServing', () => {
     expect(v[0]).toBeCloseTo((312 + 15.2) / 2);
     expect(v[NUTRIENT_KEYS.indexOf('salt')]).toBeCloseTo(1.45);
   });
+  it('栄養成分表示から登録した料理は表示の値を使う', () => {
+    const v = dishPerServing({ name: '弁当', nutrition: { energy: 650, protein: 20, salt: 2.8 } }, foodsById);
+    expect(v[0]).toBe(650);
+    expect(v[NUTRIENT_KEYS.indexOf('salt')]).toBe(2.8);
+    expect(v[NUTRIENT_KEYS.indexOf('iron')]).toBe(0);
+  });
   it('存在しない食品番号はエラーにする', () => {
     expect(() => dishPerServing({ servings: 1, ingredients: [{ foodId: 'X', grams: 1 }] }, foodsById)).toThrow();
   });

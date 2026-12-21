@@ -11,6 +11,8 @@ export const AGE_GROUPS = [
 ];
 
 export const DRI_TABLE = {
+  // 参照体重（kg）。体重が未入力のときに使う
+  refWeight: { male: [63.0, 70.0, 69.1, 64.4, 61.0], female: [51.0, 53.3, 54.0, 52.6, 49.3] },
   // 参照体重における基礎代謝基準値（kcal/kg体重/日）
   bmrPerKg: { male: [23.7, 22.5, 21.8, 21.6, 21.5], female: [22.1, 21.9, 20.7, 20.7, 20.7] },
   // 身体活動レベル（低い・ふつう・高い）。75歳以上の「高い」は基準に値がないため null
@@ -60,22 +62,35 @@ export function ageGroupIndex(age) {
 
 const round = (value, step) => Math.round(value / step) * step;
 
+/** プロフィール未設定のときに使う仮の値（25歳・ふつうの活動量・性別は男女の平均） */
+export const DEFAULT_PROFILE = { age: 25, sex: 'unspecified', weightKg: null, heightCm: null, activity: 1, menstruating: false, isDefault: true };
+
 /**
  * プロフィールから1日の目標値を計算する。
- * @param {{age:number, sex:'male'|'female', weightKg:number, activity:0|1|2, menstruating?:boolean}} profile
+ * 性別が 'unspecified' のときは男女の値の平均、体重が未入力のときは参照体重を使う。
+ * @param {{age:number, sex:'male'|'female'|'unspecified', weightKg?:number|null, activity:0|1|2, menstruating?:boolean}} profile
  * @returns {{targets: Record<string, number>, kind: Record<string, 'min'|'max'|'range'>, ranges: Record<string,[number,number]>, meta: object}}
  */
 export function computeTargets(profile) {
+  if (profile.sex === 'unspecified') {
+    const m = computeTargets({ ...profile, sex: 'male', menstruating: false });
+    const f = computeTargets({ ...profile, sex: 'female', menstruating: false });
+    const avg = (a, b, step) => round((a + b) / 2, step);
+    const targets = Object.fromEntries(Object.keys(m.targets).map((k) => [k, avg(m.targets[k], f.targets[k], k === 'energy' ? 10 : 0.01)]));
+    const ranges = Object.fromEntries(Object.keys(m.ranges).map((k) => [k, [0, 1].map((i) => avg(m.ranges[k][i], f.ranges[k][i], 1))]));
+    return { targets, kind: m.kind, ranges, meta: { ...m.meta, bmr: Math.round((m.meta.bmr + f.meta.bmr) / 2), estimated: true } };
+  }
   const { age, sex, weightKg, activity = 1, menstruating = false } = profile;
-  if (sex !== 'male' && sex !== 'female') throw new TypeError('sex は male か female');
-  if (!(weightKg > 0)) throw new RangeError('体重を入力してください');
+  if (sex !== 'male' && sex !== 'female') throw new TypeError('sex は male・female・unspecified のいずれか');
   const i = ageGroupIndex(age);
   const t = DRI_TABLE;
+  const weight = weightKg > 0 ? weightKg : t.refWeight[sex][i];
+  if (weightKg !== null && weightKg !== undefined && !(weightKg > 0)) throw new RangeError('体重は正の数で入力してください');
 
   // 推定エネルギー必要量 = 基礎代謝基準値 × 体重 × 身体活動レベル
   const palRow = t.pal[i];
   const pal = palRow[activity] ?? palRow[1];
-  const bmr = t.bmrPerKg[sex][i] * weightKg;
+  const bmr = t.bmrPerKg[sex][i] * weight;
   const energy = round(bmr * pal, 10);
 
   const [fatLo, fatHi] = t.fatEnergyRatio;
@@ -121,5 +136,5 @@ export function computeTargets(profile) {
     vitC: 'min',
   };
 
-  return { targets, kind, ranges, meta: { ageGroup: AGE_GROUPS[i].label, pal, bmr: Math.round(bmr) } };
+  return { targets, kind, ranges, meta: { ageGroup: AGE_GROUPS[i].label, pal, bmr: Math.round(bmr), weight, estimated: !(weightKg > 0) } };
 }
