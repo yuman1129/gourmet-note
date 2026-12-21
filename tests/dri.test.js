@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { ageGroupIndex, computeTargets } from '../js/domain/dri.js';
+
+describe('ageGroupIndex', () => {
+  it('年齢区分の境界を正しく判定する', () => {
+    expect(ageGroupIndex(18)).toBe(0);
+    expect(ageGroupIndex(29)).toBe(0);
+    expect(ageGroupIndex(30)).toBe(1);
+    expect(ageGroupIndex(64)).toBe(2);
+    expect(ageGroupIndex(75)).toBe(4);
+    expect(ageGroupIndex(99)).toBe(4);
+  });
+  it('18歳未満はエラー', () => {
+    expect(() => ageGroupIndex(17)).toThrow(RangeError);
+  });
+});
+
+describe('computeTargets', () => {
+  it('22歳男性・63kg・ふつう の推定エネルギー必要量は 23.7×63×1.75 ≒ 2610kcal', () => {
+    const { targets, meta } = computeTargets({ age: 22, sex: 'male', weightKg: 63, activity: 1 });
+    expect(targets.energy).toBe(2610);
+    expect(meta.ageGroup).toBe('18〜29歳');
+    expect(targets.protein).toBe(65);
+    expect(targets.salt).toBe(7.5);
+    expect(targets.vitB1).toBe(1.1);
+  });
+
+  it('女性で月経ありなら鉄の推奨量が高くなる', () => {
+    const base = { age: 25, sex: 'female', weightKg: 51, activity: 1 };
+    expect(computeTargets(base).targets.iron).toBe(6.0);
+    expect(computeTargets({ ...base, menstruating: true }).targets.iron).toBe(10.0);
+  });
+
+  it('65歳以上の女性は月経ありでも月経なしの値を使う', () => {
+    const t = computeTargets({ age: 70, sex: 'female', weightKg: 50, activity: 1, menstruating: true });
+    expect(t.targets.iron).toBe(6.0);
+  });
+
+  it('75歳以上で活動量「高い」は「ふつう」の値で計算する', () => {
+    const high = computeTargets({ age: 80, sex: 'male', weightKg: 60, activity: 2 });
+    const normal = computeTargets({ age: 80, sex: 'male', weightKg: 60, activity: 1 });
+    expect(high.targets.energy).toBe(normal.targets.energy);
+  });
+
+  it('脂質と炭水化物はエネルギー比の範囲から計算する', () => {
+    const { ranges, kind } = computeTargets({ age: 22, sex: 'male', weightKg: 63, activity: 1 });
+    // 2610kcal × 20〜30% ÷ 9
+    expect(ranges.fat).toEqual([58, 87]);
+    expect(kind.salt).toBe('max');
+    expect(kind.vitC).toBe('min');
+  });
+
+  it('不正な入力はエラー', () => {
+    expect(() => computeTargets({ age: 22, sex: 'x', weightKg: 60 })).toThrow(TypeError);
+    expect(() => computeTargets({ age: 22, sex: 'male', weightKg: 0 })).toThrow(RangeError);
+  });
+});

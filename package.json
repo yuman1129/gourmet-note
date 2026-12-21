@@ -1,0 +1,20 @@
+{
+  "name": "gourmet-note",
+  "version": "0.1.0",
+  "description": "グルメノート: 食べたものを記録して、足りない栄養素と次に食べるものを教えてくれる栄養管理PWA",
+  "scripts": {
+    "fetch-data": "mkdir -p data/raw && curl -fsSL -o data/raw/seibunhyo-8th-2023.xlsx https://www.mext.go.jp/content/20260327-mxt_kagsei-mext-000029402_02.xlsx",
+    "build-data": "node scripts/convert-foods.mjs",
+    "vendor": "cp node_modules/chart.js/dist/chart.umd.min.js vendor/",
+    "test": "vitest run",
+    "dev": "npx --yes http-server -c-1 -p 8080 ."
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "chart.js": "^4.6.3",
+    "exceljs": "^4.4.0",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}
