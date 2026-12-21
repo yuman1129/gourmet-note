@@ -94,7 +94,31 @@ dish('gratin','えびグラタン',[F,W],'main',L+D,[('18003',250)],(),['グラ�
 dish('carottes-rapees','キャロットラペ',F,'side',L+D,[('06214',70)],[(OLIVE,5),('17015',5),(SALT,0.3)])
 dish('potage','かぼちゃのポタージュ',F,'soup',B+L+D,[('18042',150)],(),['ポタージュ'])
 dish('consomme','野菜のコンソメスープ',[F,W],'soup',L+D,[('06153',20),('06214',10),('06061',20)],[('17027',2)],['コンソメスープ'])
-out={'note':'料理ジャンル別の定番料理。日本食品標準成分表（八訂）増補2023年の食品と調理済み食品を組み合わせた推計値で、1人前の量はアプリ作者が設定した目安です。','genres':[J,W,C,I,F],'items':items}
+
+# 1人前の材料費（円）・調理時間（分）・子ども向け・やわらかい（高齢の方向け）・辛い の目安。
+# 材料費は 2026年ごろの一般的なスーパーの価格をもとに作者が見積もった目安。
+META = {
+ 'rice':(40,0,1,1,0),'brown-rice':(50,0,0,0,0),'toast':(35,3,1,0,0),'roll':(60,0,1,1,0),'baguette':(60,0,0,0,0),'croissant':(90,0,1,0,0),'congee':(30,20,1,1,0),
+ 'salmon':(180,10,1,1,0),'natto':(40,1,0,1,0),'dashimaki':(50,10,1,1,0),'saba':(150,15,0,1,0),'buri':(250,15,0,1,0),'teriyaki-chicken':(140,20,1,0,0),
+ 'shogayaki':(180,15,1,0,0),'nikujaga':(150,30,1,1,0),'oyakodon':(220,20,1,1,0),'gyudon':(260,15,1,0,0),'udon':(120,10,1,1,0),'soba':(130,10,0,0,0),
+ 'ohitashi':(50,5,0,1,0),'hiyayakko':(40,2,1,1,0),'shiraae':(60,15,0,1,0),'kinpira':(50,15,0,0,0),'hijiki':(50,20,0,1,0),'kiriboshi':(40,20,0,1,0),
+ 'miso-soup':(40,10,1,1,0),'tonjiru':(80,25,1,1,0),
+ 'bacon-egg':(70,5,1,0,0),'ham-salad':(120,10,1,0,0),'hamburg':(200,30,1,1,0),'chicken-saute':(150,15,1,0,0),'ebifry':(280,25,1,0,0),'croquette':(100,25,1,1,0),
+ 'curry':(200,40,1,1,0),'omurice':(180,25,1,1,0),'pilaf':(200,25,1,1,0),'green-salad':(90,5,1,0,0),'potato-salad':(70,20,1,1,0),'broccoli-salad':(90,10,1,0,0),
+ 'corn-soup':(60,10,1,1,0),'yogurt-banana':(80,1,1,1,0),
+ 'mapo':(150,20,0,1,1),'subuta':(220,30,1,0,0),'happosai':(220,20,0,1,0),'gyoza':(120,20,1,0,0),'shumai':(150,15,1,1,0),'hoikoro':(170,15,0,0,1),'chinjao':(190,20,0,0,0),
+ 'boiled-egg-c':(25,10,1,1,0),'nikuman':(150,5,1,1,0),'fried-rice':(130,15,1,0,0),'ramen':(200,15,1,0,0),'namul':(30,10,0,0,0),'chingensai':(60,5,0,0,0),
+ 'egg-soup':(30,5,1,1,0),'wakame-soup':(25,5,1,1,0),
+ 'frittata':(80,15,1,1,0),'caprese':(220,5,0,0,0),'meat-sauce':(180,15,1,1,0),'carbonara':(200,15,1,0,0),'peperoncino':(80,15,0,0,1),'vongole':(250,20,0,0,0),
+ 'margherita':(250,30,1,0,0),'risotto':(160,25,1,1,0),'tomato-chicken':(200,30,1,1,0),'acqua-pazza':(300,25,0,1,0),'minestrone':(110,30,1,1,0),
+ 'omelette':(70,10,1,1,0),'quiche':(220,45,1,1,0),'cream-stew':(260,30,1,1,0),'meuniere':(220,15,1,1,0),'pot-au-feu':(200,40,1,1,0),'beef-stew':(350,60,1,1,0),
+ 'gratin':(250,35,1,1,0),'carottes-rapees':(40,10,0,0,0),'potage':(80,25,1,1,0),'consomme':(40,15,1,1,0),
+}
+for it in items:
+    key=it['id'].split(':',1)[1]
+    cost,minutes,kid,soft,spicy=META[key]
+    it.update({'cost':cost,'minutes':minutes,'kid':bool(kid),'soft':bool(soft),'spicy':bool(spicy)})
+out={'note':'料理ジャンル別の定番料理。cost は1人前の材料費（円）、minutes は調理時間（分）、kid は子ども向け、soft はやわらかく高齢の方にも食べやすい、spicy は辛い料理の目安（作者の見積もり）。日本食品標準成分表（八訂）増補2023年の食品と調理済み食品を組み合わせた推計値で、1人前の量はアプリ作者が設定した目安です。','genres':[J,W,C,I,F],'items':items}
 open(root+'/data/genre-dishes.json','w',encoding='utf-8').write(json.dumps(out,ensure_ascii=False,indent=1)+'\n')
 # 確認用
 K=['energy','protein','fat','carbs','fiber','salt']

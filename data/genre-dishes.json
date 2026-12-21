@@ -1,5 +1,5 @@
 {
- "note": "料理ジャンル別の定番料理。日本食品標準成分表（八訂）増補2023年の食品と調理済み食品を組み合わせた推計値で、1人前の量はアプリ作者が設定した目安です。",
+ "note": "料理ジャンル別の定番料理。cost は1人前の材料費（円）、minutes は調理時間（分）、kid は子ども向け、soft はやわらかく高齢の方にも食べやすい、spicy は辛い料理の目安（作者の見積もり）。日本食品標準成分表（八訂）増補2023年の食品と調理済み食品を組み合わせた推計値で、1人前の量はアプリ作者が設定した目安です。",
  "genres": [
   "和食",
   "洋食",
@@ -30,7 +30,12 @@
      "foodId": "01088",
      "grams": 150
     }
-   ]
+   ],
+   "cost": 40,
+   "minutes": 0,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:brown-rice",
@@ -51,7 +56,12 @@
      "foodId": "01085",
      "grams": 150
     }
-   ]
+   ],
+   "cost": 50,
+   "minutes": 0,
+   "kid": false,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:toast",
@@ -80,7 +90,12 @@
      "foodId": "14017",
      "grams": 5
     }
-   ]
+   ],
+   "cost": 35,
+   "minutes": 3,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:roll",
@@ -103,7 +118,12 @@
      "foodId": "01034",
      "grams": 60
     }
-   ]
+   ],
+   "cost": 60,
+   "minutes": 0,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:baguette",
@@ -128,7 +148,12 @@
      "foodId": "01031",
      "grams": 60
     }
-   ]
+   ],
+   "cost": 60,
+   "minutes": 0,
+   "kid": false,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:croissant",
@@ -148,7 +173,12 @@
      "foodId": "01209",
      "grams": 45
     }
-   ]
+   ],
+   "cost": 90,
+   "minutes": 0,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:congee",
@@ -177,7 +207,12 @@
      "foodId": "17093",
      "grams": 1.5
     }
-   ]
+   ],
+   "cost": 30,
+   "minutes": 20,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:salmon",
@@ -203,7 +238,12 @@
      "foodId": "10136",
      "grams": 70
     }
-   ]
+   ],
+   "cost": 180,
+   "minutes": 10,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:natto",
@@ -229,7 +269,12 @@
      "foodId": "17007",
      "grams": 4
     }
-   ]
+   ],
+   "cost": 40,
+   "minutes": 1,
+   "kid": false,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:dashimaki",
@@ -252,7 +297,12 @@
      "foodId": "12019",
      "grams": 70
     }
-   ]
+   ],
+   "cost": 50,
+   "minutes": 10,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:saba",
@@ -282,7 +332,12 @@
      "foodId": "17012",
      "grams": 0.6
     }
-   ]
+   ],
+   "cost": 150,
+   "minutes": 15,
+   "kid": false,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:buri",
@@ -318,7 +373,12 @@
      "foodId": "03003",
      "grams": 2
     }
-   ]
+   ],
+   "cost": 250,
+   "minutes": 15,
+   "kid": false,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:teriyaki-chicken",
@@ -359,7 +419,12 @@
      "foodId": "14006",
      "grams": 3
     }
-   ]
+   ],
+   "cost": 140,
+   "minutes": 20,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:shogayaki",
@@ -408,7 +473,12 @@
      "foodId": "14006",
      "grams": 4
     }
-   ]
+   ],
+   "cost": 180,
+   "minutes": 15,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:nikujaga",
@@ -428,7 +498,12 @@
      "foodId": "18036",
      "grams": 250
     }
-   ]
+   ],
+   "cost": 150,
+   "minutes": 30,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:oyakodon",
@@ -452,7 +527,12 @@
      "foodId": "18030",
      "grams": 170
     }
-   ]
+   ],
+   "cost": 220,
+   "minutes": 20,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:gyudon",
@@ -476,7 +556,12 @@
      "foodId": "18031",
      "grams": 120
     }
-   ]
+   ],
+   "cost": 260,
+   "minutes": 15,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:udon",
@@ -520,7 +605,12 @@
      "foodId": "16025",
      "grams": 10
     }
-   ]
+   ],
+   "cost": 120,
+   "minutes": 10,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:soba",
@@ -564,7 +654,12 @@
      "foodId": "16025",
      "grams": 10
     }
-   ]
+   ],
+   "cost": 130,
+   "minutes": 10,
+   "kid": false,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:ohitashi",
@@ -596,7 +691,12 @@
      "foodId": "17021",
      "grams": 5
     }
-   ]
+   ],
+   "cost": 50,
+   "minutes": 5,
+   "kid": false,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:hiyayakko",
@@ -629,7 +729,12 @@
      "foodId": "17007",
      "grams": 4
     }
-   ]
+   ],
+   "cost": 40,
+   "minutes": 2,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:shiraae",
@@ -650,7 +755,12 @@
      "foodId": "18024",
      "grams": 80
     }
-   ]
+   ],
+   "cost": 60,
+   "minutes": 15,
+   "kid": false,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:kinpira",
@@ -671,7 +781,12 @@
      "foodId": "18033",
      "grams": 60
     }
-   ]
+   ],
+   "cost": 50,
+   "minutes": 15,
+   "kid": false,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:hijiki",
@@ -693,7 +808,12 @@
      "foodId": "18037",
      "grams": 60
     }
-   ]
+   ],
+   "cost": 50,
+   "minutes": 20,
+   "kid": false,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:kiriboshi",
@@ -714,7 +834,12 @@
      "foodId": "18032",
      "grams": 60
     }
-   ]
+   ],
+   "cost": 40,
+   "minutes": 20,
+   "kid": false,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:miso-soup",
@@ -757,7 +882,12 @@
      "foodId": "17045",
      "grams": 12
     }
-   ]
+   ],
+   "cost": 40,
+   "minutes": 10,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:tonjiru",
@@ -778,7 +908,12 @@
      "foodId": "18028",
      "grams": 200
     }
-   ]
+   ],
+   "cost": 80,
+   "minutes": 25,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:bacon-egg",
@@ -804,7 +939,12 @@
      "foodId": "11183",
      "grams": 15
     }
-   ]
+   ],
+   "cost": 70,
+   "minutes": 5,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:ham-salad",
@@ -843,7 +983,12 @@
      "foodId": "17040",
      "grams": 10
     }
-   ]
+   ],
+   "cost": 120,
+   "minutes": 10,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:hamburg",
@@ -878,7 +1023,12 @@
      "foodId": "17001",
      "grams": 8
     }
-   ]
+   ],
+   "cost": 200,
+   "minutes": 30,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:chicken-saute",
@@ -913,7 +1063,12 @@
      "foodId": "17012",
      "grams": 0.8
     }
-   ]
+   ],
+   "cost": 150,
+   "minutes": 15,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:ebifry",
@@ -945,7 +1100,12 @@
      "foodId": "17042",
      "grams": 10
     }
-   ]
+   ],
+   "cost": 280,
+   "minutes": 25,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:croquette",
@@ -978,7 +1138,12 @@
      "foodId": "17002",
      "grams": 10
     }
-   ]
+   ],
+   "cost": 100,
+   "minutes": 25,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:curry",
@@ -1006,7 +1171,12 @@
      "foodId": "18001",
      "grams": 200
     }
-   ]
+   ],
+   "cost": 200,
+   "minutes": 40,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:omurice",
@@ -1053,7 +1223,12 @@
      "foodId": "14017",
      "grams": 5
     }
-   ]
+   ],
+   "cost": 180,
+   "minutes": 25,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:pilaf",
@@ -1075,7 +1250,12 @@
      "foodId": "18014",
      "grams": 300
     }
-   ]
+   ],
+   "cost": 200,
+   "minutes": 25,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:green-salad",
@@ -1115,7 +1295,12 @@
      "foodId": "17040",
      "grams": 10
     }
-   ]
+   ],
+   "cost": 90,
+   "minutes": 5,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:potato-salad",
@@ -1150,7 +1335,12 @@
      "foodId": "17042",
      "grams": 12
     }
-   ]
+   ],
+   "cost": 70,
+   "minutes": 20,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:broccoli-salad",
@@ -1181,7 +1371,12 @@
      "foodId": "17042",
      "grams": 8
     }
-   ]
+   ],
+   "cost": 90,
+   "minutes": 10,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:corn-soup",
@@ -1205,7 +1400,12 @@
      "foodId": "18005",
      "grams": 150
     }
-   ]
+   ],
+   "cost": 60,
+   "minutes": 10,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:yogurt-banana",
@@ -1231,7 +1431,12 @@
      "foodId": "07107",
      "grams": 50
     }
-   ]
+   ],
+   "cost": 80,
+   "minutes": 1,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:mapo",
@@ -1252,7 +1457,12 @@
      "foodId": "18049",
      "grams": 200
     }
-   ]
+   ],
+   "cost": 150,
+   "minutes": 20,
+   "kid": false,
+   "soft": true,
+   "spicy": true
   },
   {
    "id": "genre:subuta",
@@ -1272,7 +1482,12 @@
      "foodId": "18047",
      "grams": 250
     }
-   ]
+   ],
+   "cost": 220,
+   "minutes": 30,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:happosai",
@@ -1293,7 +1508,12 @@
      "foodId": "18048",
      "grams": 250
     }
-   ]
+   ],
+   "cost": 220,
+   "minutes": 20,
+   "kid": false,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:gyoza",
@@ -1327,7 +1547,12 @@
      "foodId": "17015",
      "grams": 3
     }
-   ]
+   ],
+   "cost": 120,
+   "minutes": 20,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:shumai",
@@ -1356,7 +1581,12 @@
      "foodId": "17007",
      "grams": 3
     }
-   ]
+   ],
+   "cost": 150,
+   "minutes": 15,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:hoikoro",
@@ -1397,7 +1627,12 @@
      "foodId": "14006",
      "grams": 6
     }
-   ]
+   ],
+   "cost": 170,
+   "minutes": 15,
+   "kid": false,
+   "soft": false,
+   "spicy": true
   },
   {
    "id": "genre:chinjao",
@@ -1441,7 +1676,12 @@
      "foodId": "14006",
      "grams": 6
     }
-   ]
+   ],
+   "cost": 190,
+   "minutes": 20,
+   "kid": false,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:boiled-egg-c",
@@ -1462,7 +1702,12 @@
      "foodId": "12005",
      "grams": 50
     }
-   ]
+   ],
+   "cost": 25,
+   "minutes": 10,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:nikuman",
@@ -1482,7 +1727,12 @@
      "foodId": "15035",
      "grams": 100
     }
-   ]
+   ],
+   "cost": 150,
+   "minutes": 5,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:fried-rice",
@@ -1504,7 +1754,12 @@
      "foodId": "18057",
      "grams": 300
     }
-   ]
+   ],
+   "cost": 130,
+   "minutes": 15,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:ramen",
@@ -1548,7 +1803,12 @@
      "foodId": "17007",
      "grams": 25
     }
-   ]
+   ],
+   "cost": 200,
+   "minutes": 15,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:namul",
@@ -1569,7 +1829,12 @@
      "foodId": "18039",
      "grams": 70
     }
-   ]
+   ],
+   "cost": 30,
+   "minutes": 10,
+   "kid": false,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:chingensai",
@@ -1607,7 +1872,12 @@
      "foodId": "06223",
      "grams": 2
     }
-   ]
+   ],
+   "cost": 60,
+   "minutes": 5,
+   "kid": false,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:egg-soup",
@@ -1645,7 +1915,12 @@
      "foodId": "02034",
      "grams": 2
     }
-   ]
+   ],
+   "cost": 30,
+   "minutes": 5,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:wakame-soup",
@@ -1680,7 +1955,12 @@
      "foodId": "14002",
      "grams": 2
     }
-   ]
+   ],
+   "cost": 25,
+   "minutes": 5,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:frittata",
@@ -1720,7 +2000,12 @@
      "foodId": "17012",
      "grams": 0.5
     }
-   ]
+   ],
+   "cost": 80,
+   "minutes": 15,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:caprese",
@@ -1752,7 +2037,12 @@
      "foodId": "14001",
      "grams": 5
     }
-   ]
+   ],
+   "cost": 220,
+   "minutes": 5,
+   "kid": false,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:meat-sauce",
@@ -1787,7 +2077,12 @@
      "foodId": "17033",
      "grams": 150
     }
-   ]
+   ],
+   "cost": 180,
+   "minutes": 15,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:carbonara",
@@ -1826,7 +2121,12 @@
      "foodId": "13038",
      "grams": 10
     }
-   ]
+   ],
+   "cost": 200,
+   "minutes": 15,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:peperoncino",
@@ -1862,7 +2162,12 @@
      "foodId": "17012",
      "grams": 1
     }
-   ]
+   ],
+   "cost": 80,
+   "minutes": 15,
+   "kid": false,
+   "soft": false,
+   "spicy": true
   },
   {
    "id": "genre:vongole",
@@ -1904,7 +2209,12 @@
      "foodId": "16010",
      "grams": 15
     }
-   ]
+   ],
+   "cost": 250,
+   "minutes": 20,
+   "kid": false,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:margherita",
@@ -1941,7 +2251,12 @@
      "foodId": "14001",
      "grams": 5
     }
-   ]
+   ],
+   "cost": 250,
+   "minutes": 30,
+   "kid": true,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:risotto",
@@ -1982,7 +2297,12 @@
      "foodId": "17027",
      "grams": 2
     }
-   ]
+   ],
+   "cost": 160,
+   "minutes": 25,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:tomato-chicken",
@@ -2024,7 +2344,12 @@
      "foodId": "17012",
      "grams": 0.8
     }
-   ]
+   ],
+   "cost": 200,
+   "minutes": 30,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:acqua-pazza",
@@ -2066,7 +2391,12 @@
      "foodId": "17012",
      "grams": 0.6
     }
-   ]
+   ],
+   "cost": 300,
+   "minutes": 25,
+   "kid": false,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:minestrone",
@@ -2117,7 +2447,12 @@
      "foodId": "14001",
      "grams": 4
     }
-   ]
+   ],
+   "cost": 110,
+   "minutes": 30,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:omelette",
@@ -2153,7 +2488,12 @@
      "foodId": "17012",
      "grams": 0.5
     }
-   ]
+   ],
+   "cost": 70,
+   "minutes": 10,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:quiche",
@@ -2192,7 +2532,12 @@
      "foodId": "06267",
      "grams": 30
     }
-   ]
+   ],
+   "cost": 220,
+   "minutes": 45,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:cream-stew",
@@ -2240,7 +2585,12 @@
      "foodId": "17012",
      "grams": 0.8
     }
-   ]
+   ],
+   "cost": 260,
+   "minutes": 30,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:meuniere",
@@ -2280,7 +2630,12 @@
      "foodId": "17012",
      "grams": 0.6
     }
-   ]
+   ],
+   "cost": 220,
+   "minutes": 15,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:pot-au-feu",
@@ -2322,7 +2677,12 @@
      "foodId": "17027",
      "grams": 3
     }
-   ]
+   ],
+   "cost": 200,
+   "minutes": 40,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:beef-stew",
@@ -2343,7 +2703,12 @@
      "foodId": "18011",
      "grams": 250
     }
-   ]
+   ],
+   "cost": 350,
+   "minutes": 60,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:gratin",
@@ -2367,7 +2732,12 @@
      "foodId": "18003",
      "grams": 250
     }
-   ]
+   ],
+   "cost": 250,
+   "minutes": 35,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:carottes-rapees",
@@ -2402,7 +2772,12 @@
      "foodId": "17012",
      "grams": 0.3
     }
-   ]
+   ],
+   "cost": 40,
+   "minutes": 10,
+   "kid": false,
+   "soft": false,
+   "spicy": false
   },
   {
    "id": "genre:potage",
@@ -2426,7 +2801,12 @@
      "foodId": "18042",
      "grams": 150
     }
-   ]
+   ],
+   "cost": 80,
+   "minutes": 25,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   },
   {
    "id": "genre:consomme",
@@ -2464,7 +2844,12 @@
      "foodId": "17027",
      "grams": 2
     }
-   ]
+   ],
+   "cost": 40,
+   "minutes": 15,
+   "kid": true,
+   "soft": true,
+   "spicy": false
   }
  ]
 }

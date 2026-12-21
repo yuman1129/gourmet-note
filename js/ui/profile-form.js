@@ -1,6 +1,7 @@
 // プロフィール入力フォーム（初回設定と設定画面で共用）
 import { ACTIVITY_LEVELS, computeTargets } from '../domain/dri.js';
 import { OCCUPATIONS, suggestActivity } from '../domain/occupations.js';
+import { GOALS, HOUSEHOLDS, applyGoal, mealBudget } from '../domain/goals.js';
 import { h } from './dom.js';
 
 function field(label, input, hint) {
@@ -13,7 +14,7 @@ function field(label, input, hint) {
  * @param {string} submitLabel
  */
 export function profileForm(initial, onSubmit, submitLabel) {
-  const p = { name: '', occupation: '', age: '', sex: 'unspecified', heightCm: '', weightKg: '', activity: 1, menstruating: false, ...initial };
+  const p = { goal: 'health', household: 'single', adults: '', children: 0, incomeMan: '', name: '', occupation: '', age: '', sex: 'unspecified', heightCm: '', weightKg: '', activity: 1, menstruating: false, ...initial };
   if (p.isDefault) Object.assign(p, { age: '', weightKg: '' });
 
   const name = h('input', { type: 'text', name: 'name', maxlength: 20, placeholder: '例：たまご', autocomplete: 'nickname', value: p.name ?? '' });
@@ -33,6 +34,15 @@ export function profileForm(initial, onSubmit, submitLabel) {
     occupationHint.textContent = `職業から、ふだんの活動量を「${ACTIVITY_LEVELS.find((a) => a.value === level).label}」にしました。違うときは下で変えてください。`;
     update();
   });
+
+  const goalInputs = GOALS.map((g) =>
+    h('label', { class: 'choice' }, h('input', { type: 'radio', name: 'goal', value: g.value, checked: (p.goal ?? 'health') === g.value }), h('span', {}, h('strong', {}, g.label), h('small', {}, g.hint))),
+  );
+  const household = h('select', { name: 'household' }, HOUSEHOLDS.map((o) => h('option', { value: o.value, selected: (p.household ?? 'single') === o.value }, o.label)));
+  const adults = h('input', { type: 'number', name: 'adults', inputmode: 'numeric', min: 1, max: 10, placeholder: '2', value: p.adults ?? '' });
+  const children = h('input', { type: 'number', name: 'children', inputmode: 'numeric', min: 0, max: 10, value: p.children ?? 0 });
+  const familyFields = h('div', { class: 'row-2' }, field('大人の人数', adults), field('子どもの人数', children));
+  const income = h('input', { type: 'number', name: 'income', inputmode: 'numeric', min: 0, max: 100000, step: 10, placeholder: '任意（例：300）', value: p.incomeMan ?? '' });
 
   const age = h('input', { type: 'number', name: 'age', inputmode: 'numeric', min: 18, max: 120, required: true, value: p.age });
   const height = h('input', { type: 'number', name: 'height', inputmode: 'decimal', min: 100, max: 250, step: 0.1, placeholder: '任意', value: p.heightCm ?? '' });
@@ -70,6 +80,10 @@ export function profileForm(initial, onSubmit, submitLabel) {
     h('fieldset', { class: 'field' }, h('legend', { class: 'field-label' }, '性別'), h('div', { class: 'chips' }, sexInputs)),
     h('div', { class: 'row-2' }, field('身長（cm）', height), field('体重（kg）', weight)),
     h('fieldset', { class: 'field' }, h('legend', { class: 'field-label' }, 'ふだんの活動量'), h('div', { class: 'choices' }, activityInputs)),
+    h('fieldset', { class: 'field' }, h('legend', { class: 'field-label' }, '目的'), h('div', { class: 'choices' }, goalInputs)),
+    h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'くらし方'), household, h('small', { class: 'hint' }, '献立の量・値段・食べやすさに反映します')),
+    familyFields,
+    field('年収（万円）', income, '任意。1食あたりの食費の目安を出すのに使います。このスマホの外には送りません'),
     menstruatingField,
     preview,
     error,
@@ -80,6 +94,11 @@ export function profileForm(initial, onSubmit, submitLabel) {
     const fd = new FormData(form);
     return {
       name: String(fd.get('name') ?? '').trim(),
+      goal: fd.get('goal') || 'health',
+      household: fd.get('household') || 'single',
+      adults: fd.get('household') !== 'single' && fd.get('adults') ? Number(fd.get('adults')) : null,
+      children: fd.get('household') !== 'single' ? Number(fd.get('children') || 0) : 0,
+      incomeMan: fd.get('income') ? Number(fd.get('income')) : null,
       occupation: fd.get('occupation') || '',
       age: Number(fd.get('age')),
       sex: fd.get('sex'),
@@ -93,9 +112,11 @@ export function profileForm(initial, onSubmit, submitLabel) {
   const update = () => {
     const profile = read();
     menstruatingField.hidden = profile.sex !== 'female';
+    familyFields.hidden = profile.household === 'single';
     try {
-      const { targets, meta } = computeTargets(profile);
-      preview.textContent = `目標エネルギー：${targets.energy.toLocaleString()} kcal／日（${meta.ageGroup}・活動量係数 ${meta.pal}${meta.estimated ? '・標準体重で計算' : ''}）`;
+      const { targets, meta } = applyGoal(computeTargets(profile), profile.goal);
+      const budget = mealBudget(profile);
+      preview.textContent = `目標エネルギー：${targets.energy.toLocaleString()} kcal／日・たんぱく質 ${targets.protein}g（${meta.ageGroup}・活動量係数 ${meta.pal}${meta.estimated ? '・標準体重で計算' : ''}）${budget ? `／1食の食費の目安 約${budget.toLocaleString()}円` : ''}`;
     } catch {
       preview.textContent = '';
     }

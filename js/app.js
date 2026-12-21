@@ -2,6 +2,7 @@
 import { store } from './db/store.js';
 import { dailyTotals, dishPerServing, scale, toDateKey } from './domain/calc.js';
 import { computeTargets } from './domain/dri.js';
+import { applyGoal } from './domain/goals.js';
 import { buildIndex, displayName } from './domain/search.js';
 import { clear, h } from './ui/dom.js';
 import { icon } from './ui/icons.js';
@@ -54,7 +55,7 @@ export const app = {
 
   setProfile(profile) {
     this.profile = profile;
-    this.targetInfo = profile ? computeTargets(profile) : null;
+    this.targetInfo = profile ? applyGoal(computeTargets(profile), profile.goal) : null;
   },
 
   /** 記録（食品）に対応する「よく食べる食品」の項目（名前が一致するものを優先） */
