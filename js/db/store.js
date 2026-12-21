@@ -21,8 +21,24 @@ function open() {
         db.createObjectStore('weights', { keyPath: 'date' });
       }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      // 新しい版のアプリが別のタブで開かれたら、こちらの接続を閉じて更新を邪魔しない
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = undefined;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      dbPromise = undefined;
+      reject(req.error);
+    };
+    // 古い版のアプリが別のタブで開いたままだと、保存先の更新が止まってしまう
+    req.onblocked = () => {
+      dbPromise = undefined;
+      reject(new Error('グルメノートが別のタブやアプリで開いたままになっています。ほかのタブを閉じてから、再読み込みしてください。'));
+    };
   });
   return dbPromise;
 }
