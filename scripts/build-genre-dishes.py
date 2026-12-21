@@ -9,11 +9,11 @@ def dish(id,name,genre,role,meals,ing,sea=(),aliases=()):
     g=[genre] if isinstance(genre,str) else genre
     items.append({'id':'genre:'+id,'name':name,'aliases':list(aliases),'category':g[0],'genres':g,'role':role,'meals':meals,'servings':1,
       'ingredients':[{'foodId':a,'grams':b} for a,b in ing],**({'seasonings':[{'foodId':a,'grams':b} for a,b in sea]} if sea else {})})
-J,W,C,I,F='和食','洋食','中華','イタリアン','フレンチ'
+J,W,C,I,F,K='和食','洋食','中華','イタリアン','フレンチ','からだづくり'
 SALT='17012'; SOY='17007'; MIRIN='16025'; SUGAR='03003'; OIL='14006'; OLIVE='14001'; BUTTER='14017'; DASHI='17021'; MISO='17045'
 # 主食
-dish('rice','ごはん',[J,W,C],'staple',B+L+D,[('01088',150)])
-dish('brown-rice','玄米ごはん',[J],'staple',L+D,[('01085',150)])
+dish('rice','ごはん',[J,W,C,K],'staple',B+L+D,[('01088',150)])
+dish('brown-rice','玄米ごはん',[J,K],'staple',L+D,[('01085',150)])
 dish('toast','トースト（バター）',[W],'staple',B,[('01026',60)],[(BUTTER,5)],['トースト','パン'])
 dish('roll','ロールパン 2個',[W,F],'staple',B+L+D,[('01034',60)])
 dish('baguette','フランスパン',[I,F],'staple',B+L+D,[('01031',60)],(),['バゲット'])
@@ -95,6 +95,21 @@ dish('carottes-rapees','キャロットラペ',F,'side',L+D,[('06214',70)],[(OLI
 dish('potage','かぼちゃのポタージュ',F,'soup',B+L+D,[('18042',150)],(),['ポタージュ'])
 dish('consomme','野菜のコンソメスープ',[F,W],'soup',L+D,[('06153',20),('06214',10),('06061',20)],[('17027',2)],['コンソメスープ'])
 
+# からだづくり（筋トレ・ダイエット）。高たんぱく・低脂質の定番を、根拠（docs/fitness-nutrition.md）に合わせて選んだ
+dish('oatmeal-milk','オートミール（牛乳がけ）',[K,W],'staple',B,[('01004',40),('13003',150)],(),['オートミール'])
+dish('chicken-breast','鶏むね肉のソテー（皮なし）',[K,W],'main',L+D,[('11220',150),('06264',50)],[(OLIVE,3),(SALT,0.9)],['鶏むね','チキン'])
+dish('sasami-salad','ささみと野菜のサラダ',[K,J],'main',L+D,[('11229',100),('06312',40),('06182',50),('06065',30)],[('17116',10)],['ささみ','サラダチキン'])
+dish('egg-natto-rice','納豆たまごかけごはん',[K,J],'onedish',B+L,[('01088',150),('04046',45),('12004',50)],[(SOY,5)],['TKG','卵かけご飯'])
+dish('boiled-eggs','ゆで卵 2個',[K],'main',B,[('12005',100)],[(SALT,0.3)])
+dish('saba-can','さば缶（水煮）と大根おろし',[K,J],'main',L+D,[('10164',95),('06132',50)],[(SOY,2)],['サバ缶','さば缶'])
+dish('tuna-salad','ツナ（水煮）とブロッコリーのサラダ',[K,W],'side',L+D,[('10260',70),('06264',80)],[('17116',8)],['ツナ缶'])
+dish('tofu-steak','豆腐ステーキ',[K,J],'main',D,[('04032',200),('06226',5)],[(SOY,6),(OIL,4)])
+dish('edamame','枝豆',[K,J],'side',L+D,[('06016',70)],[(SALT,0.3)])
+dish('mushroom-soup','きのこと海藻のスープ',[K,J,C],'soup',L+D,[('08017',40),('09058',30),('06226',5)],[('17024',180),(SOY,3)])
+dish('konnyaku-stirfry','こんにゃくとしめじの炒め煮',[K,J],'side',L+D,[('02003',80),('08017',40)],[(SOY,6),(MIRIN,4),('14002',2)])
+dish('yogurt-plain','無糖ヨーグルト＆キウイ',[K],'side',B,[('13025',150),('07054',50)])
+dish('ika-shrimp','いかとえびのガーリック炒め',[K,I],'main',D,[('10347',60),('10468',60),('06264',50)],[(OLIVE,5),('06223',3),(SALT,0.8)])
+
 # 1人前の材料費（円）・調理時間（分）・子ども向け・やわらかい（高齢の方向け）・辛い の目安。
 # 材料費は 2026年ごろの一般的なスーパーの価格をもとに作者が見積もった目安。
 META = {
@@ -112,13 +127,20 @@ META = {
  'frittata':(80,15,1,1,0),'caprese':(220,5,0,0,0),'meat-sauce':(180,15,1,1,0),'carbonara':(200,15,1,0,0),'peperoncino':(80,15,0,0,1),'vongole':(250,20,0,0,0),
  'margherita':(250,30,1,0,0),'risotto':(160,25,1,1,0),'tomato-chicken':(200,30,1,1,0),'acqua-pazza':(300,25,0,1,0),'minestrone':(110,30,1,1,0),
  'omelette':(70,10,1,1,0),'quiche':(220,45,1,1,0),'cream-stew':(260,30,1,1,0),'meuniere':(220,15,1,1,0),'pot-au-feu':(200,40,1,1,0),'beef-stew':(350,60,1,1,0),
- 'gratin':(250,35,1,1,0),'carottes-rapees':(40,10,0,0,0),'potage':(80,25,1,1,0),'consomme':(40,15,1,1,0),
+ 'gratin':(250,35,1,1,0),
+ 'oatmeal-milk':(60,3,1,1,0),'chicken-breast':(130,15,1,0,0),'sasami-salad':(170,15,1,0,0),'egg-natto-rice':(110,3,1,1,0),'boiled-eggs':(50,12,1,1,0),
+ 'saba-can':(220,3,0,1,0),'tuna-salad':(150,10,1,0,0),'tofu-steak':(80,15,1,1,0),'edamame':(90,10,1,0,0),'mushroom-soup':(70,10,1,1,0),
+ 'konnyaku-stirfry':(70,15,0,0,0),'yogurt-plain':(130,2,1,1,0),'ika-shrimp':(330,15,0,0,0),'carottes-rapees':(40,10,0,0,0),'potage':(80,25,1,1,0),'consomme':(40,15,1,1,0),
 }
 for it in items:
     key=it['id'].split(':',1)[1]
     cost,minutes,kid,soft,spicy=META[key]
     it.update({'cost':cost,'minutes':minutes,'kid':bool(kid),'soft':bool(soft),'spicy':bool(spicy)})
-out={'note':'料理ジャンル別の定番料理。cost は1人前の材料費（円）、minutes は調理時間（分）、kid は子ども向け、soft はやわらかく高齢の方にも食べやすい、spicy は辛い料理の目安（作者の見積もり）。日本食品標準成分表（八訂）増補2023年の食品と調理済み食品を組み合わせた推計値で、1人前の量はアプリ作者が設定した目安です。','genres':[J,W,C,I,F],'items':items}
+FITNESS={'chicken-breast':['muscle','diet'],'sasami-salad':['muscle','diet'],'egg-natto-rice':['muscle'],'boiled-eggs':['muscle','diet'],'saba-can':['muscle','diet'],'tuna-salad':['muscle','diet'],'tofu-steak':['muscle','diet'],'edamame':['muscle','diet'],'mushroom-soup':['diet'],'konnyaku-stirfry':['diet'],'yogurt-plain':['muscle','diet'],'ika-shrimp':['muscle','diet'],'oatmeal-milk':['muscle','diet'],'salmon':['muscle','diet'],'natto':['muscle','diet'],'ohitashi':['diet'],'miso-soup':['diet'],'meuniere':['muscle'],'omelette':['muscle'],'brown-rice':['diet']}
+for it in items:
+    f=FITNESS.get(it['id'].split(':',1)[1])
+    if f: it['fitness']=f
+out={'note':'料理ジャンル別の定番料理。fitness は筋トレ（muscle）・ダイエット（diet）に向く料理の印。cost は1人前の材料費（円）、minutes は調理時間（分）、kid は子ども向け、soft はやわらかく高齢の方にも食べやすい、spicy は辛い料理の目安（作者の見積もり）。日本食品標準成分表（八訂）増補2023年の食品と調理済み食品を組み合わせた推計値で、1人前の量はアプリ作者が設定した目安です。','genres':[J,W,C,I,F,K],'items':items}
 open(root+'/data/genre-dishes.json','w',encoding='utf-8').write(json.dumps(out,ensure_ascii=False,indent=1)+'\n')
 # 確認用
 K=['energy','protein','fat','carbs','fiber','salt']

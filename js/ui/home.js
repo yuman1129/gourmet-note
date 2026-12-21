@@ -8,7 +8,8 @@ import { BURDEN_LIMITS, burdenStatus, burdenTotals } from '../domain/burden.js';
 import { findShortfalls, nextMealLabel, recommend } from '../domain/recommend.js';
 import { clear, cssVar, h, toast } from './dom.js';
 import { installBanner } from './install.js';
-import { MEALS, dateNav, emptyState, mealForHour, nutrientBar, openAdvice, statusOf } from './components.js';
+import { timelineSection } from './timing.js';
+import { MEALS, dateNav, defaultTime, emptyState, mealForHour, nutrientBar, openAdvice, statusOf } from './components.js';
 
 let pfcChart;
 const planExclude = new Set();
@@ -42,6 +43,7 @@ export async function renderHome(view, app) {
       h('div', { class: 'energy-main' }, h('span', { class: 'energy-num' }, eaten.toLocaleString()), h('span', { class: 'energy-unit' }, `/ ${targets.energy.toLocaleString()} kcal`)),
       h('div', { class: 'energy-track' }, h('div', { class: `energy-fill ${ratio > 1.1 ? 'over' : ''}`, style: { width: `${(ratio / 1.2) * 100}%` } }), h('div', { class: 'energy-goal', style: { left: `${100 / 1.2}%` } })),
       h('p', { class: left >= 0 ? 'muted' : 'over-text' }, left >= 0 ? `あと ${left.toLocaleString()} kcal` : `${(-left).toLocaleString()} kcal オーバー`),
+      todaySpend(entries, app),
       h('div', { class: 'macro-row' }, ['protein', 'fat', 'carbs', 'salt'].map((k) => h('div', {}, h('span', { class: 'muted small' }, NUTRIENT_BY_KEY[k].label.replace('相当量', '')), h('strong', {}, formatAmount(k, totals[k]))))),
     ),
   );
@@ -81,6 +83,10 @@ export async function renderHome(view, app) {
 
   // 明日の献立
   if (isToday) view.append(planSection(app, totals, targets));
+
+  // 食事の時間
+  const timeline = timelineSection(app, entries);
+  if (timeline) view.append(timeline);
 
   // 食事ごとの記録
   const byMeal = MEALS.map((m) => ({ ...m, items: entries.filter((e) => e.meal === m.key) }));
@@ -137,7 +143,7 @@ function recommendSection(app, totals, targets, rerender) {
                 const log = common
                   ? { ref: { type: 'food', id: common.id }, grams: common.grams, label: common.name }
                   : { ref: { type: 'dish', id: item.id }, servings: 1 };
-                await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), ...log });
+                await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), eatenAt: defaultTime(app, meal), ...log });
                 toast(`${item.name}を記録しました`);
                 rerender();
               },
@@ -161,7 +167,7 @@ function planSection(app, totals, targets) {
     const goalEmphasis = app.targetInfo.meta.goalEmphasis ?? [];
     const emphasis = [...new Set([...goalEmphasis, ...findShortfalls(totals, targets).map((f) => f.key)])];
     const budget = mealBudget(profile);
-    const life = { budget, household: profile.household ?? 'single', children: profile.children ?? 0, largeMain: profile.goal === 'muscle' };
+    const life = { budget, household: profile.household ?? 'single', children: profile.children ?? 0, largeMain: profile.goal === 'muscle', goal: profile.goal ?? 'health' };
     let plan = planDay(targets, app.planDishes(), { genre, emphasis, exclude: planExclude, life });
     // 別の案を出し尽くしたら、最初から
     if (plan.meals.some((m) => m.items.length === 0)) {
@@ -320,7 +326,7 @@ function myDishesSection(app, rerender) {
             type: 'button',
             class: 'dish-quick-btn',
             onclick: async () => {
-              await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), ref: { type: 'dish', id: d.id }, servings: 1 });
+              await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), eatenAt: defaultTime(app, meal), ref: { type: 'dish', id: d.id }, servings: 1, ...(d.price != null ? { price: d.price } : {}) });
               toast(`${d.name}を${mealLabel}に記録しました`);
               rerender();
             },
@@ -342,7 +348,7 @@ function waterSection(app, entries, rerender) {
   const ratio = Math.min(ml / WATER_GOAL_ML, 1);
   const add = async (amount) => {
     const meal = mealForHour(new Date().getHours());
-    await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), ref: { type: 'water' }, ml: amount });
+    await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), eatenAt: defaultTime(app, meal), ref: { type: 'water' }, ml: amount });
     toast(`水 ${amount}mL を記録しました`);
     rerender();
   };
@@ -398,5 +404,21 @@ function burdenSection(app, entries, totals, targets) {
       }),
     ),
     h('details', { class: 'small muted' }, h('summary', {}, '目安の出典'), h('ul', {}, rows.map((r) => h('li', {}, `${r.label}：${r.source}`)))),
+  );
+}
+
+/** その日の食費（値段を入れた記録の合計）と、1日の予算 */
+function todaySpend(entries, app) {
+  const priced = entries.filter((e) => e.price != null);
+  if (priced.length === 0) return null;
+  const yen = priced.reduce((s, e) => s + e.price, 0);
+  const budget = mealBudget(app.profile);
+  const over = budget && yen > budget * 3;
+  return h(
+    'a',
+    { class: `spend-line ${over ? 'over' : ''}`, href: '#/analysis' , onclick: () => sessionStorage.setItem('analysisMode', 'money') },
+    `食費 ${yen.toLocaleString()}円`,
+    budget ? h('span', { class: 'muted small' }, ` ／ 1日の予算 ${(budget * 3).toLocaleString()}円`) : null,
+    ' →',
   );
 }

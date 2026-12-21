@@ -19,7 +19,7 @@ describe('applyGoal', () => {
     const r = applyGoal(base, 'diet');
     expect(r.targets.energy).toBeLessThan(base.targets.energy);
     expect(r.targets.energy).toBeGreaterThanOrEqual(Math.round((base.meta.bmr * 1.2) / 10) * 10 - 10);
-    expect(r.targets.protein).toBeGreaterThanOrEqual(63 * 1.2);
+    expect(r.targets.protein).toBeGreaterThanOrEqual(63 * 1.6);
     expect(r.meta.goalEmphasis).toContain('fiber');
   });
   it('女性の体調は鉄・カルシウム・ビタミンDを重視する', () => {

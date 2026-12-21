@@ -1,11 +1,12 @@
 {
- "note": "料理ジャンル別の定番料理。cost は1人前の材料費（円）、minutes は調理時間（分）、kid は子ども向け、soft はやわらかく高齢の方にも食べやすい、spicy は辛い料理の目安（作者の見積もり）。日本食品標準成分表（八訂）増補2023年の食品と調理済み食品を組み合わせた推計値で、1人前の量はアプリ作者が設定した目安です。",
+ "note": "料理ジャンル別の定番料理。fitness は筋トレ（muscle）・ダイエット（diet）に向く料理の印。cost は1人前の材料費（円）、minutes は調理時間（分）、kid は子ども向け、soft はやわらかく高齢の方にも食べやすい、spicy は辛い料理の目安（作者の見積もり）。日本食品標準成分表（八訂）増補2023年の食品と調理済み食品を組み合わせた推計値で、1人前の量はアプリ作者が設定した目安です。",
  "genres": [
   "和食",
   "洋食",
   "中華",
   "イタリアン",
-  "フレンチ"
+  "フレンチ",
+  "からだづくり"
  ],
  "items": [
   {
@@ -16,7 +17,8 @@
    "genres": [
     "和食",
     "洋食",
-    "中華"
+    "中華",
+    "からだづくり"
    ],
    "role": "staple",
    "meals": [
@@ -43,7 +45,8 @@
    "aliases": [],
    "category": "和食",
    "genres": [
-    "和食"
+    "和食",
+    "からだづくり"
    ],
    "role": "staple",
    "meals": [
@@ -61,7 +64,10 @@
    "minutes": 0,
    "kid": false,
    "soft": false,
-   "spicy": false
+   "spicy": false,
+   "fitness": [
+    "diet"
+   ]
   },
   {
    "id": "genre:toast",
@@ -243,7 +249,11 @@
    "minutes": 10,
    "kid": true,
    "soft": true,
-   "spicy": false
+   "spicy": false,
+   "fitness": [
+    "muscle",
+    "diet"
+   ]
   },
   {
    "id": "genre:natto",
@@ -274,7 +284,11 @@
    "minutes": 1,
    "kid": false,
    "soft": true,
-   "spicy": false
+   "spicy": false,
+   "fitness": [
+    "muscle",
+    "diet"
+   ]
   },
   {
    "id": "genre:dashimaki",
@@ -696,7 +710,10 @@
    "minutes": 5,
    "kid": false,
    "soft": true,
-   "spicy": false
+   "spicy": false,
+   "fitness": [
+    "diet"
+   ]
   },
   {
    "id": "genre:hiyayakko",
@@ -887,7 +904,10 @@
    "minutes": 10,
    "kid": true,
    "soft": true,
-   "spicy": false
+   "spicy": false,
+   "fitness": [
+    "diet"
+   ]
   },
   {
    "id": "genre:tonjiru",
@@ -2493,7 +2513,10 @@
    "minutes": 10,
    "kid": true,
    "soft": true,
-   "spicy": false
+   "spicy": false,
+   "fitness": [
+    "muscle"
+   ]
   },
   {
    "id": "genre:quiche",
@@ -2635,7 +2658,10 @@
    "minutes": 15,
    "kid": true,
    "soft": true,
-   "spicy": false
+   "spicy": false,
+   "fitness": [
+    "muscle"
+   ]
   },
   {
    "id": "genre:pot-au-feu",
@@ -2850,6 +2876,574 @@
    "kid": true,
    "soft": true,
    "spicy": false
+  },
+  {
+   "id": "genre:oatmeal-milk",
+   "name": "オートミール（牛乳がけ）",
+   "aliases": [
+    "オートミール"
+   ],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり",
+    "洋食"
+   ],
+   "role": "staple",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01004",
+     "grams": 40
+    },
+    {
+     "foodId": "13003",
+     "grams": 150
+    }
+   ],
+   "cost": 60,
+   "minutes": 3,
+   "kid": true,
+   "soft": true,
+   "spicy": false,
+   "fitness": [
+    "muscle",
+    "diet"
+   ]
+  },
+  {
+   "id": "genre:chicken-breast",
+   "name": "鶏むね肉のソテー（皮なし）",
+   "aliases": [
+    "鶏むね",
+    "チキン"
+   ],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり",
+    "洋食"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "11220",
+     "grams": 150
+    },
+    {
+     "foodId": "06264",
+     "grams": 50
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14001",
+     "grams": 3
+    },
+    {
+     "foodId": "17012",
+     "grams": 0.9
+    }
+   ],
+   "cost": 130,
+   "minutes": 15,
+   "kid": true,
+   "soft": false,
+   "spicy": false,
+   "fitness": [
+    "muscle",
+    "diet"
+   ]
+  },
+  {
+   "id": "genre:sasami-salad",
+   "name": "ささみと野菜のサラダ",
+   "aliases": [
+    "ささみ",
+    "サラダチキン"
+   ],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり",
+    "和食"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "11229",
+     "grams": 100
+    },
+    {
+     "foodId": "06312",
+     "grams": 40
+    },
+    {
+     "foodId": "06182",
+     "grams": 50
+    },
+    {
+     "foodId": "06065",
+     "grams": 30
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17116",
+     "grams": 10
+    }
+   ],
+   "cost": 170,
+   "minutes": 15,
+   "kid": true,
+   "soft": false,
+   "spicy": false,
+   "fitness": [
+    "muscle",
+    "diet"
+   ]
+  },
+  {
+   "id": "genre:egg-natto-rice",
+   "name": "納豆たまごかけごはん",
+   "aliases": [
+    "TKG",
+    "卵かけご飯"
+   ],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり",
+    "和食"
+   ],
+   "role": "onedish",
+   "meals": [
+    "breakfast",
+    "lunch"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "01088",
+     "grams": 150
+    },
+    {
+     "foodId": "04046",
+     "grams": 45
+    },
+    {
+     "foodId": "12004",
+     "grams": 50
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 5
+    }
+   ],
+   "cost": 110,
+   "minutes": 3,
+   "kid": true,
+   "soft": true,
+   "spicy": false,
+   "fitness": [
+    "muscle"
+   ]
+  },
+  {
+   "id": "genre:boiled-eggs",
+   "name": "ゆで卵 2個",
+   "aliases": [],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり"
+   ],
+   "role": "main",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "12005",
+     "grams": 100
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17012",
+     "grams": 0.3
+    }
+   ],
+   "cost": 50,
+   "minutes": 12,
+   "kid": true,
+   "soft": true,
+   "spicy": false,
+   "fitness": [
+    "muscle",
+    "diet"
+   ]
+  },
+  {
+   "id": "genre:saba-can",
+   "name": "さば缶（水煮）と大根おろし",
+   "aliases": [
+    "サバ缶",
+    "さば缶"
+   ],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり",
+    "和食"
+   ],
+   "role": "main",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "10164",
+     "grams": 95
+    },
+    {
+     "foodId": "06132",
+     "grams": 50
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 2
+    }
+   ],
+   "cost": 220,
+   "minutes": 3,
+   "kid": false,
+   "soft": true,
+   "spicy": false,
+   "fitness": [
+    "muscle",
+    "diet"
+   ]
+  },
+  {
+   "id": "genre:tuna-salad",
+   "name": "ツナ（水煮）とブロッコリーのサラダ",
+   "aliases": [
+    "ツナ缶"
+   ],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり",
+    "洋食"
+   ],
+   "role": "side",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "10260",
+     "grams": 70
+    },
+    {
+     "foodId": "06264",
+     "grams": 80
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17116",
+     "grams": 8
+    }
+   ],
+   "cost": 150,
+   "minutes": 10,
+   "kid": true,
+   "soft": false,
+   "spicy": false,
+   "fitness": [
+    "muscle",
+    "diet"
+   ]
+  },
+  {
+   "id": "genre:tofu-steak",
+   "name": "豆腐ステーキ",
+   "aliases": [],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり",
+    "和食"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "04032",
+     "grams": 200
+    },
+    {
+     "foodId": "06226",
+     "grams": 5
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 6
+    },
+    {
+     "foodId": "14006",
+     "grams": 4
+    }
+   ],
+   "cost": 80,
+   "minutes": 15,
+   "kid": true,
+   "soft": true,
+   "spicy": false,
+   "fitness": [
+    "muscle",
+    "diet"
+   ]
+  },
+  {
+   "id": "genre:edamame",
+   "name": "枝豆",
+   "aliases": [],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり",
+    "和食"
+   ],
+   "role": "side",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "06016",
+     "grams": 70
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17012",
+     "grams": 0.3
+    }
+   ],
+   "cost": 90,
+   "minutes": 10,
+   "kid": true,
+   "soft": false,
+   "spicy": false,
+   "fitness": [
+    "muscle",
+    "diet"
+   ]
+  },
+  {
+   "id": "genre:mushroom-soup",
+   "name": "きのこと海藻のスープ",
+   "aliases": [],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり",
+    "和食",
+    "中華"
+   ],
+   "role": "soup",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "08017",
+     "grams": 40
+    },
+    {
+     "foodId": "09058",
+     "grams": 30
+    },
+    {
+     "foodId": "06226",
+     "grams": 5
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17024",
+     "grams": 180
+    },
+    {
+     "foodId": "17007",
+     "grams": 3
+    }
+   ],
+   "cost": 70,
+   "minutes": 10,
+   "kid": true,
+   "soft": true,
+   "spicy": false,
+   "fitness": [
+    "diet"
+   ]
+  },
+  {
+   "id": "genre:konnyaku-stirfry",
+   "name": "こんにゃくとしめじの炒め煮",
+   "aliases": [],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり",
+    "和食"
+   ],
+   "role": "side",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "02003",
+     "grams": 80
+    },
+    {
+     "foodId": "08017",
+     "grams": 40
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "17007",
+     "grams": 6
+    },
+    {
+     "foodId": "16025",
+     "grams": 4
+    },
+    {
+     "foodId": "14002",
+     "grams": 2
+    }
+   ],
+   "cost": 70,
+   "minutes": 15,
+   "kid": false,
+   "soft": false,
+   "spicy": false,
+   "fitness": [
+    "diet"
+   ]
+  },
+  {
+   "id": "genre:yogurt-plain",
+   "name": "無糖ヨーグルト＆キウイ",
+   "aliases": [],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり"
+   ],
+   "role": "side",
+   "meals": [
+    "breakfast"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "13025",
+     "grams": 150
+    },
+    {
+     "foodId": "07054",
+     "grams": 50
+    }
+   ],
+   "cost": 130,
+   "minutes": 2,
+   "kid": true,
+   "soft": true,
+   "spicy": false,
+   "fitness": [
+    "muscle",
+    "diet"
+   ]
+  },
+  {
+   "id": "genre:ika-shrimp",
+   "name": "いかとえびのガーリック炒め",
+   "aliases": [],
+   "category": "からだづくり",
+   "genres": [
+    "からだづくり",
+    "イタリアン"
+   ],
+   "role": "main",
+   "meals": [
+    "dinner"
+   ],
+   "servings": 1,
+   "ingredients": [
+    {
+     "foodId": "10347",
+     "grams": 60
+    },
+    {
+     "foodId": "10468",
+     "grams": 60
+    },
+    {
+     "foodId": "06264",
+     "grams": 50
+    }
+   ],
+   "seasonings": [
+    {
+     "foodId": "14001",
+     "grams": 5
+    },
+    {
+     "foodId": "06223",
+     "grams": 3
+    },
+    {
+     "foodId": "17012",
+     "grams": 0.8
+    }
+   ],
+   "cost": 330,
+   "minutes": 15,
+   "kid": false,
+   "soft": false,
+   "spicy": false,
+   "fitness": [
+    "muscle",
+    "diet"
+   ]
   }
  ]
 }
