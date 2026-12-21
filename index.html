@@ -22,6 +22,24 @@
       <p class="loading">読み込み中…</p>
     </main>
     <nav id="tabbar" class="tabbar" aria-label="メインメニュー" hidden></nav>
+    <script>
+      // 10秒たっても表示されないときは、古いキャッシュを消して開き直すボタンを出す
+      setTimeout(() => {
+        const loading = document.querySelector('#view > .loading');
+        if (!loading) return;
+        loading.textContent = 'うまく読み込めませんでした。下のボタンで最新の版を読み込み直せます（記録は消えません）。';
+        const btn = document.createElement('button');
+        btn.className = 'btn primary';
+        btn.textContent = '最新の版を読み込み直す';
+        btn.onclick = async () => {
+          const regs = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
+          await Promise.all(regs.map((r) => r.unregister()));
+          if (window.caches) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+          location.reload();
+        };
+        loading.after(btn);
+      }, 10000);
+    </script>
     <noscript>このアプリを使うには JavaScript を有効にしてください。</noscript>
   </body>
 </html>

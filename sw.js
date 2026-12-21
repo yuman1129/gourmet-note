@@ -1,6 +1,6 @@
 // Service Worker: アプリ本体とデータをキャッシュして、オフラインでも動くようにする。
 // ファイルを更新したら CACHE_VERSION を上げると、利用者の端末のキャッシュも入れ替わる。
-const CACHE_VERSION = 'gourmet-note-v2';
+const CACHE_VERSION = 'gourmet-note-v3';
 
 const APP_SHELL = [
   './',
@@ -49,20 +49,23 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// キャッシュを先に返し、裏でネットワークから最新を取ってキャッシュを更新する（stale-while-revalidate）
+// ネットワークを優先し、つながらないときだけキャッシュを返す（network-first）。
+// キャッシュを先に返すと、更新直後に古いファイルと新しいファイルが混ざって動かなくなることがあるため。
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(
     caches.open(CACHE_VERSION).then(async (cache) => {
-      const cached = await cache.match(request, { ignoreSearch: true });
-      const network = fetch(request)
-        .then((res) => {
-          if (res.ok) cache.put(request, res.clone());
-          return res;
-        })
-        .catch(() => cached);
-      return cached ?? network;
+      try {
+        // ブラウザの HTTP キャッシュも使わず、毎回サーバーに更新を確認する
+        const res = request.mode === 'navigate' ? await fetch(request) : await fetch(request, { cache: 'no-cache' });
+        if (res.ok) cache.put(request, res.clone());
+        return res;
+      } catch (e) {
+        const cached = await cache.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+        throw e;
+      }
     }),
   );
 });
