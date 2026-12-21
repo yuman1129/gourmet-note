@@ -1,5 +1,6 @@
 // プロフィール入力フォーム（初回設定と設定画面で共用）
 import { ACTIVITY_LEVELS, computeTargets } from '../domain/dri.js';
+import { OCCUPATIONS, suggestActivity } from '../domain/occupations.js';
 import { h } from './dom.js';
 
 function field(label, input, hint) {
@@ -12,8 +13,26 @@ function field(label, input, hint) {
  * @param {string} submitLabel
  */
 export function profileForm(initial, onSubmit, submitLabel) {
-  const p = { age: '', sex: 'unspecified', heightCm: '', weightKg: '', activity: 1, menstruating: false, ...initial };
+  const p = { name: '', occupation: '', age: '', sex: 'unspecified', heightCm: '', weightKg: '', activity: 1, menstruating: false, ...initial };
   if (p.isDefault) Object.assign(p, { age: '', weightKg: '' });
+
+  const name = h('input', { type: 'text', name: 'name', maxlength: 20, placeholder: '例：たまご', autocomplete: 'nickname', value: p.name ?? '' });
+  const occupation = h(
+    'select',
+    { name: 'occupation' },
+    h('option', { value: '' }, '選んでください（任意）'),
+    OCCUPATIONS.map((o) => h('option', { value: o.value, selected: p.occupation === o.value }, o.label)),
+  );
+  const occupationHint = h('small', { class: 'hint' });
+  // 職業を選ぶと、活動量を自動で選ぶ（あとから変えてもよい）
+  occupation.addEventListener('change', () => {
+    const level = suggestActivity(occupation.value);
+    if (level === null) return;
+    const radio = form.querySelector(`input[name="activity"][value="${level}"]`);
+    if (radio) radio.checked = true;
+    occupationHint.textContent = `職業から、ふだんの活動量を「${ACTIVITY_LEVELS.find((a) => a.value === level).label}」にしました。違うときは下で変えてください。`;
+    update();
+  });
 
   const age = h('input', { type: 'number', name: 'age', inputmode: 'numeric', min: 18, max: 120, required: true, value: p.age });
   const height = h('input', { type: 'number', name: 'height', inputmode: 'decimal', min: 100, max: 250, step: 0.1, placeholder: '任意', value: p.heightCm ?? '' });
@@ -45,6 +64,8 @@ export function profileForm(initial, onSubmit, submitLabel) {
   const form = h(
     'form',
     { class: 'profile-form', novalidate: true },
+    field('ニックネーム', name, 'マイページやホームに表示します'),
+    h('label', { class: 'field' }, h('span', { class: 'field-label' }, '職業'), occupation, occupationHint),
     field('年齢', age, '18歳以上が対象です'),
     h('fieldset', { class: 'field' }, h('legend', { class: 'field-label' }, '性別'), h('div', { class: 'chips' }, sexInputs)),
     h('div', { class: 'row-2' }, field('身長（cm）', height), field('体重（kg）', weight)),
@@ -58,6 +79,8 @@ export function profileForm(initial, onSubmit, submitLabel) {
   const read = () => {
     const fd = new FormData(form);
     return {
+      name: String(fd.get('name') ?? '').trim(),
+      occupation: fd.get('occupation') || '',
       age: Number(fd.get('age')),
       sex: fd.get('sex'),
       heightCm: fd.get('height') ? Number(fd.get('height')) : null,

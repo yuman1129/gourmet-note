@@ -1,37 +1,79 @@
-// 設定画面: プロフィール、目標値の根拠、バックアップ、データの出典
+// マイページ: プロフィール、目標値の根拠、マイ料理、バックアップ、データの出典
 import { store } from '../db/store.js';
 import { NUTRIENTS, formatAmount } from '../domain/nutrients.js';
+import { OCCUPATION_BY_VALUE } from '../domain/occupations.js';
+import { ACTIVITY_LEVELS } from '../domain/dri.js';
 import { clear, h, toast } from './dom.js';
 import { profileForm } from './profile-form.js';
 
 const KIND_TEXT = { min: '以上を目指す', max: '未満に抑える', range: '目安' };
 
-export function renderSettings(view, app) {
+const SEX_TEXT = { male: '男性', female: '女性', unspecified: '' };
+
+export async function renderSettings(view, app) {
   const rerender = () => renderSettings(clear(view), app);
   const { targets, kind, meta } = app.targetInfo;
+  const p = app.profile;
+  const welcome = sessionStorage.getItem('welcome');
+  sessionStorage.removeItem('welcome');
 
-  view.append(h('h1', { class: 'page-title' }, '設定'));
-  view.append(
-    h('section', { class: 'card' }, h('h2', {}, 'マイ料理'), h('p', { class: 'muted small' }, `登録数：${app.dishes.length}件。コンビニ商品や母のレシピを登録できます。`), h('a', { class: 'btn block', href: '#/dishes' }, 'マイ料理を管理する')),
-    h('section', { class: 'card' }, h('h2', {}, 'ホーム画面に追加'), h('p', { class: 'muted small' }, 'アプリのように開けて、記録も消えにくくなります。'), h('a', { class: 'btn block', href: '#/install' }, 'やり方を見る')),
+  view.append(h('h1', { class: 'page-title' }, 'マイページ'));
+
+  if (welcome) {
+    view.append(
+      h(
+        'section',
+        { class: 'card welcome-card' },
+        h('h2', {}, p.name ? `ようこそ、${p.name}さん！` : 'ようこそ！'),
+        h('p', {}, `1日の目標は ${targets.energy.toLocaleString()} kcal です。さっそく今日食べたものを記録してみましょう。`),
+        h('a', { class: 'btn primary block', href: '#/log' }, '記録をはじめる'),
+      ),
+    );
+  }
+
+  // プロフィールのまとめ
+  const recordDays = (await store.allLogs()).reduce((set, l) => set.add(l.date), new Set()).size;
+  const occupation = OCCUPATION_BY_VALUE[p.occupation]?.label;
+  const facts = p.isDefault ? ['プロフィール未設定（標準の目安で計算中）'] : [occupation, `${p.age}歳`, SEX_TEXT[p.sex], p.weightKg && `${p.weightKg}kg`, `活動量 ${ACTIVITY_LEVELS.find((a) => a.value === Number(p.activity))?.label ?? ''}`].filter(Boolean);
+  const editor = h(
+    'details',
+    { class: 'profile-edit', open: p.isDefault && !welcome },
+    h('summary', { class: 'btn block' }, p.isDefault ? 'プロフィールを入力する' : 'プロフィールを編集する'),
+    profileForm(
+      p,
+      async (profile) => {
+        await store.saveProfile(profile);
+        app.setProfile(profile);
+        toast('保存しました。目標値を更新しました');
+        rerender();
+      },
+      '保存する',
+    ),
   );
-
   view.append(
     h(
       'section',
-      { class: 'card' },
-      h('h2', {}, 'プロフィール'),
-      profileForm(
-        app.profile,
-        async (profile) => {
-          await store.saveProfile(profile);
-          app.setProfile(profile);
-          toast('保存しました。目標値を更新しました');
-          rerender();
-        },
-        '保存する',
+      { class: 'card profile-card' },
+      h(
+        'div',
+        { class: 'profile-head' },
+        h('div', { class: 'avatar', 'aria-hidden': 'true' }, (p.name || 'G').slice(0, 1)),
+        h('div', {}, h('p', { class: 'profile-name' }, p.name ? `${p.name}さん` : 'ゲストさん'), h('p', { class: 'muted small' }, facts.join('・'))),
       ),
+      h(
+        'div',
+        { class: 'stat-row' },
+        h('div', { class: 'stat' }, h('span', { class: 'muted small' }, '1日の目標'), h('strong', {}, `${targets.energy.toLocaleString()}kcal`)),
+        h('div', { class: 'stat' }, h('span', { class: 'muted small' }, '記録した日'), h('strong', {}, `${recordDays}日`)),
+        h('div', { class: 'stat' }, h('span', { class: 'muted small' }, 'マイ料理'), h('strong', {}, `${app.dishes.length}品`)),
+      ),
+      editor,
     ),
+  );
+
+  view.append(
+    h('section', { class: 'card' }, h('h2', {}, 'マイ料理'), h('p', { class: 'muted small' }, `登録数：${app.dishes.length}件。コンビニ商品や母のレシピを登録できます。`), h('a', { class: 'btn block', href: '#/dishes' }, 'マイ料理を管理する')),
+    h('section', { class: 'card' }, h('h2', {}, 'ホーム画面に追加'), h('p', { class: 'muted small' }, 'アプリのように開けて、記録も消えにくくなります。'), h('a', { class: 'btn block', href: '#/install' }, 'やり方を見る')),
   );
 
   view.append(
@@ -109,6 +151,7 @@ export function renderSettings(view, app) {
         },
         'すべてのデータを削除',
       ),
+      h('p', { class: 'muted small' }, '画面が「読み込み中」のまま動かないときは、', h('a', { href: 'reset.html' }, '読み込み直しページ'), 'を開いてください。'),
     ),
   );
 

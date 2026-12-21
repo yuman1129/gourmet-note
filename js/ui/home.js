@@ -2,7 +2,8 @@
 import { newId, store } from '../db/store.js';
 import { dishPerServing, fluidIntake, pfcRatio, sumVectors, toRecord } from '../domain/calc.js';
 import { NUTRIENT_BY_KEY, NUTRIENT_KEYS, formatAmount } from '../domain/nutrients.js';
-import { planDay } from '../domain/planner.js';
+import { GENRES, planDay } from '../domain/planner.js';
+import { BURDEN_LIMITS, burdenStatus, burdenTotals } from '../domain/burden.js';
 import { findShortfalls, nextMealLabel, recommend } from '../domain/recommend.js';
 import { clear, cssVar, h, toast } from './dom.js';
 import { installBanner } from './install.js';
@@ -54,8 +55,9 @@ export async function renderHome(view, app) {
     );
   }
 
-  // 水分
+  // 水分と、体への負担
   view.append(waterSection(app, entries, rerender));
+  if (entries.length > 0) view.append(burdenSection(app, entries, totals, targets));
 
   // マイ料理（ワンタップで記録）
   view.append(myDishesSection(app, rerender));
@@ -148,30 +150,67 @@ function recommendSection(app, totals, targets, rerender) {
   return section;
 }
 
+const ROLE_LABEL = { staple: '主食', main: '主菜', side: '副菜', soup: '汁物', onedish: '一品' };
+
 function planSection(app, totals, targets) {
   const section = h('section', { class: 'card plan' });
+  let genre = localStorage.getItem('planGenre') ?? 'おまかせ';
   const draw = () => {
     const emphasis = findShortfalls(totals, targets).map((f) => f.key);
-    const plan = planDay(targets, app.candidates({ includeMenu: false }), { emphasis, exclude: planExclude });
-    const sum = toRecord(sumVectors(plan.meals.flatMap((m) => m.items.map((i) => i.vector))));
+    let plan = planDay(targets, app.planDishes(), { genre, emphasis, exclude: planExclude });
+    // 別の案を出し尽くしたら、最初から
+    if (plan.meals.some((m) => m.items.length === 0)) {
+      planExclude.clear();
+      plan = planDay(targets, app.planDishes(), { genre, emphasis });
+    }
+    const sum = plan.totals;
+    const chips = h(
+      'div',
+      { class: 'chips genre-chips', role: 'radiogroup', 'aria-label': '料理のジャンル' },
+      ['おまかせ', ...GENRES].map((g) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: `chip-btn ${g === genre ? 'selected' : ''}`,
+            role: 'radio',
+            'aria-checked': String(g === genre),
+            onclick: () => {
+              genre = g;
+              localStorage.setItem('planGenre', g);
+              planExclude.clear();
+              draw();
+            },
+          },
+          g,
+        ),
+      ),
+    );
     section.replaceChildren(
       h('h2', {}, '明日の献立案'),
+      chips,
       h('p', { class: 'muted small' }, emphasis.length ? `今日足りなかった${emphasis.map((k) => NUTRIENT_BY_KEY[k].label).join('・')}を多めにとれるように組みました。` : '1日の目標に近づくように組みました。'),
       h(
         'div',
         { class: 'plan-meals' },
-        plan.meals.map((m) => h('div', { class: 'plan-meal' }, h('h3', {}, m.label), h('ul', {}, m.items.map((i) => h('li', {}, i.name, h('small', { class: 'muted' }, ` ${i.portion}`)))))),
+        plan.meals.map((m) =>
+          h(
+            'div',
+            { class: 'plan-meal' },
+            h('h3', {}, m.label, m.genre && h('span', { class: 'tag menu' }, m.genre)),
+            h('ul', {}, m.items.map((i) => h('li', {}, h('span', { class: 'role-tag' }, ROLE_LABEL[i.role]), i.name, h('small', { class: 'muted' }, ` ${Math.round(i.vector[0])}kcal`)))),
+          ),
+        ),
       ),
-      h('p', { class: 'small' }, `合計 約${Math.round(sum.energy).toLocaleString()} kcal・たんぱく質 ${Math.round(sum.protein)} g・食塩 ${sum.salt.toFixed(1)} g（調味料は含みません）`),
+      h('p', { class: 'small' }, `合計 約${Math.round(sum.energy).toLocaleString()} kcal・たんぱく質 ${Math.round(sum.protein)} g・食塩 ${sum.salt.toFixed(1)} g`),
       h(
         'button',
         {
           type: 'button',
           class: 'btn small',
           onclick: () => {
-            // 主菜・副菜を入れ替えた別の案を出す
+            // 主食以外を入れ替えた別の案を出す
             plan.meals.flatMap((m) => m.items).filter((i) => i.role !== 'staple').forEach((i) => planExclude.add(i.id));
-            if (app.candidates({ includeMenu: false }).filter((c) => c.role === 'main' && !planExclude.has(c.id)).length < 3) planExclude.clear();
             draw();
           },
         },
@@ -282,7 +321,7 @@ function myDishesSection(app, rerender) {
 const WATER_GOAL_ML = 1200;
 
 function waterSection(app, entries, rerender) {
-  const ml = fluidIntake(entries, (id) => app.isDrink(id));
+  const ml = fluidIntake(entries, (id) => app.isDrink(id), app.dishesById);
   const ratio = Math.min(ml / WATER_GOAL_ML, 1);
   const add = async (amount) => {
     const meal = mealForHour(new Date().getHours());
@@ -304,5 +343,43 @@ function waterSection(app, entries, rerender) {
       h('a', { class: 'btn small ghost', href: '#/log' }, 'ほかの飲み物'),
     ),
     h('p', { class: 'muted small' }, 'お茶・コーヒー・ジュースなどの記録も合計しています。目安は食事以外に飲む量です。'),
+  );
+}
+
+const BURDEN_TEXT = { good: 'だいじょうぶ', warn: 'そろそろ控えめに', bad: 'とりすぎ' };
+
+/** 体への負担（甘い飲み物・お菓子の糖質、カフェイン、アルコール、食塩）を目安と比べて見せる */
+function burdenSection(app, entries, totals, targets) {
+  const b = burdenTotals(entries, { foodsById: app.foodsById, dishesById: app.dishesById, commonFor: (e) => app.commonFor(e) });
+  const rows = [
+    { key: 'sugar', value: b.sugar, ...BURDEN_LIMITS.sugar, extra: b.sugar > 0 ? `角砂糖 約${Math.round(b.sugar / 4)}個分` : '' },
+    { key: 'caffeine', value: b.caffeine, ...BURDEN_LIMITS.caffeine, extra: b.caffeine > 0 ? `コーヒー 約${(b.caffeine / 90).toFixed(1)}杯分` : '' },
+    { key: 'alcohol', value: b.alcohol, ...BURDEN_LIMITS.alcohol, extra: b.alcohol > 0 ? `ビール350mL 約${(b.alcohol / 14).toFixed(1)}本分` : '' },
+    { key: 'salt', value: Math.round(totals.salt * 10) / 10, label: '食塩相当量', unit: 'g', limit: targets.salt, extra: '', source: '厚生労働省「日本人の食事摂取基準（2025年版）」' },
+  ];
+  const worst = rows.reduce((w, r) => Math.max(w, r.value / r.limit), 0);
+  const overall = worst >= 1 ? 'bad' : worst >= 0.7 ? 'warn' : 'good';
+  const HEAD = { good: '今日はからだにやさしい1日です', warn: '少しとりすぎに近づいています', bad: 'とりすぎているものがあります' };
+  return h(
+    'section',
+    { class: `card burden-card ${overall}` },
+    h('h2', {}, 'からだへの負担'),
+    h('p', { class: `burden-head ${overall}` }, HEAD[overall]),
+    h(
+      'ul',
+      { class: 'burden-list' },
+      rows.map((r) => {
+        const status = burdenStatus(r.value, r.limit);
+        const pct = Math.min((r.value / r.limit) * 100, 150);
+        return h(
+          'li',
+          {},
+          h('div', { class: 'burden-label' }, h('span', {}, r.label), h('span', { class: `badge ${status === 'good' ? 'good' : status === 'warn' ? 'low' : 'over'}` }, BURDEN_TEXT[status])),
+          h('div', { class: 'burden-track' }, h('div', { class: `burden-fill ${status}`, style: { width: `${(pct / 150) * 100}%` } }), h('div', { class: 'burden-limit', style: { left: `${(100 / 150) * 100}%` } })),
+          h('div', { class: 'burden-nums small' }, h('span', {}, `${r.value}${r.unit} ／ 目安 ${r.limit}${r.unit}まで`), r.extra && h('span', { class: 'muted' }, r.extra)),
+        );
+      }),
+    ),
+    h('details', { class: 'small muted' }, h('summary', {}, '目安の出典'), h('ul', {}, rows.map((r) => h('li', {}, `${r.label}：${r.source}`)))),
   );
 }

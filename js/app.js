@@ -17,7 +17,7 @@ const ROUTES = {
   home: { label: 'ホーム', render: renderHome },
   log: { label: '記録', render: renderLog },
   analysis: { label: '分析', render: renderAnalysis },
-  settings: { label: '設定', render: renderSettings },
+  settings: { label: 'マイページ', icon: 'user', render: renderSettings },
 };
 
 // タブバーに出さない画面
@@ -36,6 +36,7 @@ export const app = {
   foodsById: new Map(),
   common: [],
   menu: [],
+  genreDishes: [],
   dishes: [],
   dishesById: new Map(),
   index: null,
@@ -56,6 +57,11 @@ export const app = {
     this.targetInfo = profile ? computeTargets(profile) : null;
   },
 
+  /** 記録（食品）に対応する「よく食べる食品」の項目（名前が一致するものを優先） */
+  commonFor(entry) {
+    return this.common.find((c) => c.id === entry.ref.id && c.name === entry.label) ?? this.common.find((c) => c.id === entry.ref.id);
+  },
+
   /** 水分として数える食品か（飲み物・牛乳・豆乳・成分表の「し好飲料類」） */
   isDrink(foodId) {
     if (!this.drinkIds) this.drinkIds = new Set(this.common.filter((c) => c.role === 'drink' || ['13003', '04052', '04053'].includes(c.id)).map((c) => c.id));
@@ -65,10 +71,10 @@ export const app = {
   /** マイ料理を読み込み直し、外食メニューと合わせて検索できるようにする */
   async loadDishes() {
     this.dishes = (await store.allDishes()).sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
-    this.dishesById = new Map([...this.menu, ...this.dishes].map((d) => [d.id, d]));
+    this.dishesById = new Map([...this.menu, ...this.genreDishes, ...this.dishes].map((d) => [d.id, d]));
     // お店の名前でも探せるように、お店を別名に加える
     const searchable = this.dishes.map((d) => (d.shop ? { ...d, aliases: [...(d.aliases ?? []), d.shop] } : d));
-    this.index = buildIndex(this.foods, this.common, [...searchable, ...this.menu]);
+    this.index = buildIndex(this.foods, this.common, [...searchable, ...this.menu, ...this.genreDishes]);
   },
 
   /** 食品・料理の表示名 */
@@ -95,7 +101,7 @@ export const app = {
   candidates({ includeMenu = true } = {}) {
     const foods = this.common
       // 調味料と飲み物（お茶・お酒など）は、おすすめの候補にしない
-      .filter((c) => c.role !== 'seasoning' && c.role !== 'drink')
+      .filter((c) => c.role !== 'seasoning' && c.role !== 'drink' && !c.sweet)
       .map((c) => ({
         id: c.id,
         name: c.name,
@@ -116,6 +122,12 @@ export const app = {
       vector: dishPerServing(d, this.foodsById),
     }));
     return [...foods, ...dishes];
+  },
+
+  /** 献立づくりに使う、ジャンル別の料理（1人前の栄養つき） */
+  planDishes() {
+    this.planDishCache ??= this.genreDishes.map((d) => ({ ...d, vector: dishPerServing(d, this.foodsById) }));
+    return this.planDishCache;
   },
 
   /** 画面を移動する（同じ画面なら描き直す） */
@@ -153,7 +165,7 @@ function buildTabbar() {
   const nav = document.getElementById('tabbar');
   for (const [key, r] of Object.entries(ROUTES)) {
     nav.append(
-      h('a', { href: `#/${key}`, dataset: { route: key } }, icon(key), h('span', {}, r.label)),
+      h('a', { href: `#/${key}`, dataset: { route: key } }, icon(r.icon ?? key), h('span', {}, r.label)),
     );
   }
 }
@@ -167,16 +179,18 @@ async function loadJson(path) {
 
 async function main() {
   buildTabbar();
-  const [foodData, commonData, menuData, profile] = await Promise.all([
+  const [foodData, commonData, menuData, genreData, profile] = await Promise.all([
     loadJson('data/foods.json'),
     loadJson('data/common-foods.json'),
     loadJson('data/menu-items.json'),
+    loadJson('data/genre-dishes.json'),
     store.getProfile(),
   ]);
   app.foods = foodData.foods;
   app.foodsById = new Map(app.foods.map((f) => [f.id, f]));
   app.common = commonData.items;
   app.menu = menuData.items;
+  app.genreDishes = genreData.items;
   await app.loadDishes();
   app.setProfile(profile ?? null);
 

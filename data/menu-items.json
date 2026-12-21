@@ -1,5 +1,5 @@
 {
-  "note": "外食・コンビニ・カップ麺の定番メニューを、日本食品標準成分表の食品の組み合わせで推計したもの。お店の名前は「どのお店で買ったか」で探しやすくするための目印で、各社の公式の値ではありません。正確に記録したいときは、商品の栄養成分表示から「マイ料理」に登録してください。",
+  "note": "外食・コンビニ・カップ麺の定番メニューを、日本食品標準成分表の食品の組み合わせで推計したもの。お店の名前は「どのお店で買ったか」で探しやすくするための目印で、各社の公式の値ではありません。正確に記録したいときは、商品の栄養成分表示から「マイ料理」に登録してください。 エナジードリンクは主な市販品の表示をもとにした一般的な目安（1本あたり）。",
   "items": [
     {
       "id": "menu:ramen-tonkotsu",
@@ -225,7 +225,11 @@
           "foodId": "16053",
           "grams": 330
         }
-      ]
+      ],
+      "sweet": true,
+      "extras": {
+        "caffeine": 33
+      }
     },
     {
       "id": "menu:makunouchi",
@@ -519,7 +523,8 @@
           "foodId": "15132",
           "grams": 100
         }
-      ]
+      ],
+      "sweet": true
     },
     {
       "id": "menu:cup-shoyu-regular",
@@ -1080,6 +1085,120 @@
         }
       ],
       "shop": "セイコーマート"
+    },
+    {
+      "id": "menu:energy-250",
+      "name": "エナジードリンク（250mL缶）",
+      "aliases": [
+        "エナジードリンク",
+        "エナドリ",
+        "レッドブル",
+        "モンスター",
+        "モンエナ",
+        "ライジン",
+        "ZONe",
+        "翼をさずける"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 115,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 28.5,
+        "salt": 0.2
+      },
+      "extras": {
+        "caffeine": 90
+      },
+      "sweet": true,
+      "volumeMl": 250
+    },
+    {
+      "id": "menu:energy-355",
+      "name": "エナジードリンク（355mL缶）",
+      "aliases": [
+        "エナジードリンク",
+        "エナドリ",
+        "レッドブル",
+        "モンスター",
+        "モンエナ",
+        "ライジン",
+        "ZONe",
+        "翼をさずける"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 165,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 40.5,
+        "salt": 0.3
+      },
+      "extras": {
+        "caffeine": 130
+      },
+      "sweet": true,
+      "volumeMl": 355
+    },
+    {
+      "id": "menu:energy-500",
+      "name": "エナジードリンク（500mLボトル）",
+      "aliases": [
+        "エナジードリンク",
+        "エナドリ",
+        "レッドブル",
+        "モンスター",
+        "モンエナ",
+        "ライジン",
+        "ZONe",
+        "翼をさずける"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 230,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 57.0,
+        "salt": 0.4
+      },
+      "extras": {
+        "caffeine": 180
+      },
+      "sweet": true,
+      "volumeMl": 500
+    },
+    {
+      "id": "menu:energy-zero",
+      "name": "エナジードリンク（ゼロカロリー・355mL）",
+      "aliases": [
+        "エナジードリンク",
+        "エナドリ",
+        "レッドブル",
+        "モンスター",
+        "モンエナ",
+        "ライジン",
+        "ZONe",
+        "翼をさずける",
+        "ゼロ",
+        "シュガーフリー"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 5,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 1.5,
+        "salt": 0.3
+      },
+      "extras": {
+        "caffeine": 130
+      },
+      "sweet": false,
+      "volumeMl": 355
     }
   ],
   "shops": [
