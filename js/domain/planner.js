@@ -41,14 +41,45 @@ function* combinations(patterns, byRole) {
   }
 }
 
+/**
+ * くらし方・予算に合わせた点数の調整（大きいほどよい）
+ * @param {object[]} combo 料理のリスト
+ * @param {{budget?: number|null, household?: string, children?: number, largeMain?: boolean}} life
+ */
+export function lifestyleAdjust(combo, { budget = null, household = 'single', children = 0 } = {}) {
+  let adj = 0;
+  const cost = combo.reduce((s, d) => s + (d.cost ?? 0) * (d.servings ?? 1), 0);
+  const minutes = combo.reduce((s, d) => s + (d.minutes ?? 0), 0);
+  // 予算（1人1食）を超えた分を減点
+  if (budget) adj -= (Math.max(0, cost - budget) / budget) * 1.5;
+  // 一人暮らしは、手間と値段を気にする
+  if (household === 'single') {
+    adj -= Math.max(0, minutes - 30) / 60;
+    if (!budget) adj -= cost / 2000;
+  }
+  // 子どもがいる家庭は、辛い料理を避けて、子どもが食べやすい料理を選ぶ
+  if (children > 0) {
+    for (const d of combo) adj += d.spicy ? -1 : d.kid ? 0.1 : -0.1;
+  }
+  // 高齢の家族がいるときは、やわらかい料理を選ぶ
+  if (household === 'elderly') {
+    for (const d of combo) adj += d.soft ? 0.1 : -0.3;
+  }
+  return adj;
+}
+
+/** 組み合わせの1人前の材料費（円） */
+export const comboCost = (combo) => Math.round(combo.reduce((s, d) => s + (d.cost ?? 0) * (d.servings ?? 1), 0));
+
 const sumVec = (items) => NUTRIENT_KEYS.map((_, i) => items.reduce((s, d) => s + (d.vector[i] ?? 0), 0));
 
 /**
  * @param {object} targets 1日の目標
  * @param {{id:string, name:string, role:string, genres:string[], meals:string[], vector:number[]}[]} dishes ジャンル別の料理
- * @param {{genre?: string, emphasis?: string[], exclude?: Set<string>}} options genre: 'おまかせ' または GENRES のどれか
+ * @param {{genre?: string, emphasis?: string[], exclude?: Set<string>, life?: object}} options
+ *   genre: 'おまかせ' または GENRES のどれか / life: くらし方と予算（lifestyleAdjust を参照）
  */
-export function planDay(targets, dishes, { genre = 'おまかせ', emphasis = [], exclude = new Set() } = {}) {
+export function planDay(targets, dishes, { genre = 'おまかせ', emphasis = [], exclude = new Set(), life = {} } = {}) {
   const meals = [];
   const usedMains = new Set(); // 主菜・一品料理は1日に1回まで
   const usedSides = new Set(); // 副菜・汁物も、なるべく同じものを続けない
@@ -71,10 +102,12 @@ export function planDay(targets, dishes, { genre = 'おまかせ', emphasis = []
           (byRole[d.role] ??= []).push(d);
           // 主食は「大盛り」も候補にして、エネルギーが足りないときに選べるようにする
           if (LARGE_OK.has(d.id)) byRole.staple.push({ ...d, name: `${d.name}（大盛り）`, servings: 1.5, vector: d.vector.map((v) => v * 1.5) });
+          // 筋トレ中は、主菜を1.5人前にする案も試す
+          if (life.largeMain && d.role === 'main') byRole.main.push({ ...d, name: `${d.name}（1.5人前）`, servings: 1.5, vector: d.vector.map((v) => v * 1.5) });
         }
         for (const combo of combinations(plan.patterns, byRole)) {
           const vector = sumVec(combo);
-          const score = scoreCombo(vector, goal, focus);
+          const score = scoreCombo(vector, goal, focus) + lifestyleAdjust(combo, life);
           if (!best || score > best.score) best = { combo, vector, score, genre: g };
         }
       }
@@ -90,8 +123,8 @@ export function planDay(targets, dishes, { genre = 'おまかせ', emphasis = []
       if (d.role === 'main' || d.role === 'onedish') usedMains.add(d.id);
       if (d.role === 'side' || d.role === 'soup') usedSides.add(d.id);
     }
-    meals.push({ meal: plan.meal, label: plan.label, genre: best.genre, items: best.combo });
+    meals.push({ meal: plan.meal, label: plan.label, genre: best.genre, items: best.combo, cost: comboCost(best.combo) });
   }
   const totals = Object.fromEntries(NUTRIENT_KEYS.map((k, i) => [k, meals.flatMap((m) => m.items).reduce((s, d) => s + d.vector[i], 0)]));
-  return { meals, totals };
+  return { meals, totals, cost: meals.reduce((s, m) => s + (m.cost ?? 0), 0) };
 }

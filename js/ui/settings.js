@@ -2,6 +2,7 @@
 import { store } from '../db/store.js';
 import { NUTRIENTS, formatAmount } from '../domain/nutrients.js';
 import { OCCUPATION_BY_VALUE } from '../domain/occupations.js';
+import { GOALS, HOUSEHOLDS, mealBudget } from '../domain/goals.js';
 import { ACTIVITY_LEVELS } from '../domain/dri.js';
 import { clear, h, toast } from './dom.js';
 import { profileForm } from './profile-form.js';
@@ -34,7 +35,19 @@ export async function renderSettings(view, app) {
   // プロフィールのまとめ
   const recordDays = (await store.allLogs()).reduce((set, l) => set.add(l.date), new Set()).size;
   const occupation = OCCUPATION_BY_VALUE[p.occupation]?.label;
-  const facts = p.isDefault ? ['プロフィール未設定（標準の目安で計算中）'] : [occupation, `${p.age}歳`, SEX_TEXT[p.sex], p.weightKg && `${p.weightKg}kg`, `活動量 ${ACTIVITY_LEVELS.find((a) => a.value === Number(p.activity))?.label ?? ''}`].filter(Boolean);
+  const budget = mealBudget(p);
+  const facts = p.isDefault
+    ? ['プロフィール未設定（標準の目安で計算中）']
+    : [
+        occupation,
+        `${p.age}歳`,
+        SEX_TEXT[p.sex],
+        p.weightKg && `${p.weightKg}kg`,
+        `活動量 ${ACTIVITY_LEVELS.find((a) => a.value === Number(p.activity))?.label ?? ''}`,
+        GOALS.find((g) => g.value === (p.goal ?? 'health'))?.label,
+        HOUSEHOLDS.find((x) => x.value === (p.household ?? 'single'))?.label,
+        budget && `1食の予算 約${budget.toLocaleString()}円`,
+      ].filter(Boolean);
   const editor = h(
     'details',
     { class: 'profile-edit', open: p.isDefault && !welcome },
@@ -81,6 +94,7 @@ export async function renderSettings(view, app) {
       'section',
       { class: 'card' },
       h('h2', {}, 'あなたの1日の目標'),
+      meta.goalNote && h('p', { class: 'goal-note' }, meta.goalNote),
       h('p', { class: 'muted small' }, `${meta.ageGroup}・基礎代謝 約${meta.bmr.toLocaleString()} kcal × 活動量係数 ${meta.pal} で計算しています。${meta.estimated ? '体重が未入力のため、年齢・性別ごとの標準体重を使っています。' : ''}${app.profile.sex === 'unspecified' ? '性別は男女の平均値を使っています。' : ''}`),
       h(
         'table',

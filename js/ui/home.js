@@ -3,6 +3,7 @@ import { newId, store } from '../db/store.js';
 import { dishPerServing, fluidIntake, pfcRatio, sumVectors, toRecord } from '../domain/calc.js';
 import { NUTRIENT_BY_KEY, NUTRIENT_KEYS, formatAmount } from '../domain/nutrients.js';
 import { GENRES, planDay } from '../domain/planner.js';
+import { GOALS, HOUSEHOLDS, householdSize, mealBudget } from '../domain/goals.js';
 import { BURDEN_LIMITS, burdenStatus, burdenTotals } from '../domain/burden.js';
 import { findShortfalls, nextMealLabel, recommend } from '../domain/recommend.js';
 import { clear, cssVar, h, toast } from './dom.js';
@@ -156,13 +157,21 @@ function planSection(app, totals, targets) {
   const section = h('section', { class: 'card plan' });
   let genre = localStorage.getItem('planGenre') ?? 'おまかせ';
   const draw = () => {
-    const emphasis = findShortfalls(totals, targets).map((f) => f.key);
-    let plan = planDay(targets, app.planDishes(), { genre, emphasis, exclude: planExclude });
+    const profile = app.profile;
+    const goalEmphasis = app.targetInfo.meta.goalEmphasis ?? [];
+    const emphasis = [...new Set([...goalEmphasis, ...findShortfalls(totals, targets).map((f) => f.key)])];
+    const budget = mealBudget(profile);
+    const life = { budget, household: profile.household ?? 'single', children: profile.children ?? 0, largeMain: profile.goal === 'muscle' };
+    let plan = planDay(targets, app.planDishes(), { genre, emphasis, exclude: planExclude, life });
     // 別の案を出し尽くしたら、最初から
     if (plan.meals.some((m) => m.items.length === 0)) {
       planExclude.clear();
-      plan = planDay(targets, app.planDishes(), { genre, emphasis });
+      plan = planDay(targets, app.planDishes(), { genre, emphasis, life });
     }
+    const people = householdSize(profile);
+    const householdLabel = HOUSEHOLDS.find((x) => x.value === life.household)?.label ?? '一人暮らし';
+    const goalLabel = GOALS.find((g) => g.value === (profile.goal ?? 'health'))?.label;
+    const conditions = [goalLabel, householdLabel, budget ? `1食の予算 約${budget.toLocaleString()}円` : null].filter(Boolean).join('・');
     const sum = plan.totals;
     const chips = h(
       'div',
@@ -189,7 +198,8 @@ function planSection(app, totals, targets) {
     section.replaceChildren(
       h('h2', {}, '明日の献立案'),
       chips,
-      h('p', { class: 'muted small' }, emphasis.length ? `今日足りなかった${emphasis.map((k) => NUTRIENT_BY_KEY[k].label).join('・')}を多めにとれるように組みました。` : '1日の目標に近づくように組みました。'),
+      h('p', { class: 'goal-note' }, `「${conditions}」に合わせて組みました。`, h('a', { class: 'link', href: '#/settings' }, ' 変更 →')),
+      h('p', { class: 'muted small' }, emphasis.length ? `${emphasis.slice(0, 4).map((k) => NUTRIENT_BY_KEY[k].label).join('・')}${emphasis.length > 4 ? 'など' : ''}を多めにとれるようにしています。` : '1日の目標に近づくように組みました。'),
       h(
         'div',
         { class: 'plan-meals' },
@@ -197,12 +207,19 @@ function planSection(app, totals, targets) {
           h(
             'div',
             { class: 'plan-meal' },
-            h('h3', {}, m.label, m.genre && h('span', { class: 'tag menu' }, m.genre)),
+            h('h3', {}, m.label, m.genre && h('span', { class: 'tag menu' }, m.genre), h('span', { class: 'plan-cost' }, `約${m.cost.toLocaleString()}円`)),
             h('ul', {}, m.items.map((i) => h('li', {}, h('span', { class: 'role-tag' }, ROLE_LABEL[i.role]), i.name, h('small', { class: 'muted' }, ` ${Math.round(i.vector[0])}kcal`)))),
           ),
         ),
       ),
       h('p', { class: 'small' }, `合計 約${Math.round(sum.energy).toLocaleString()} kcal・たんぱく質 ${Math.round(sum.protein)} g・食塩 ${sum.salt.toFixed(1)} g`),
+      h(
+        'p',
+        { class: 'small' },
+        `材料費の目安：1人 約${plan.cost.toLocaleString()}円／日`,
+        people > 1 ? `（家族${Number.isInteger(people) ? people : people.toFixed(1)}人分 約${(Math.round((plan.cost * people) / 10) * 10).toLocaleString()}円）` : '',
+      ),
+      h('p', { class: 'muted small' }, '値段はスーパーで材料を買って作ったときの目安です。調味料の一部は含みません。'),
       h(
         'button',
         {
