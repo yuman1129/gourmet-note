@@ -2,6 +2,7 @@
 import { store } from '../db/store.js';
 import { DEFAULT_PROFILE } from '../domain/dri.js';
 import { h } from './dom.js';
+import { NAME, mascot } from './mascot.js';
 import { profileForm } from './profile-form.js';
 
 export function renderOnboarding(view, app) {
@@ -9,7 +10,7 @@ export function renderOnboarding(view, app) {
     h(
       'section',
       { class: 'onboarding' },
-      h('div', { class: 'hero' }, h('img', { src: 'icons/icon.svg', alt: '', width: 72, height: 72 }), h('h1', {}, 'グルメノート'), h('p', {}, '食べたものを記録すると、足りない栄養素と\n次に食べるといいものがわかります。')),
+      h('div', { class: 'hero' }, mascot('happy', 132), h('h1', {}, 'グルメノート'), h('p', {}, `はじめまして、案内役の${NAME}だよ。\n足りない栄養素と、次に食べるといいものを\nいっしょに見つけよう！`)),
       h(
         'div',
         { class: 'card' },

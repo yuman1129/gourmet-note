@@ -5,6 +5,8 @@ import { OCCUPATION_BY_VALUE } from '../domain/occupations.js';
 import { GOALS, HOUSEHOLDS, mealBudget } from '../domain/goals.js';
 import { ACTIVITY_LEVELS } from '../domain/dri.js';
 import { clear, h, toast } from './dom.js';
+import { guideEnabled, openTour, resetHints, setGuideEnabled } from './guide.js';
+import { NAME, mascot } from './mascot.js';
 import { profileForm } from './profile-form.js';
 import { MODELS, getKey, getModel, hasKey, hasProxy, setKey, setModel, testKey } from '../ai/gemini.js';
 
@@ -26,9 +28,11 @@ export async function renderSettings(view, app) {
       h(
         'section',
         { class: 'card welcome-card' },
+        mascot('happy', 120),
         h('h2', {}, p.name ? `ようこそ、${p.name}さん！` : 'ようこそ！'),
         h('p', {}, `1日の目標は ${targets.energy.toLocaleString()} kcal です。さっそく今日食べたものを記録してみましょう。`),
         h('a', { class: 'btn primary block', href: '#/log' }, '記録をはじめる'),
+        h('button', { type: 'button', class: 'btn block', onclick: openTour }, `${NAME}に使い方を聞く`),
       ),
     );
   }
@@ -90,6 +94,7 @@ export async function renderSettings(view, app) {
     h('section', { class: 'card' }, h('h2', {}, 'ホーム画面に追加'), h('p', { class: 'muted small' }, 'アプリのように開けて、記録も消えにくくなります。'), h('a', { class: 'btn block', href: '#/install' }, 'やり方を見る')),
   );
 
+  view.append(guideCard());
   view.append(aiCard(rerender));
 
   view.append(
@@ -271,5 +276,25 @@ function aiCard(rerender) {
       h('li', {}, 'AIを使うときだけ、写真がGoogleに送られます。無料枠で送った内容は、Googleのサービス改善に使われることがあります。顔や個人情報が写らないようにしてください。'),
       h('li', {}, 'AIの答えは推測です。記録する前に、料理名や量を確認してください。'),
     ),
+  );
+}
+
+/** 案内役のマスコットの設定 */
+function guideCard() {
+  const toggle = h('input', {
+    type: 'checkbox',
+    checked: guideEnabled(),
+    onchange: () => {
+      setGuideEnabled(toggle.checked);
+      if (toggle.checked) resetHints();
+      toast(toggle.checked ? `${NAME}がまた案内します` : `${NAME}のひとことを消しました`);
+    },
+  });
+  return h(
+    'section',
+    { class: 'card guide-card' },
+    h('div', { class: 'guide-card-head' }, mascot('normal', 72), h('div', {}, h('h2', {}, `案内役の${NAME}`), h('p', { class: 'muted small' }, 'ホームで記録にひとこと言ったり、はじめての画面で使い方を教えたりします。'))),
+    h('button', { type: 'button', class: 'btn block', onclick: openTour }, '使い方を聞く'),
+    h('label', { class: 'guide-toggle' }, toggle, h('span', {}, 'ひとことと案内を表示する')),
   );
 }

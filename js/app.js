@@ -15,6 +15,7 @@ import { renderDishes } from './ui/dishes.js';
 import { renderInstall } from './ui/install.js';
 import { renderShopping } from './ui/shopping.js';
 import { renderRecipes } from './ui/recipes.js';
+import { pageHint } from './ui/guide.js';
 import { unitPrices } from './domain/shopping.js';
 
 const ROUTES = {
@@ -167,6 +168,10 @@ export const app = {
     for (const a of nav.querySelectorAll('a')) {
       a.setAttribute('aria-current', a.dataset.route === tab ? 'page' : 'false');
     }
+    // はじめて開いた画面では、マスコットの案内を上に出す（登録・編集中と、初回の「ようこそ」では出さない）
+    const busy = /[?&](new|edit)=/.test(location.hash) || sessionStorage.getItem('welcome');
+    const hint = busy ? null : pageHint(ROUTES[route] || SUB_ROUTES[route] ? route : 'home');
+    if (hint) root.prepend(hint);
     current.render(view, this);
     root.focus({ preventScroll: true });
     window.scrollTo(0, 0);
