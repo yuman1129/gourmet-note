@@ -8,6 +8,8 @@ import { GOALS, HOUSEHOLDS, householdSize, mealBudget } from '../domain/goals.js
 import { BURDEN_LIMITS, burdenStatus, burdenTotals } from '../domain/burden.js';
 import { findShortfalls, nextMealLabel, recommend } from '../domain/recommend.js';
 import { clear, cssVar, h, toast } from './dom.js';
+import { homeLines } from '../domain/guide.js';
+import { talk } from './guide.js';
 import { installBanner } from './install.js';
 import { timelineSection } from './timing.js';
 import { MEALS, dateNav, defaultTime, emptyState, mealForHour, nutrientBar, openAdvice, statusOf } from './components.js';
@@ -22,6 +24,11 @@ export async function renderHome(view, app) {
   const isToday = app.date === app.todayKey;
 
   view.append(dateNav(app, rerender));
+
+  const [recommended] = isToday && entries.length > 0 ? recommend(totals, targets, app.candidates({ includeMenu: false })).items : [];
+  const burden = burdenTotals(entries, burdenContext(app));
+  const guide = talk(homeLines({ isToday, hour: new Date().getHours(), count: entries.length, totals, targets, burden, recommended }));
+  if (guide) view.append(guide);
 
   const install = installBanner();
   if (install) view.append(install);
@@ -372,11 +379,13 @@ function waterSection(app, entries, rerender) {
   );
 }
 
+const burdenContext = (app) => ({ foodsById: app.foodsById, dishesById: app.dishesById, commonFor: (e) => app.commonFor(e) });
+
 const BURDEN_TEXT = { good: 'だいじょうぶ', warn: 'そろそろ控えめに', bad: 'とりすぎ' };
 
 /** 体への負担（甘い飲み物・お菓子の糖質、カフェイン、アルコール、食塩）を目安と比べて見せる */
 function burdenSection(app, entries, totals, targets) {
-  const b = burdenTotals(entries, { foodsById: app.foodsById, dishesById: app.dishesById, commonFor: (e) => app.commonFor(e) });
+  const b = burdenTotals(entries, burdenContext(app));
   const rows = [
     { key: 'sugar', value: b.sugar, ...BURDEN_LIMITS.sugar, extra: b.sugar > 0 ? `角砂糖 約${Math.round(b.sugar / 4)}個分` : '' },
     { key: 'caffeine', value: b.caffeine, ...BURDEN_LIMITS.caffeine, extra: b.caffeine > 0 ? `コーヒー 約${(b.caffeine / 90).toFixed(1)}杯分` : '' },

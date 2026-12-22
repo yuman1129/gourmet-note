@@ -583,3 +583,31 @@ input.ocr-filled { border: 2px solid var(--accent); background: var(--accent-sof
 .ai-product .results-head { margin-top: 8px; }
 .ai-advice ul { margin: 6px 0; padding-left: 1.2em; }
 .ai-advice li { margin: 4px 0; }
+
+/* 案内役のマスコット */
+.mascot { display: block; flex: none; }
+.talk { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 12px; }
+.talk-face { appearance: none; border: none; background: none; padding: 0; border-radius: 16px; }
+button.talk-face { cursor: pointer; }
+.talk-bubble { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px 14px; min-height: 84px; }
+.talk-bubble::before { content: ''; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: var(--card); border: solid var(--line); border-width: 0 0 1px 1px; transform: rotate(45deg); }
+.talk-name { font-size: 0.75rem; font-weight: 700; color: var(--accent); }
+.talk-name small { font-weight: 400; }
+.talk-bubble p { margin: 0; font-size: 0.92rem; line-height: 1.5; }
+.talk-bubble .btn { margin-top: 6px; }
+.page-hint { margin-top: 8px; }
+.hero .mascot, .welcome-card .mascot, .tour .mascot { margin: 0 auto; }
+.mascot.hop { animation: hop 0.35s ease-out; }
+@keyframes hop { 40% { transform: translateY(-10px); } }
+.welcome-card .btn + .btn { margin-top: 8px; }
+.tour { text-align: center; }
+.tour p { min-height: 4.8em; margin: 0 auto; max-width: 22em; }
+.tour .tour-dots { min-height: 0; display: flex; justify-content: center; gap: 8px; margin: 8px 0 12px; }
+.tour-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.tour-dots .on { background: var(--accent); }
+.tour-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.guide-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.guide-card-head p { margin: 0; }
+.guide-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; cursor: pointer; }
+.guide-toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
