@@ -14,6 +14,7 @@ import { renderOnboarding } from './ui/onboarding.js';
 import { renderDishes } from './ui/dishes.js';
 import { renderInstall } from './ui/install.js';
 import { renderShopping } from './ui/shopping.js';
+import { renderRecipes } from './ui/recipes.js';
 import { unitPrices } from './domain/shopping.js';
 
 const ROUTES = {
@@ -28,6 +29,7 @@ const SUB_ROUTES = {
   dishes: { tab: 'log', render: renderDishes },
   install: { tab: 'home', render: renderInstall },
   shopping: { tab: 'log', render: renderShopping },
+  recipes: { tab: 'home', render: renderRecipes },
 };
 
 const GROUP_NAMES = {

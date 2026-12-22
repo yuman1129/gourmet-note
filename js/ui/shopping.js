@@ -139,6 +139,9 @@ export async function renderShopping(view, app) {
     rerender();
   };
 
+  view.append(
+    h('a', { class: 'shop-link', href: '#/recipes?tab=cook' }, icon('book', 18), h('span', {}, '買った食材で作れる料理を見る'), h('small', { class: 'muted' }, '最近7日の買い物から、作れる料理を提案します')),
+  );
   view.append(receiptCard(app, rerender));
 
   view.append(

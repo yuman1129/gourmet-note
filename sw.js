@@ -1,6 +1,6 @@
 // Service Worker: アプリ本体とデータをキャッシュして、オフラインでも動くようにする。
 // ファイルを更新したら node scripts/bump-version.mjs で CACHE_VERSION と index.html の版番号をそろえて上げる。
-const CACHE_VERSION = 'gourmet-note-v15';
+const CACHE_VERSION = 'gourmet-note-v20';
 
 const APP_SHELL = [
   './',
@@ -23,6 +23,7 @@ const APP_SHELL = [
   'js/domain/occupations.js',
   'js/domain/parse.js',
   'js/domain/planner.js',
+  'js/domain/recipes.js',
   'js/domain/recommend.js',
   'js/domain/search.js',
   'js/domain/shopping.js',
@@ -39,6 +40,7 @@ const APP_SHELL = [
   'js/ui/ocr.js',
   'js/ui/onboarding.js',
   'js/ui/profile-form.js',
+  'js/ui/recipes.js',
   'js/ui/settings.js',
   'js/ui/shopping.js',
   'js/ui/timing.js',

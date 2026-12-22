@@ -127,3 +127,37 @@ export function fitToTotal(items, total) {
     return { ...it, price };
   });
 }
+
+const GOAL_TEXT = { health: '健康的な食事', muscle: '筋トレ中でたんぱく質を多めにしたい', diet: 'やせたいのでエネルギー控えめ・たんぱく質しっかり', women: '鉄・カルシウムを多めにとりたい' };
+
+/** 買った食材で作れる料理を、AIに3つ考えてもらう */
+export async function suggestRecipes(foodNames, { goal = 'health', household = 'single', budget = null } = {}) {
+  const schema = S('OBJECT', {
+    properties: {
+      recipes: S('ARRAY', {
+        items: S('OBJECT', {
+          properties: {
+            name: S('STRING'),
+            minutes: S('INTEGER', { description: '調理時間（分）' }),
+            kcal: S('NUMBER', { description: '1人分のエネルギーの目安' }),
+            ingredients: S('ARRAY', { items: S('OBJECT', { properties: { name: S('STRING'), amount: S('STRING', { description: '例: 100g、1個、大さじ1' }) }, required: ['name', 'amount'] }) }),
+            steps: S('ARRAY', { items: S('STRING') }),
+            point: S('STRING', { description: '栄養や節約のポイントをひとこと' }),
+          },
+          required: ['name', 'ingredients', 'steps'],
+        }),
+      }),
+    },
+    required: ['recipes'],
+  });
+  const prompt = [
+    'あなたは日本の家庭料理にくわしい管理栄養士です。',
+    `冷蔵庫にある食材：${foodNames.join('、')}`,
+    `条件：${GOAL_TEXT[goal] ?? GOAL_TEXT.health}。${household === 'single' ? '一人暮らしで、手軽に作れるもの。' : '家族で食べるもの。'}${budget ? `1食の予算は約${budget}円。` : ''}`,
+    '- この食材をなるべく使う料理を3つ考えてください。調味料（塩・しょうゆ・みそ・砂糖・油など）は家にあるものとしてかまいません。',
+    '- 材料は1人分、手順は3〜5行の短い日本語にしてください。',
+    '- 変わった組み合わせは避け、日本の家庭でよく作る料理にしてください。',
+  ].join('\n');
+  const { result, model } = await askGemini({ prompt, schema });
+  return { recipes: (result.recipes ?? []).slice(0, 3), model };
+}

@@ -175,6 +175,7 @@ function planSection(app, totals, targets) {
       planExclude.clear();
       plan = planDay(targets, app.planDishes(), { genre, emphasis, life });
     }
+    app.lastPlan = plan;
     const people = householdSize(profile);
     const householdLabel = HOUSEHOLDS.find((x) => x.value === life.household)?.label ?? '一人暮らし';
     const goalLabel = GOALS.find((g) => g.value === (profile.goal ?? 'health'))?.label;
@@ -240,6 +241,7 @@ function planSection(app, totals, targets) {
         },
         '別の案を見る',
       ),
+      h('a', { class: 'btn small ghost', href: '#/recipes?tab=list' }, 'この献立の買い物リスト'),
     );
   };
   draw();
