@@ -1,7 +1,7 @@
-// 案内役のマスコット「ノトまる」の絵。アプリのアイコン（湯気の立つノート）がもとになったオリジナルのキャラクター。
+// 案内役のマスコット「めだまる」の絵。目玉焼きの帽子をかぶった、世話好きなたまご（オリジナルのキャラクター）。
 // 画像ファイルを使わず SVG を組み立てるので、軽く、オフラインでも表示でき、表情だけを差し替えられる。
 // 別のキャラクターに替えるときは、このファイルの NAME と drawBody を書き換えればよい。
-export const NAME = 'ノトまる';
+export const NAME = 'めだまる';
 
 /** 表情: normal=ふつう / happy=うれしい / worry=しんぱい / think=かんがえ中 */
 export const MOODS = ['normal', 'happy', 'worry', 'think'];
@@ -44,20 +44,15 @@ const spoon = (x, y, rot) =>
 
 const drawBody = (m) => {
   const up = m === 'happy';
-  return `<path d="M80 168v15M118 168v15" ${line('#c2470a', 13)}/><path d="M74 185h12M118 185h12" ${line('#c2470a', 9)}/>
- <path d="M50 116${up ? 'Q28 104 24 84' : 'Q30 122 27 140'}" ${line('#e8590c', 12)}/>
- <path d="M150 116${m === 'think' ? 'Q168 122 164 104' : 'Q170 114 172 98'}" ${line('#e8590c', 12)}/>
- ${m === 'think' ? '' : spoon(172, 100, 14)}
- <g transform="rotate(-3 100 108)">
- <rect x="42" y="50" width="118" height="124" rx="17" fill="#c2470a"/>
- <rect x="52" y="55" width="104" height="113" rx="9" fill="#ead9c4"/>
- <rect x="50" y="52" width="102" height="113" rx="10" fill="#fff8ec"/>
- <path d="M76 142h66M76 154h66" stroke="#f3dcc0" stroke-width="3"/>
- <path d="M42 67a17 17 0 0 1 17-17h9v124h-9a17 17 0 0 1-17-17z" fill="#e8590c"/>
- <path d="M50 74h10M50 98h10M50 122h10M50 146h10" ${line('#ffd8a8', 5)}/>
- <path d="M126 50h17v36l-8.500-8-8.500 8z" fill="#2f9e44"/>
- ${face(m, 108, 106, 21)}</g>
- <path d="M84 40c-9-11 9-17 0-30M104 38c-9-11 9-17 0-30" ${line('#2f9e44', 6.5)}/>`;
+  return `<path d="M82 172v12M118 172v12" ${line('#e0a030', 9)}/><path d="M74 186h14M112 186h14" ${line('#e0a030', 9)}/>
+ <path d="M48 124${up ? 'Q28 110 28 92' : 'Q32 132 32 148'}" ${line('#f1dfc8', 13)}/><path d="M152 124${m === 'think' ? 'Q166 132 154 116' : 'Q172 122 172 104'}" ${line('#f1dfc8', 13)}/>
+ ${m === 'think' ? '' : spoon(172, 106, 12)}
+ <path d="M100 30C136 30 158 80 158 116C158 152 134 176 100 176S42 152 42 116C42 80 64 30 100 30z" fill="#fff6e6" stroke="#ecd6b8" stroke-width="4"/>
+ <path d="M146 78C156 104 158 140 124 166C146 158 156 140 156 116C156 102 152 90 146 78z" fill="#f3dfc3"/>
+ <path d="M48 56C40 38 62 34 72 26C86 12 104 14 116 22C134 20 156 32 150 48C160 62 142 72 128 64C114 74 98 62 84 68C68 76 50 70 48 56z" fill="#fff" stroke="#e8d5bb" stroke-width="4" stroke-linejoin="round"/>
+ <ellipse cx="102" cy="40" rx="24" ry="17" fill="#ffb224"/><path d="M88 36q5-8 14-8" ${line('#ffe3a0', 5)}/>
+ <path d="M50 142Q100 164 150 142L145 155Q100 174 55 155z" fill="#e8590c"/><path d="M66 154l-10 20 14-3 9 9 5-22z" fill="#c2470a"/>
+ ${face(m, 100, 104, 23)}`;
 };
 
 /** マスコットの絵（SVG 要素）を作る。隣にせりふの文字があるので、読み上げでは飛ばす */
