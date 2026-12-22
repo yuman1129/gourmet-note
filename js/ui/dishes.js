@@ -195,7 +195,7 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
               bar.querySelector('span').textContent = status;
               bar.querySelector('progress').value = ratio;
             }
-          });
+          }, { score: (t) => parseNutritionLabel(t).found.length, maxScore: LABEL_FIELDS.length });
           const result = parseNutritionLabel(text);
           for (const k of result.found) state.nutrition[k] = String(result.values[k]);
           Object.assign(scan, { filled: result.found, notes: result.notes, text });

@@ -63,3 +63,15 @@ describe('parseNutritionLabel', () => {
     expect(parseNutritionLabel('').found).toEqual([]);
   });
 });
+
+describe('小数点の読み落とし', () => {
+  it('エネルギーに合わない値は10で割って直す', () => {
+    const r = parseNutritionLabel('エネルギー 45kcal\nたんぱく質 0g\n脂質 0g\n炭水化物 113g\n食塩相当量 0.04g');
+    expect(r.values.carbs).toBe(11.3);
+    expect(r.notes.join()).toContain('小数点');
+  });
+  it('正しい値はそのまま', () => {
+    const r = parseNutritionLabel('エネルギー 600kcal\nたんぱく質 20g\n脂質 25g\n炭水化物 75g\n食塩相当量 3g');
+    expect(r.values).toMatchObject({ protein: 20, fat: 25, carbs: 75 });
+  });
+});

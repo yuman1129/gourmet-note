@@ -79,6 +79,18 @@ export function parseNutritionLabel(rawText) {
     if (values[key] !== undefined && !(values[key] >= 0 && values[key] <= max)) delete values[key];
   }
 
+  // 小数点の読み落とし（11.3 → 113）: エネルギーより明らかに多い栄養素は、10で割ると合うなら直す
+  // たんぱく質・炭水化物は 1g = 4kcal、脂質は 1g = 9kcal
+  if (values.energy > 0) {
+    for (const [key, kcal] of [['protein', 4], ['fat', 9], ['carbs', 4]]) {
+      const v = values[key];
+      if (v !== undefined && v * kcal > values.energy * 1.3 && (v / 10) * kcal <= values.energy * 1.3) {
+        values[key] = round1(v / 10);
+        notes.push(`${{ protein: 'たんぱく質', fat: '脂質', carbs: '炭水化物' }[key]}は小数点を読み落としたようなので ${values[key]}g に直しました`);
+      }
+    }
+  }
+
   // 「1食(350g)当たり」「100g当たり」などの基準
   const perMatch = text.match(/(1\s*[食個本袋枚杯包箱パック][^\n当]{0,14}|\d+\s*(?:g|ml|mL)\s*)(?:当たり|当り|あたり)/);
   const per = perMatch ? perMatch[0].replace(/\s+/g, '') : null;
