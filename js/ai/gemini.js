@@ -1,6 +1,9 @@
-// Gemini API（Google の AI）を使って写真を読み取る。使うのは、利用者が自分で登録した無料の API キーだけ。
-// キーはこの端末のブラウザ（localStorage）にだけ保存し、グルメノートのサーバー（そもそも無い）には送らない。
+// Gemini API（Google の AI）を使って写真を読み取る。
+// 呼び方は2つ: ①開発者が用意した中継サーバー（キーはサーバー側にあり、利用者は何も入れなくてよい）
+//            ②利用者が自分で登録した API キー（この端末のブラウザにだけ保存。登録していればこちらを優先）
 // 写真は Google に送られる。無料枠で送った内容は、Google のサービス改善に使われることがある。
+
+import { PROXY_URL } from './config.js';
 
 const KEY_STORAGE = 'gourmet-note:gemini-key';
 const MODEL_STORAGE = 'gourmet-note:gemini-model';
@@ -16,6 +19,10 @@ export const MODELS = [
 
 export const getKey = () => localStorage.getItem(KEY_STORAGE) ?? '';
 export const hasKey = () => getKey().length > 0;
+/** 中継サーバーが用意されているか */
+export const hasProxy = () => PROXY_URL.length > 0;
+/** AI を使えるか（自分のキー、または中継サーバー） */
+export const aiAvailable = () => hasKey() || hasProxy();
 export const setKey = (key) => (key ? localStorage.setItem(KEY_STORAGE, key.trim()) : localStorage.removeItem(KEY_STORAGE));
 export const getModel = () => {
   const saved = localStorage.getItem(MODEL_STORAGE);
@@ -51,6 +58,8 @@ export function explainError(status, body) {
   if (status === 400) return new GeminiError('AIが写真を読めませんでした。別の写真で試してください。', { status });
   if (status === 401 || status === 403) return new GeminiError('このAPIキーでは使えませんでした。キーの制限（使えるサイト）に「yuman1129.github.io」が入っているか確認してください。', { status });
   if (status === 404) return new GeminiError('このモデルは今は使えません。', { status, retryNext: true });
+  if (status === 429 && /PER_USER/.test(reason)) return new GeminiError('短い時間に何度も使ったので、1分ほど待ってから試してください。', { status });
+  if (status === 429 && /ALL_USERS/.test(reason)) return new GeminiError('いまAIを使う人が多いので、1分ほど待ってから試してください。マイページで自分のAPIキーを登録すると、待たずに使えます。', { status });
   if (status === 429) return new GeminiError('無料で使える回数の上限に達しました。少し時間をおいてから試してください。', { status, retryNext: true });
   if (status >= 500) return new GeminiError('AIのサーバーが混み合っています。少し時間をおいてから試してください。', { status, retryNext: true });
   return new GeminiError(`AIの読み取りに失敗しました（${status}）`, { status });
@@ -71,7 +80,10 @@ export function parseJsonText(text) {
  */
 export async function askGemini({ prompt, image, schema }) {
   const key = getKey();
-  if (!key) throw new GeminiError('マイページでGeminiのAPIキーを登録すると使えます。', { status: 0 });
+  if (!key && !hasProxy()) throw new GeminiError('マイページでGeminiのAPIキーを登録すると使えます。', { status: 0 });
+  // 自分のキーがあれば Google に直接、なければ中継サーバーへ
+  const urlFor = (model) => (key ? `${ENDPOINT}/${model}:generateContent` : `${PROXY_URL.replace(/\/$/, '')}/v1/models/${model}:generateContent`);
+  const headers = key ? { 'Content-Type': 'application/json', 'x-goog-api-key': key } : { 'Content-Type': 'application/json' };
   const parts = [];
   if (image) parts.push({ inline_data: { mime_type: 'image/jpeg', data: await imageToBase64(image) } });
   parts.push({ text: prompt });
@@ -86,11 +98,7 @@ export async function askGemini({ prompt, image, schema }) {
   for (const model of order) {
     let res;
     try {
-      res = await fetch(`${ENDPOINT}/${model}:generateContent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify(body),
-      });
+      res = await fetch(urlFor(model), { method: 'POST', headers, body: JSON.stringify(body) });
     } catch {
       throw new GeminiError('インターネットにつながっていないため、AIを使えません。', { status: 0 });
     }

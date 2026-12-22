@@ -5,7 +5,7 @@ import { formatAmount } from '../domain/nutrients.js';
 import { parseNutritionLabel } from '../domain/label.js';
 import { displayName, search } from '../domain/search.js';
 import { priceFromPurchases } from '../domain/shopping.js';
-import { hasKey } from '../ai/gemini.js';
+import { aiAvailable } from '../ai/gemini.js';
 import { clear, h, toast } from './dom.js';
 import { icon } from './icons.js';
 
@@ -244,7 +244,7 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
     });
     const aiButton = h('label', { class: 'btn ghost block scan-btn' }, icon('camera', 20), 'AIで読み取る（曲がった容器もOK）', aiInput);
     aiButton.addEventListener('click', (e) => {
-      if (hasKey()) return;
+      if (aiAvailable()) return;
       e.preventDefault();
       toast('マイページでGeminiのAPIキーを登録すると使えます');
       location.hash = '#/settings';

@@ -6,7 +6,7 @@ import { displayName, search } from '../domain/search.js';
 import { clear, h, toast } from './dom.js';
 import { icon } from './icons.js';
 import { dateNav } from './components.js';
-import { hasKey } from '../ai/gemini.js';
+import { aiAvailable } from '../ai/gemini.js';
 
 // 買い物でよく使う名前（成分表の名前だと見つけにくいもの）
 const SHOPPING_WORDS = [
@@ -238,7 +238,7 @@ function receiptCard(app, rerender) {
   const fileInput = h('input', { type: 'file', accept: 'image/*', class: 'visually-hidden', 'aria-label': 'レシートの写真', onchange: (e) => read(e.target.files?.[0]) });
   const button = h('label', { class: 'btn primary block' }, icon('camera', 18), ' レシートを撮ってAIで読み取る', fileInput);
   button.addEventListener('click', (e) => {
-    if (hasKey()) return;
+    if (aiAvailable()) return;
     e.preventDefault();
     toast('マイページでGeminiのAPIキーを登録すると使えます');
     location.hash = '#/settings';
@@ -356,7 +356,7 @@ function receiptCard(app, rerender) {
     { class: 'card' },
     h('h2', {}, 'レシートから入れる'),
     button,
-    h('p', { class: 'muted small' }, hasKey() ? 'AI（Gemini）がレシートの商品と金額を読み取ります。保存する前に確認・修正できます。' : 'マイページでGeminiのAPIキー（無料）を登録すると使えます。'),
+    h('p', { class: 'muted small' }, aiAvailable() ? 'AI（Gemini）がレシートの商品と金額を読み取ります。保存する前に確認・修正できます。' : 'マイページでGeminiのAPIキー（無料）を登録すると使えます。'),
     box,
   );
 }

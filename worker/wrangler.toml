@@ -1,0 +1,21 @@
+# グルメノートの AI 中継サーバー（Cloudflare Workers・無料プラン）
+# Gemini の API キーをここ（サーバー側の秘密の設定）に置き、アプリにはキーを渡さない
+name = "gourmet-note-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 1人（IPアドレス）あたり 1分に5回まで
+[[ratelimits]]
+name = "PER_USER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# 全員あわせて 1分に30回まで（Gemini の無料枠を守る）
+[[ratelimits]]
+name = "ALL_USERS"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 30
+  period = 60

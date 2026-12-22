@@ -567,3 +567,4 @@ input.ocr-filled { border: 2px solid var(--accent); background: var(--accent-sof
 .check-row input:checked + .check-name { text-decoration: line-through; color: var(--muted); }
 .check-amount { font-variant-numeric: tabular-nums; font-weight: 700; }
 .plan-summary { list-style: none; padding: 0; margin: 4px 0; line-height: 1.8; }
+.ai-ready { color: var(--good); font-weight: 600; }

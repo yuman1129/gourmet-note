@@ -8,7 +8,7 @@ import { ingredientPrice, priceFromPurchases } from '../domain/shopping.js';
 import { clear, h, openSheet, toast } from './dom.js';
 import { icon } from './icons.js';
 import { MEALS, dateNav, defaultTime, mealForHour } from './components.js';
-import { hasKey } from '../ai/gemini.js';
+import { aiAvailable } from '../ai/gemini.js';
 
 const ESTIMATE_NOTE = '「〜風」は成分表から計算した目安です。正確に記録したいときは、パッケージの栄養成分表示から登録してください。';
 
@@ -126,7 +126,7 @@ export async function renderLog(view, app) {
   const photoInput = h('input', { type: 'file', accept: 'image/*', class: 'visually-hidden', 'aria-label': '料理の写真', onchange: (e) => guessFromPhoto(e.target.files?.[0]) });
   const aiButton = h('label', { class: 'btn ghost block ai-photo-btn' }, icon('camera', 18), ' 料理の写真からAIで推測', photoInput);
   aiButton.addEventListener('click', (e) => {
-    if (hasKey()) return;
+    if (aiAvailable()) return;
     e.preventDefault();
     toast('マイページでGeminiのAPIキーを登録すると使えます');
     location.hash = '#/settings';
