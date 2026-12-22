@@ -191,7 +191,7 @@ export async function renderSettings(view, app) {
 
 /** AI（Gemini）の設定。キーはこの端末の中だけに保存する */
 function aiCard(rerender) {
-  const keyInput = h('input', { type: 'password', autocomplete: 'off', spellcheck: false, placeholder: 'AIza で始まるキー', 'aria-label': 'Gemini APIキー', value: getKey() });
+  const keyInput = h('input', { type: 'password', autocomplete: 'off', spellcheck: false, placeholder: 'AQ. や AIza で始まるキー', 'aria-label': 'Gemini APIキー', value: getKey() });
   const status = h('p', { class: 'small ai-status' }, hasKey() ? '登録済みです。' : 'まだ登録されていません。');
   const modelSelect = h(
     'select',
@@ -220,7 +220,7 @@ function aiCard(rerender) {
         'ol',
         { class: 'small' },
         h('li', {}, h('a', { href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener' }, 'Google AI Studio'), ' をGoogleアカウントで開きます。'),
-        h('li', {}, '「APIキーを作成」を押して、表示されたキー（AIza…）をコピーします。お金の支払い設定は不要です。'),
+        h('li', {}, '「APIキーを作成」を押して、表示されたキー（AQ.… や AIza… で始まる文字）をコピーします。お金の支払い設定は不要です。'),
         h('li', {}, '安全のため、Google Cloud のAPIキー設定で「ウェブサイトの制限」に yuman1129.github.io/* を入れておくと、ほかのサイトでは使えなくなります。'),
         h('li', {}, '下の欄に貼り付けて「保存」を押します。'),
       ),

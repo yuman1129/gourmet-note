@@ -6,17 +6,21 @@ const KEY_STORAGE = 'gourmet-note:gemini-key';
 const MODEL_STORAGE = 'gourmet-note:gemini-model';
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-// 無料枠で画像を読める Flash 系のモデル（上から順に試す）。2026年12月時点の料金ページで確認
+// 無料枠で画像を読める Flash 系のモデル（上から順に試す）。2026年12月に実際のキーで確認
+// （gemini-2.5-flash は新しく作ったキーでは使えなくなっていた）
 export const MODELS = [
-  { id: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash（おすすめ）' },
-  { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
-  { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite（速い・回数が多い）' },
+  { id: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash（かしこい・混むことがある）' },
+  { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite（速い・おすすめ）' },
+  { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite' },
 ];
 
 export const getKey = () => localStorage.getItem(KEY_STORAGE) ?? '';
 export const hasKey = () => getKey().length > 0;
 export const setKey = (key) => (key ? localStorage.setItem(KEY_STORAGE, key.trim()) : localStorage.removeItem(KEY_STORAGE));
-export const getModel = () => localStorage.getItem(MODEL_STORAGE) ?? MODELS[0].id;
+export const getModel = () => {
+  const saved = localStorage.getItem(MODEL_STORAGE);
+  return MODELS.some((m) => m.id === saved) ? saved : MODELS[0].id;
+};
 export const setModel = (id) => localStorage.setItem(MODEL_STORAGE, id);
 
 export class GeminiError extends Error {
