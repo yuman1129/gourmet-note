@@ -12,6 +12,10 @@ export function normalizeLabelText(text) {
   s = s.replace(/(\d)[,・･](\d)/g, '$1.$2');
   // 数字に挟まれた O / o / l / I を 0 / 1 に
   s = s.replace(/(\d)[Oo](?=\d|\.|g|k)/g, (_, d) => `${d}0`).replace(/(\d)[lI|](?=\d|\.)/g, (_, d) => `${d}1`);
+  // 「脂質 Og」のように 0 が英字の O に読まれたもの
+  s = s.replace(/(^|[^A-Za-z\d.])[Oo](?=\s*m?g(?![a-z]))/g, '$10');
+  // 行の終わりで切れた「食塩相／当量」「炭水／化物」などをつなぐ
+  s = s.replace(/食塩相?\s*\n\s*(相?当量)/g, '食塩$1').replace(/炭水\s*\n\s*化物/g, '炭水化物').replace(/たんぱ\s*\n\s*く質/g, 'たんぱく質');
   // 単位の読み間違い
   s = s.replace(/kca[1lI|]/gi, 'kcal').replace(/Kcal/g, 'kcal');
   return s;

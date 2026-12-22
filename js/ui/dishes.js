@@ -165,7 +165,7 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
         { class: 'nutri-grid' },
         ['protein', 'fat', 'carbs', 'salt'].map((k) => h('div', {}, h('dt', {}, { protein: 'たんぱく質', fat: '脂質', carbs: '炭水化物', salt: '食塩' }[k]), h('dd', {}, formatAmount(k, n[k])))),
       ),
-      costLine(),
+      costLine() ?? '',
     );
   };
 
@@ -201,6 +201,15 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
   // 栄養成分表示の写真を読み取って、数値を入れる
   const scan = { status: '', ratio: 0, busy: false, filled: [], notes: [], text: '', error: '' };
   const wantsScan = new URLSearchParams(location.hash.split('?')[1] ?? '').has('scan');
+  // 撮った写真から、成分表示の部分だけを囲んでもらう（文字が大きくなって読みやすくなる）
+  async function pickArea(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return null;
+    const { cropPhoto } = await import('./crop.js');
+    return cropPhoto(file, { title: '成分表示の部分を囲んでください', hint: '指でなぞって「栄養成分表示」の表を四角で囲むと、そこだけを大きくして読みます。' });
+  }
+
   function scanBox() {
     const fileInput = h('input', {
       type: 'file',
@@ -208,7 +217,7 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
       class: 'visually-hidden',
       'aria-label': '栄養成分表示の写真',
       onchange: async (e) => {
-        const file = e.target.files?.[0];
+        const file = await pickArea(e);
         if (!file) return;
         Object.assign(scan, { busy: true, error: '', filled: [], notes: [], status: '写真を準備しています', ratio: 0 });
         drawBody();
@@ -245,7 +254,7 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
       class: 'visually-hidden',
       'aria-label': '栄養成分表示の写真（AI）',
       onchange: async (e) => {
-        const file = e.target.files?.[0];
+        const file = await pickArea(e);
         if (!file) return;
         Object.assign(scan, { busy: true, error: '', filled: [], notes: [], text: '', status: 'AIが写真を読んでいます…（10秒ほど）', ratio: 0.3 });
         drawBody();
@@ -269,7 +278,8 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
         }
       },
     });
-    const aiButton = h('label', { class: 'btn ghost block scan-btn' }, icon('camera', 20), 'AIで読み取る（曲がった容器もOK）', aiInput);
+    const useAi = aiAvailable();
+    const aiButton = h('label', { class: `btn ${useAi && !scan.busy ? 'primary' : 'ghost'} block scan-btn` }, icon('camera', 20), scan.filled.length ? 'AIで読み取り直す' : '成分表示を撮ってAIで読み取る', aiInput);
     aiButton.addEventListener('click', (e) => {
       if (aiAvailable()) return;
       e.preventDefault();
@@ -280,16 +290,17 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
     return h(
       'div',
       { class: `scan-box ${wantsScan && !scan.text ? 'attention' : ''}` },
+      useAi && !scan.busy && aiButton,
       h(
         'label',
-        { class: `btn ${scan.busy ? '' : 'primary'} block scan-btn`, 'aria-disabled': String(scan.busy) },
+        { class: `btn ${scan.busy ? '' : useAi ? 'ghost' : 'primary'} block scan-btn`, 'aria-disabled': String(scan.busy) },
         icon('camera', 20),
-        scan.busy ? '読み取り中…' : scan.text ? '別の写真で読み取り直す' : '栄養成分表示を撮って読み取る',
+        scan.busy ? '読み取り中…' : useAi ? 'AIを使わずに読み取る（写真を送らない）' : scan.text ? '別の写真で読み取り直す' : '栄養成分表示を撮って読み取る',
         scan.busy ? null : fileInput,
       ),
-      !scan.busy && aiButton,
+      !useAi && !scan.busy && aiButton,
       scan.busy && h('div', { class: 'scan-progress' }, h('span', { class: 'small muted' }, scan.status), h('progress', { max: 1, value: scan.ratio })),
-      !scan.busy && !scan.text && h('p', { class: 'muted small' }, '上のボタンはスマホの中だけで読み取ります（写真は送られません）。表の部分だけが大きく、まっすぐ写るように撮るとうまく読めます。ペットボトルなど曲がった面は「AIで読み取る」が得意です（写真はGoogleに送られます）。'),
+      !scan.busy && !scan.text && h('p', { class: 'muted small' }, '撮ったあと、表の部分を指でなぞって囲むと読みやすくなります。カメラで撮った写真や、ペットボトル・缶の曲がった面は「AIで読み取る」が得意です（写真はGoogleに送られます）。「AIを使わずに読み取る」はスマホの中だけで読みますが、表が大きくまっすぐ写っていないと読めないことがあります。'),
       scan.error && h('p', { class: 'scan-error small' }, scan.error),
       scan.filled.length > 0 && h('p', { class: 'scan-ok small' }, `オレンジの枠の数字を読み取りました。${missing.length ? `${missing.join('・')}は読み取れなかったので、手で入れてください。` : '念のため写真と見くらべてください。'}`),
       ...scan.notes.map((n) => h('p', { class: 'muted small' }, `※${n}`)),
