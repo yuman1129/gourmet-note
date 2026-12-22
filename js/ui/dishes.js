@@ -6,8 +6,12 @@ import { parseNutritionLabel } from '../domain/label.js';
 import { displayName, search } from '../domain/search.js';
 import { priceFromPurchases } from '../domain/shopping.js';
 import { aiAvailable } from '../ai/gemini.js';
+import { productLookup } from './ai-product.js';
 import { clear, h, toast } from './dom.js';
 import { icon } from './icons.js';
+
+/** AIで調べた商品などが持つ、カフェイン・甘い飲み物・内容量の情報は、編集しても残す */
+const keepExtras = (d) => Object.fromEntries(['extras', 'sweet', 'volumeMl', 'ai'].filter((k) => d[k] != null).map((k) => [k, d[k]]));
 
 export const SHOPS = ['セブン-イレブン', 'ローソン', 'セイコーマート', 'カップ麺'];
 
@@ -32,6 +36,7 @@ export function renderDishes(view, app) {
       h('p', { class: 'muted small' }, 'よく食べるコンビニ商品や外食、自炊の料理、お母さんのレシピを登録しておくと、記録のときに名前で呼び出せます。'),
       h('a', { class: 'btn primary block', href: '#/dishes?new=' }, '＋ 新しく登録する'),
     ),
+    aiAvailable() && aiLookupCard(app),
   );
 
   if (app.dishes.length === 0) {
@@ -53,13 +58,35 @@ export function renderDishes(view, app) {
             h(
               'a',
               { href: `#/dishes?edit=${d.id}` },
-              h('span', { class: 'result-name' }, d.name, h('span', { class: `tag ${d.source === 'mom' ? 'mom' : 'mine'}` }, d.source === 'mom' ? '母のレシピ' : d.nutrition ? '成分表示' : 'マイ料理'), d.shop && h('span', { class: 'tag menu' }, d.shop)),
+              h('span', { class: 'result-name' }, d.name, h('span', { class: `tag ${d.source === 'mom' ? 'mom' : 'mine'}` }, d.source === 'mom' ? '母のレシピ' : d.ai ? 'AIの目安' : d.nutrition ? '成分表示' : 'マイ料理'), d.shop && h('span', { class: 'tag menu' }, d.shop)),
               h('span', { class: 'muted small' }, `1人前 ${Math.round(n.energy)}kcal・たんぱく質 ${formatAmount('protein', n.protein)}・食塩 ${formatAmount('salt', n.salt)}`),
             ),
           );
         }),
       ),
     ),
+  );
+}
+
+/** 商品名（例：モンスター ウルトラ）から、AIに栄養の目安を調べてもらって登録する */
+function aiLookupCard(app) {
+  const out = h('div');
+  const input = h('input', { type: 'search', placeholder: '例：モンスター、じゃがりこ、ザバス', 'aria-label': '商品名', autocomplete: 'off', enterkeyhint: 'search' });
+  const submit = (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    const box = productLookup(app, q, (dish) => (location.hash = `#/dishes?edit=${dish.id}`));
+    out.replaceChildren(box);
+    box.querySelector('button')?.click();
+  };
+  return h(
+    'section',
+    { class: 'card' },
+    h('h2', {}, '商品名からAIで調べる'),
+    h('p', { class: 'muted small' }, 'エナジードリンクやお菓子など、味や種類の違う市販品をAIが探して、1個あたりの栄養の目安を出します。保存すると次からはAIなしで記録できます。'),
+    h('form', { class: 'add-row', onsubmit: submit }, input, h('button', { type: 'submit', class: 'btn small' }, '調べる')),
+    out,
   );
 }
 
@@ -410,7 +437,7 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
       toast('材料を1つ以上追加してください');
       return;
     }
-    const saved = { id: state.id, name: trimmed, source: state.source, shop: state.shop || undefined, price: state.price === '' || state.price == null ? undefined : Math.round(Number(state.price)), role: 'set', aliases: state.aliases ?? [], note: state.note ?? '', updatedAt: Date.now(), ...data };
+    const saved = { id: state.id, name: trimmed, source: state.source, shop: state.shop || undefined, price: state.price === '' || state.price == null ? undefined : Math.round(Number(state.price)), role: state.role ?? 'set', aliases: state.aliases ?? [], note: state.note ?? '', updatedAt: Date.now(), ...keepExtras(state), ...data };
     await store.saveDish(saved);
     await app.loadDishes();
     toast(`${trimmed}を${isNew ? '登録' : '更新'}しました`);

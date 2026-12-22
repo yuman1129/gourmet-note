@@ -568,3 +568,18 @@ input.ocr-filled { border: 2px solid var(--accent); background: var(--accent-sof
 .check-amount { font-variant-numeric: tabular-nums; font-weight: 700; }
 .plan-summary { list-style: none; padding: 0; margin: 4px 0; line-height: 1.8; }
 .ai-ready { color: var(--good); font-weight: 600; }
+
+/* ある食材で作る: 食材のチップ */
+.pantry-chip { display: inline-flex; align-items: center; position: relative; }
+.pantry-chip label { display: inline-flex; }
+.pantry-chip.bought input:not(:checked) + span { border-style: dashed; }
+.pantry-chip:has(.chip-x) span { padding-right: 30px; }
+.chip-x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1rem; line-height: 1; cursor: pointer; }
+.pantry-chip input:checked ~ .chip-x, .pantry-chip:has(input:checked) .chip-x { color: var(--accent-ink); }
+.pantry-quick .chip-btn { padding: 6px 12px; font-size: 0.85rem; }
+.add-row { display: flex; gap: 8px; margin: 12px 0 8px; }
+.add-row input { flex: 1; min-width: 0; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); min-height: 44px; }
+.ai-lookup-btn { margin: 8px 0; }
+.ai-product .results-head { margin-top: 8px; }
+.ai-advice ul { margin: 6px 0; padding-left: 1.2em; }
+.ai-advice li { margin: 4px 0; }

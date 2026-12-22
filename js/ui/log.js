@@ -9,13 +9,14 @@ import { clear, h, openSheet, toast } from './dom.js';
 import { icon } from './icons.js';
 import { MEALS, dateNav, defaultTime, mealForHour } from './components.js';
 import { aiAvailable } from '../ai/gemini.js';
+import { productLookup } from './ai-product.js';
 
 const ESTIMATE_NOTE = '「〜風」は成分表から計算した目安です。正確に記録したいときは、パッケージの栄養成分表示から登録してください。';
 
 // 記録画面の「お店・ジャンルから選ぶ」
 const SHOP_GROUPS = [
   { label: '飲み物', water: true, common: (c) => c.role === 'drink' || c.id === '13003' || c.id === '04052', match: (d) => d.category === '飲み物' || d.id === 'menu:cola-m', note: '水やお茶も記録すると、ホームで1日の水分量がわかります。' },
-  { label: 'お菓子', common: (c) => c.role === 'snack', match: (d) => d.id === 'menu:melonpan' },
+  { label: 'お菓子', common: (c) => c.role === 'snack', match: (d) => d.category === 'お菓子' || d.id === 'menu:melonpan' },
   { label: 'セブン-イレブン', shop: 'セブン-イレブン', match: (d) => d.shop === 'セブン-イレブン', note: ESTIMATE_NOTE },
   { label: 'ローソン', shop: 'ローソン', match: (d) => d.shop === 'ローソン', note: ESTIMATE_NOTE },
   { label: 'セイコーマート', shop: 'セイコーマート', match: (d) => d.shop === 'セイコーマート', note: ESTIMATE_NOTE },
@@ -221,6 +222,8 @@ export async function renderLog(view, app) {
 
   const notFound = (q) =>
     h('a', { class: 'not-found', href: `#/dishes?new=${encodeURIComponent(q)}&scan=1` }, `「${q}」が見つからない？ 成分表示の写真から登録 →`);
+  // 商品名（銘柄・味）で探したいときは、AIで市販品を調べてマイ料理に保存する
+  const aiLookup = (q) => (aiAvailable() && q.trim().length >= 2 ? productLookup(app, q, (dish) => openAmount(toChoice(app, { type: 'dish', item: dish }))) : '');
 
   // 検索語が空のときは「よく食べるもの」を出す
   const recentAll = await recentChoices(app, 20);
@@ -316,7 +319,7 @@ export async function renderLog(view, app) {
     if (kind === 'drink') hits = hits.filter((c) => isDrinkChoice(app, c));
     if (isWaterQuery(q) || (kind === 'drink' && normalize('水').startsWith(normalize(q)))) hits.unshift(WATER_CHOICE);
     if (hits.length === 0) {
-      results.replaceChildren(h('p', { class: 'muted' }, '見つかりませんでした。ひらがなや別の言い方でも試してみてください。'), notFound(q));
+      results.replaceChildren(h('p', { class: 'muted' }, '見つかりませんでした。ひらがなや別の言い方でも試してみてください。'), aiLookup(q), notFound(q));
       return;
     }
     // マイ料理・外食・よく食べる食品と、成分表の食品を分けて見せる
@@ -324,6 +327,7 @@ export async function renderLog(view, app) {
     const raw = hits.filter((c) => c.source === 'food');
     results.replaceChildren(
       ...(top.length ? [h('p', { class: 'results-head' }, '候補'), ...top.map(resultRow)] : []),
+      aiLookup(q),
       ...(raw.length ? [h('p', { class: 'results-head' }, '食品成分表から'), ...raw.slice(0, 15).map(resultRow)] : []),
       notFound(q),
     );
@@ -478,7 +482,7 @@ function toChoice(app, hit) {
   if (hit.type === 'dish') {
     const d = hit.item;
     const kcal = Math.round(dishPerServing(d, app.foodsById)[0]);
-    const tag = d.category ? d.shop ?? d.category : d.source === 'mom' ? '母のレシピ' : d.shop ?? 'マイ料理';
+    const tag = d.category ? d.shop ?? d.category : d.source === 'mom' ? '母のレシピ' : d.ai ? 'AIの目安' : d.shop ?? 'マイ料理';
     return { kind: 'dish', source: 'dish', id: d.id, name: d.name, tag, tagClass: d.category ? 'menu' : 'mine', estimated: !!d.category, sub: `1人前 ${kcal}kcal` };
   }
   if (hit.type === 'common') {

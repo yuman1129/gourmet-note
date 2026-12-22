@@ -58,6 +58,20 @@ describe('menu-items.json', () => {
     }
   });
 
+  it('成分表示の値で持つ品目は、エネルギーとPFCの計算が大きくずれない', () => {
+    for (const m of menu.items.filter((x) => x.nutrition)) {
+      const { energy, protein, fat, carbs } = m.nutrition;
+      const alcohol = m.extras?.alcohol ?? 0;
+      const calc = protein * 4 + fat * 9 + carbs * 4 + alcohol * 7;
+      expect(Math.abs(calc - energy), m.id).toBeLessThanOrEqual(Math.max(15, energy * 0.15));
+    }
+  });
+
+  it('飲み物・お菓子は商品名（別名）で探せる', () => {
+    const aliases = menu.items.filter((m) => m.category === '飲み物' || m.category === 'お菓子').flatMap((m) => m.aliases);
+    for (const name of ['レッドブル', 'モンスター', 'ZONe', 'ザバス', 'ストロングゼロ', 'じゃがりこ', 'ガリガリ君']) expect(aliases).toContain(name);
+  });
+
   it('カップ麺は商品名（別名）で探せる', () => {
     const aliases = menu.items.filter((m) => m.category === 'カップ麺').flatMap((m) => m.aliases);
     for (const name of ['カップヌードル', 'どん兵衛', '赤いきつね', 'ペヤング', 'UFO']) expect(aliases).toContain(name);

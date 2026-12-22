@@ -16,10 +16,19 @@ const SHOPPING_WORDS = [
   { words: ['中華麺', '中華めん', 'ラーメン 生麺', '焼きそば麺'], foodId: '01047', name: '中華めん（生）' },
   { words: ['ゆでうどん', 'うどん'], foodId: '01039', name: 'うどん（ゆで）' },
   { words: ['ゆでそば', 'そば'], foodId: '01128', name: 'そば（ゆで）' },
+  { words: ['冷凍うどん'], foodId: '01039', name: 'うどん（ゆで）' },
+  { words: ['豚肉', '豚こま', '豚こま切れ', '豚こま切れ肉', '豚小間', '豚ロース', '豚もも', '豚肩ロース'], foodId: '11123', name: '豚肉' },
+  { words: ['豚バラ', '豚ばら', '豚バラ肉', '豚ばら肉'], foodId: '11129', name: '豚バラ肉' },
+  { words: ['牛肉', '牛こま', '牛こま切れ', '牛こま切れ肉', '牛小間', '牛もも', '牛切り落とし'], foodId: '11075', name: '牛肉' },
+  { words: ['ひき肉', '豚ひき肉', '合いびき肉', '合挽き肉', 'あいびき肉'], foodId: '11163', name: '豚ひき肉' },
+  { words: ['鶏ひき肉', '鶏ひき'], foodId: '11230', name: '鶏ひき肉' },
+  { words: ['ねぎ', '長ねぎ', '長ネギ', '白ねぎ', 'ネギ'], foodId: '06226', name: '長ねぎ' },
+  { words: ['なす', 'ナス', '茄子'], foodId: '06191', name: 'なす' },
+  { words: ['もやし', 'モヤシ'], foodId: '06291', name: 'もやし' },
 ];
 
 /** 名前から成分表の食品を1つ選ぶ（買い物の別名 → よく食べる食品 → 成分表） */
-function matchFood(app, name) {
+export function matchFood(app, name) {
   const q = String(name ?? '').trim();
   if (!q) return null;
   const w = SHOPPING_WORDS.find((x) => x.words.includes(q));

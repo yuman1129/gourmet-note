@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { explainError, parseJsonText } from '../js/ai/gemini.js';
-import { fitToTotal, toPackage } from '../js/ai/features.js';
+import { fitToTotal, productToDish, toPackage } from '../js/ai/features.js';
 
 describe('Gemini の答えの読み取り', () => {
   it('```json で囲まれていても JSON を取り出す', () => {
@@ -36,5 +36,21 @@ describe('レシートの税の割り振り', () => {
   it('合計が小さいか無いときは変えない', () => {
     expect(fitToTotal([{ price: 100 }], 0)[0].price).toBe(100);
     expect(fitToTotal([{ price: 100 }], 90)[0].price).toBe(100);
+  });
+});
+
+describe('productToDish（AIで調べた商品をマイ料理に）', () => {
+  it('飲み物は内容量・カフェイン・甘い飲み物の印を持ち、AIの目安として保存する', () => {
+    const d = productToDish({ name: 'モンスターエナジー', maker: 'アサヒ飲料', size: '355ml缶', amount: 355, is_drink: true, energy: 177.5, protein: 0, fat: 0, carbs: 44.04, salt: 0.66, caffeine: 142, alcohol: 0, sweet: true, price: 230, confidence: 'high' }, 'x1');
+    expect(d).toMatchObject({ id: 'x1', name: 'モンスターエナジー（355ml缶）', ai: true, role: 'drink', volumeMl: 355, extras: { caffeine: 142 }, sweet: true, price: 230 });
+    expect(d.nutrition).toEqual({ energy: 178, protein: 0, fat: 0, carbs: 44, salt: 0.7 });
+    expect(d.extras.alcohol).toBeUndefined();
+  });
+  it('食べ物は内容量を水分にせず、カフェインもなければ持たない', () => {
+    const d = productToDish({ name: 'じゃがりこ サラダ', amount: 57, is_drink: false, energy: 285, protein: 4, fat: 14, carbs: 36, salt: 0.7, confidence: 'medium' }, 'x2');
+    expect(d.volumeMl).toBeUndefined();
+    expect(d.extras).toBeUndefined();
+    expect(d.role).toBe('set');
+    expect(d.name).toBe('じゃがりこ サラダ');
   });
 });
