@@ -1,5 +1,5 @@
 {
-  "note": "外食・コンビニ・カップ麺の定番メニューを、日本食品標準成分表の食品の組み合わせで推計したもの。お店の名前は「どのお店で買ったか」で探しやすくするための目印で、各社の公式の値ではありません。正確に記録したいときは、商品の栄養成分表示から「マイ料理」に登録してください。 エナジードリンクは主な市販品の表示をもとにした一般的な目安（1本あたり）。 price は購入するときの価格の目安（円・税込、2026年ごろの一般的な価格をもとに作者が設定）。",
+  "note": "外食・コンビニ・カップ麺の定番メニューを、日本食品標準成分表の食品の組み合わせで推計したもの。お店の名前は「どのお店で買ったか」で探しやすくするための目印で、各社の公式の値ではありません。正確に記録したいときは、商品の栄養成分表示から「マイ料理」に登録してください。 エナジードリンク・プロテイン飲料・お菓子などの「飲み物」「お菓子」の品目は、主な市販品の表示をもとにした一般的な目安（1個あたり）で、商品名は探しやすくするための目印です。 price は購入するときの価格の目安（円・税込、2026年ごろの一般的な価格をもとに作者が設定）。",
   "items": [
     {
       "id": "menu:ramen-tonkotsu",
@@ -1241,6 +1241,511 @@
       "sweet": false,
       "volumeMl": 355,
       "price": 260
+    },
+    {
+      "id": "menu:eiyo-drink",
+      "name": "栄養ドリンク（100mL瓶）",
+      "aliases": [
+        "栄養ドリンク",
+        "リポビタンD",
+        "ユンケル",
+        "チオビタ",
+        "オロナミンC",
+        "ドリンク剤"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 70,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 18,
+        "salt": 0
+      },
+      "extras": {
+        "caffeine": 50
+      },
+      "sweet": true,
+      "volumeMl": 100,
+      "price": 160
+    },
+    {
+      "id": "menu:protein-drink",
+      "name": "プロテインドリンク（200mL）",
+      "aliases": [
+        "プロテイン飲料",
+        "プロテインドリンク",
+        "ザバス",
+        "ミルクプロテイン",
+        "明治プロテイン",
+        "飲むプロテイン"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 100,
+        "protein": 15,
+        "fat": 0.5,
+        "carbs": 10,
+        "salt": 0.3
+      },
+      "sweet": false,
+      "volumeMl": 200,
+      "price": 170
+    },
+    {
+      "id": "menu:protein-powder",
+      "name": "プロテイン（粉30g＋水200mL）",
+      "aliases": [
+        "プロテイン",
+        "ホエイ",
+        "ホエイプロテイン",
+        "ザバス",
+        "マイプロテイン",
+        "プロテインシェイク"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 115,
+        "protein": 22,
+        "fat": 1.5,
+        "carbs": 3,
+        "salt": 0.3
+      },
+      "sweet": false,
+      "volumeMl": 230,
+      "price": 100
+    },
+    {
+      "id": "menu:jelly-energy",
+      "name": "ゼリー飲料（エネルギー補給・180g）",
+      "aliases": [
+        "ゼリー飲料",
+        "inゼリー",
+        "ウイダー",
+        "ウィダーインゼリー",
+        "10秒チャージ",
+        "エネルギーゼリー"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 180,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 45,
+        "salt": 0.1
+      },
+      "sweet": true,
+      "volumeMl": 180,
+      "price": 220
+    },
+    {
+      "id": "menu:jelly-protein",
+      "name": "ゼリー飲料（プロテイン・180g）",
+      "aliases": [
+        "プロテインゼリー",
+        "inゼリー プロテイン",
+        "たんぱく質ゼリー"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 90,
+        "protein": 10,
+        "fat": 0,
+        "carbs": 13,
+        "salt": 0.1
+      },
+      "sweet": false,
+      "volumeMl": 180,
+      "price": 220
+    },
+    {
+      "id": "menu:cafe-latte",
+      "name": "カフェラテ（コンビニカップ・R）",
+      "aliases": [
+        "カフェラテ",
+        "ラテ",
+        "セブンカフェ",
+        "マチカフェ",
+        "ファミマカフェ",
+        "コンビニコーヒー"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 130,
+        "protein": 6.5,
+        "fat": 7,
+        "carbs": 10,
+        "salt": 0.2
+      },
+      "extras": {
+        "caffeine": 90
+      },
+      "sweet": false,
+      "volumeMl": 250,
+      "price": 200
+    },
+    {
+      "id": "menu:frappe",
+      "name": "甘いフローズンコーヒー（トール相当）",
+      "aliases": [
+        "フラペチーノ",
+        "スタバ",
+        "フローズン",
+        "フラッペ",
+        "コーヒーフラペチーノ"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 300,
+        "protein": 4,
+        "fat": 12,
+        "carbs": 45,
+        "salt": 0.3
+      },
+      "extras": {
+        "caffeine": 70
+      },
+      "sweet": true,
+      "volumeMl": 350,
+      "price": 600
+    },
+    {
+      "id": "menu:tapioca",
+      "name": "タピオカミルクティー（M）",
+      "aliases": [
+        "タピオカ",
+        "タピオカミルクティー",
+        "ミルクティー",
+        "ボバ"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 330,
+        "protein": 3,
+        "fat": 8,
+        "carbs": 62,
+        "salt": 0.2
+      },
+      "extras": {
+        "caffeine": 40
+      },
+      "sweet": true,
+      "volumeMl": 500,
+      "price": 550
+    },
+    {
+      "id": "menu:coffee-bito",
+      "name": "缶コーヒー（微糖・185g）",
+      "aliases": [
+        "微糖",
+        "微糖コーヒー",
+        "ボス 微糖",
+        "ワンダ",
+        "ジョージア 微糖"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 40,
+        "protein": 1.5,
+        "fat": 1,
+        "carbs": 5.5,
+        "salt": 0.1
+      },
+      "extras": {
+        "caffeine": 90
+      },
+      "sweet": false,
+      "volumeMl": 185,
+      "price": 140
+    },
+    {
+      "id": "menu:tansansui",
+      "name": "炭酸水（無糖・500mL）",
+      "aliases": [
+        "炭酸水",
+        "ウィルキンソン",
+        "強炭酸",
+        "ソーダ水",
+        "無糖炭酸"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 0,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 0,
+        "salt": 0
+      },
+      "sweet": false,
+      "volumeMl": 500,
+      "price": 100
+    },
+    {
+      "id": "menu:cola-zero",
+      "name": "ゼロカロリーコーラ（500mL）",
+      "aliases": [
+        "コーラゼロ",
+        "コカ・コーラ ゼロ",
+        "ペプシゼロ",
+        "ダイエットコーラ",
+        "ゼロコーラ"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 0,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 0,
+        "salt": 0.1
+      },
+      "extras": {
+        "caffeine": 50
+      },
+      "sweet": false,
+      "volumeMl": 500,
+      "price": 180
+    },
+    {
+      "id": "menu:smoothie",
+      "name": "スムージー（コンビニ・200g）",
+      "aliases": [
+        "スムージー",
+        "グリーンスムージー",
+        "野菜スムージー"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 100,
+        "protein": 1,
+        "fat": 0.3,
+        "carbs": 24,
+        "salt": 0
+      },
+      "sweet": true,
+      "volumeMl": 200,
+      "price": 220
+    },
+    {
+      "id": "menu:strong-350",
+      "name": "ストロング系チューハイ（9%・350mL）",
+      "aliases": [
+        "ストロング",
+        "ストロングゼロ",
+        "-196",
+        "9%チューハイ",
+        "ストロング系"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 205,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 10,
+        "salt": 0.1
+      },
+      "extras": {
+        "alcohol": 25
+      },
+      "sweet": false,
+      "volumeMl": 350,
+      "price": 180
+    },
+    {
+      "id": "menu:strong-500",
+      "name": "ストロング系チューハイ（9%・500mL）",
+      "aliases": [
+        "ストロング",
+        "ストロングゼロ",
+        "-196",
+        "9%チューハイ",
+        "ロング缶"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 295,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 14,
+        "salt": 0.1
+      },
+      "extras": {
+        "alcohol": 36
+      },
+      "sweet": false,
+      "volumeMl": 500,
+      "price": 250
+    },
+    {
+      "id": "menu:highball-can",
+      "name": "ハイボール缶（7%・350mL）",
+      "aliases": [
+        "ハイボール缶",
+        "角ハイボール",
+        "ハイボール",
+        "トリスハイボール"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 145,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 1,
+        "salt": 0
+      },
+      "extras": {
+        "alcohol": 19.6
+      },
+      "sweet": false,
+      "volumeMl": 350,
+      "price": 220
+    },
+    {
+      "id": "menu:energy-big",
+      "name": "エナジードリンク（高カフェイン・500mL）",
+      "aliases": [
+        "エナジードリンク",
+        "エナドリ",
+        "ZONe",
+        "モンスター",
+        "カフェイン多め"
+      ],
+      "category": "飲み物",
+      "servings": 1,
+      "nutrition": {
+        "energy": 230,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 57,
+        "salt": 0.4
+      },
+      "extras": {
+        "caffeine": 200
+      },
+      "sweet": true,
+      "volumeMl": 500,
+      "price": 300
+    },
+    {
+      "id": "menu:choco-snack",
+      "name": "チョコスナック菓子（1箱）",
+      "aliases": [
+        "チョコ菓子",
+        "きのこの山",
+        "たけのこの里",
+        "ポッキー",
+        "トッポ",
+        "アルフォート",
+        "コアラのマーチ"
+      ],
+      "category": "お菓子",
+      "servings": 1,
+      "nutrition": {
+        "energy": 380,
+        "protein": 5,
+        "fat": 22,
+        "carbs": 41,
+        "salt": 0.3
+      },
+      "sweet": false,
+      "price": 220
+    },
+    {
+      "id": "menu:potato-stick",
+      "name": "スナック菓子（ポテトスティック・1袋）",
+      "aliases": [
+        "じゃがりこ",
+        "ポテトスティック",
+        "じゃがビー"
+      ],
+      "category": "お菓子",
+      "servings": 1,
+      "nutrition": {
+        "energy": 300,
+        "protein": 4,
+        "fat": 15,
+        "carbs": 37,
+        "salt": 0.8
+      },
+      "sweet": false,
+      "price": 180
+    },
+    {
+      "id": "menu:ice-bar",
+      "name": "アイスバー（かき氷系）",
+      "aliases": [
+        "ガリガリ君",
+        "ソーダアイス",
+        "アイスキャンディー",
+        "アイスバー",
+        "かき氷"
+      ],
+      "category": "お菓子",
+      "servings": 1,
+      "nutrition": {
+        "energy": 70,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 17,
+        "salt": 0
+      },
+      "sweet": true,
+      "price": 80
+    },
+    {
+      "id": "menu:ice-monaka",
+      "name": "モナカアイス",
+      "aliases": [
+        "モナカ",
+        "チョコモナカジャンボ",
+        "最中アイス"
+      ],
+      "category": "お菓子",
+      "servings": 1,
+      "nutrition": {
+        "energy": 290,
+        "protein": 4,
+        "fat": 15,
+        "carbs": 34,
+        "salt": 0.2
+      },
+      "sweet": true,
+      "price": 180
+    },
+    {
+      "id": "menu:protein-bar",
+      "name": "プロテインバー（1本）",
+      "aliases": [
+        "プロテインバー",
+        "inバー",
+        "1本満足バー",
+        "ソイジョイ",
+        "シリアルバー"
+      ],
+      "category": "お菓子",
+      "servings": 1,
+      "nutrition": {
+        "energy": 200,
+        "protein": 15,
+        "fat": 10,
+        "carbs": 14,
+        "salt": 0.3
+      },
+      "sweet": false,
+      "price": 160
     }
   ],
   "shops": [

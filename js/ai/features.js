@@ -161,3 +161,99 @@ export async function suggestRecipes(foodNames, { goal = 'health', household = '
   const { result, model } = await askGemini({ prompt, schema });
   return { recipes: (result.recipes ?? []).slice(0, 3), model };
 }
+
+/**
+ * 商品名（モンスター、レッドブル など）から、市販品の候補と1個あたりの栄養の目安を出してもらう
+ * 結果はマイ料理に保存するので、同じ商品で何度もAIを呼ばなくてすむ
+ */
+export async function lookupProduct(query) {
+  const schema = S('OBJECT', {
+    properties: {
+      products: S('ARRAY', {
+        items: S('OBJECT', {
+          properties: {
+            name: S('STRING', { description: '商品名と味・種類（例: モンスターエナジー、モンスター ウルトラ）' }),
+            maker: S('STRING', { description: 'メーカー名' }),
+            size: S('STRING', { description: '容量の表示（例: 355ml缶、1袋60g）' }),
+            amount: S('NUMBER', { description: '1個の内容量（g または mL）' }),
+            is_drink: S('BOOLEAN'),
+            energy: S('NUMBER', { description: '1個あたりのエネルギー（kcal）' }),
+            protein: S('NUMBER', { description: '1個あたり（g）' }),
+            fat: S('NUMBER', { description: '1個あたり（g）' }),
+            carbs: S('NUMBER', { description: '1個あたりの炭水化物（g）' }),
+            salt: S('NUMBER', { description: '1個あたりの食塩相当量（g）' }),
+            caffeine: S('NUMBER', { description: '1個あたりのカフェイン（mg）。含まなければ 0' }),
+            alcohol: S('NUMBER', { description: '1個あたりの純アルコール（g）。含まなければ 0' }),
+            sweet: S('BOOLEAN', { description: '砂糖入りの甘い飲み物・お菓子なら true' }),
+            price: S('INTEGER', { description: '日本での一般的な価格（円・税込）。分からなければ 0' }),
+            confidence: S('STRING', { enum: ['high', 'medium', 'low'], description: '栄養の値にどれだけ自信があるか' }),
+          },
+          required: ['name', 'amount', 'is_drink', 'energy', 'protein', 'fat', 'carbs', 'salt', 'confidence'],
+        }),
+      }),
+    },
+    required: ['products'],
+  });
+  const prompt = [
+    'あなたは日本の食品にくわしい管理栄養士です。',
+    `「${query}」に当てはまる、日本で売られている市販品（飲み物・お菓子・コンビニ商品・冷凍食品など）を、よく売れているものから最大5つ挙げてください。`,
+    '- 同じブランドで味や種類が違うもの（例: モンスターの緑・ウルトラ・パイプラインパンチ）は別々に挙げてください。容量違いは代表的な1つにしてください。',
+    '- 栄養の値は、商品の栄養成分表示をもとにした「1個（1本・1袋）あたり」の値にしてください。100mlあたりの表示なら内容量で換算してください。',
+    '- 正確な値を知らないときは、似た商品から推定し、confidence を low にしてください。',
+    '- 当てはまる市販品が思いつかないときは、products を空にしてください。',
+  ].join('\n');
+  const { result, model } = await askGemini({ prompt, schema });
+  const products = (result.products ?? []).filter((p) => p.name && p.amount > 0 && p.energy >= 0).slice(0, 5);
+  return { products, model };
+}
+
+/** AIの商品候補を、マイ料理として保存できる形に直す */
+export function productToDish(p, id) {
+  const r1 = (v) => Math.round((Number(v) || 0) * 10) / 10;
+  const caffeine = Math.round(Number(p.caffeine) || 0);
+  const alcohol = r1(p.alcohol);
+  const size = p.size ? `（${p.size}）` : '';
+  return {
+    id,
+    name: `${p.name}${size}`,
+    source: 'self',
+    ai: true,
+    role: p.is_drink ? 'drink' : 'set',
+    aliases: [p.maker].filter(Boolean),
+    note: `AI（Gemini）が出した目安です。${p.maker ? `メーカー：${p.maker}。` : ''}正確な値は商品の栄養成分表示で確認してください。`,
+    servings: 1,
+    nutrition: { energy: Math.round(Number(p.energy) || 0), protein: r1(p.protein), fat: r1(p.fat), carbs: r1(p.carbs), salt: r1(p.salt) },
+    ...(p.is_drink ? { volumeMl: Math.round(p.amount) } : {}),
+    ...(caffeine || alcohol ? { extras: { ...(caffeine ? { caffeine } : {}), ...(alcohol ? { alcohol } : {}) } } : {}),
+    ...(p.sweet ? { sweet: true } : {}),
+    ...(p.price > 0 ? { price: Math.round(p.price) } : {}),
+    updatedAt: Date.now(),
+  };
+}
+
+/** 1週間の記録から、食生活のアドバイスを1回で作ってもらう */
+export async function weeklyAdvice(summary) {
+  const schema = S('OBJECT', {
+    properties: {
+      headline: S('STRING', { description: '1週間のまとめをひとこと（30字以内）' }),
+      good: S('ARRAY', { items: S('STRING'), description: 'よかった点（1〜2個）' }),
+      improve: S('ARRAY', {
+        items: S('OBJECT', {
+          properties: { point: S('STRING', { description: '直すとよいこと' }), how: S('STRING', { description: 'コンビニや自炊で今日からできる具体的な方法' }) },
+          required: ['point', 'how'],
+        }),
+        description: '改善点（2〜3個）',
+      }),
+    },
+    required: ['headline', 'good', 'improve'],
+  });
+  const prompt = [
+    'あなたは日本の管理栄養士です。一人暮らしの利用者の1週間の食事記録の集計を見て、やさしい日本語でアドバイスしてください。',
+    '- 数字の羅列ではなく、食べ物の例を出して具体的に。医療的な診断はしないでください。',
+    '- 記録した日が少ないときは、記録した日だけの傾向として話してください。',
+    '',
+    JSON.stringify(summary),
+  ].join('\n');
+  const { result, model } = await askGemini({ prompt, schema });
+  return { ...result, model };
+}

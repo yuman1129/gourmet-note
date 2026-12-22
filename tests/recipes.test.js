@@ -59,3 +59,16 @@ describe('献立の買い物リスト', () => {
     expect(r.seasonings).toHaveLength(1);
   });
 });
+
+describe('部位の違いをまとめる鍵', () => {
+  it('豚こま（ロース）を買えば、豚バラを使う料理も作れることにする。ハムやひき肉は別', async () => {
+    const { looseKey } = await import('../js/domain/recipes.js');
+    expect(looseKey('＜畜肉類＞ ぶた [大型種肉] ロース 脂身つき 生')).toBe('豚肉');
+    expect(looseKey('＜畜肉類＞ ぶた [大型種肉] ばら 脂身つき 生')).toBe('豚肉');
+    expect(looseKey('＜畜肉類＞ ぶた [ハム類] ロースハム ロースハム')).toBeNull();
+    expect(looseKey('＜畜肉類＞ ぶた [ひき肉] 生')).toBeNull();
+    expect(looseKey('（もやし類） りょくとうもやし 生')).toBe('もやし');
+    expect(looseKey('（ねぎ類） 根深ねぎ 葉 軟白 生')).toBe('ねぎ');
+    expect(looseKey('（たまねぎ類） たまねぎ りん茎 生')).toBeNull();
+  });
+});

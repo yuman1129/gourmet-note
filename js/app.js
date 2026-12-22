@@ -123,7 +123,8 @@ export const app = {
         grams: c.grams,
         vector: scale(this.foodsById.get(c.id).v, c.grams),
       }));
-    const dishes = [...this.dishes, ...(includeMenu ? this.menu : [])].map((d) => ({
+    // 飲み物・甘いもの・お酒（AIで調べた商品など）はおすすめに出さない
+    const dishes = [...this.dishes, ...(includeMenu ? this.menu : [])].filter((d) => d.role !== 'drink' && !d.volumeMl && !d.sweet && !d.extras?.alcohol).map((d) => ({
       id: d.id,
       name: d.source === 'mom' ? `母の${d.name}` : d.name,
       portion: '1人前',

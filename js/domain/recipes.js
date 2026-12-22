@@ -16,6 +16,28 @@ export function foodKey(name) {
   return s.replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * 部位や種類の違いを気にしない、ゆるい鍵（豚こま・豚ロース・豚バラは「豚肉」として同じに扱う）
+ * ハム・ベーコン・ひき肉のような加工品や、当てはまらない食材は null
+ */
+export function looseKey(name) {
+  const n = String(name ?? '');
+  if (/\[(ひき肉|二次品目)\]|ひき肉/.test(n)) return null;
+  if (/＜畜肉類＞ ぶた \[(大型種肉|中型種肉)\]/.test(n)) return '豚肉';
+  if (/＜畜肉類＞ うし \[(和牛肉|乳用肥育牛肉|交雑牛肉|輸入牛肉)\]/.test(n)) return '牛肉';
+  if (/＜鳥肉類＞ にわとり \[(若どり・主品目|若どり・副品目|親・主品目)\]/.test(n)) return '鶏肉';
+  if (/（もやし類）/.test(n)) return 'もやし';
+  if (/（ねぎ類） (根深ねぎ|葉ねぎ|こねぎ)/.test(n)) return 'ねぎ';
+  return null;
+}
+
+/** 家にある食材で、その食品をまかなえるか */
+export function inPantry(pantry, food) {
+  if (pantry.has(foodKey(food.n))) return true;
+  const loose = looseKey(food.n);
+  return !!loose && pantry.has(`~${loose}`);
+}
+
 /** 家にある食材の鍵の集合（最近買ったもの）。お米を買っていればごはんも作れる */
 export function pantryKeys(purchases, foodsById) {
   const keys = new Set();
@@ -23,7 +45,10 @@ export function pantryKeys(purchases, foodsById) {
   for (const [cooked, { raw }] of Object.entries(COOKED_FROM)) if (ids.has(raw)) ids.add(cooked);
   for (const id of ids) {
     const f = foodsById.get(id);
-    if (f) keys.add(foodKey(f.n));
+    if (!f) continue;
+    keys.add(foodKey(f.n));
+    const loose = looseKey(f.n);
+    if (loose) keys.add(`~${loose}`);
   }
   return keys;
 }
@@ -41,7 +66,7 @@ export function cookableDishes(dishes, pantry, foodsById, { minCoverage = 0.5, l
     if (main.length === 0) continue;
     // 材料が1つだけの料理（ゆで卵・ごはんなど）は、提案するまでもないので出さない
     if (main.length < 2) continue;
-    const have = main.filter((i) => pantry.has(foodKey(i.food.n)));
+    const have = main.filter((i) => inPantry(pantry, i.food));
     if (have.length === 0) continue;
     const total = main.reduce((s, i) => s + i.grams, 0);
     const coverage = have.reduce((s, i) => s + i.grams, 0) / total;
@@ -77,8 +102,8 @@ export function shoppingList(items, foodsById, pantry, people = 1) {
   }
   const rows = [...map.values()].map((r) => ({ ...r, grams: Math.round(r.grams), dishes: [...r.dishes] }));
   return {
-    buy: rows.filter((r) => !isPantryStaple(r.food) && !pantry.has(r.key)),
-    have: rows.filter((r) => !isPantryStaple(r.food) && pantry.has(r.key)),
+    buy: rows.filter((r) => !isPantryStaple(r.food) && !inPantry(pantry, r.food)),
+    have: rows.filter((r) => !isPantryStaple(r.food) && inPantry(pantry, r.food)),
     seasonings: rows.filter((r) => isPantryStaple(r.food)),
   };
 }

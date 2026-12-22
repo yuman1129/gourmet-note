@@ -1,6 +1,7 @@
 // 分析画面: 期間の推移（エネルギー・食塩・体重）と、その日の栄養素の一覧
 import { store } from '../db/store.js';
 import { addDays } from '../domain/calc.js';
+import { aiAvailable } from '../ai/gemini.js';
 import { NUTRIENTS, formatAmount } from '../domain/nutrients.js';
 import { clear, cssVar, h, toast } from './dom.js';
 import { STATUS_TEXT, dateNav, openAdvice, statusOf } from './components.js';
@@ -123,6 +124,9 @@ export async function renderAnalysis(view, app) {
       h('div', { class: 'chart-box' }, saltCanvas),
     ),
   );
+
+  // AIのアドバイス（集計を1回だけ送る。同じ期間・同じ記録なら前の答えを使う）
+  if (recorded.length > 0 && aiAvailable()) view.append(adviceCard(app, days, daily, targets));
 
   // 体重
   view.append(weightSection(app, days, labels, weights, rerender));
@@ -265,4 +269,53 @@ function weightSection(app, days, labels, weights, rerender) {
       ? h('p', { class: 'muted small' }, 'この期間の記録はまだありません。毎朝同じタイミングで量ると、変化がわかりやすくなります。')
       : h('div', {}, change !== null && h('p', { class: 'small' }, `この期間で ${change > 0 ? '+' : ''}${change.toFixed(1)} kg`), h('div', { class: 'chart-box' }, h('canvas', { id: 'weight-chart', role: 'img', 'aria-label': '体重の推移' }))),
   );
+}
+
+/** 期間の記録を集計して、AIに食生活のアドバイスをもらう */
+export function adviceSummary(app, days, daily, targets) {
+  const recorded = daily.filter((d) => d.entries.length > 0);
+  const avg = (key) => recorded.reduce((s, d) => s + (d.totals[key] ?? 0), 0) / recorded.length;
+  const nutrients = NUTRIENTS.filter((n) => targets[n.key] != null).map((n) => ({
+    name: n.label,
+    unit: n.unit,
+    average: Math.round(avg(n.key) * 10 ** n.digits) / 10 ** n.digits,
+    target: targets[n.key],
+    kind: n.key === 'salt' ? '上限（これ未満が目標）' : '目標',
+  }));
+  const counts = new Map();
+  for (const d of recorded) for (const e of d.entries) if (e.ref.type !== 'water') counts.set(app.entryName(e), (counts.get(app.entryName(e)) ?? 0) + 1);
+  const frequent = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([name, n]) => `${name}×${n}`);
+  return { period: `${days[0]}〜${days.at(-1)}`, days: days.length, recorded_days: recorded.length, goal: app.profile?.goal ?? 'health', nutrients_per_day: nutrients, frequent_foods: frequent };
+}
+
+function adviceCard(app, days, daily, targets) {
+  const summary = adviceSummary(app, days, daily, targets);
+  const cacheKey = `aiAdvice:${summary.period}:${daily.reduce((s, d) => s + d.entries.length, 0)}`;
+  const box = h('div', { class: 'ai-advice' });
+  const show = (r) =>
+    box.replaceChildren(
+      h('p', {}, h('strong', {}, r.headline)),
+      r.good?.length > 0 && h('p', { class: 'small' }, h('span', { class: 'have' }, 'よかった点')),
+      r.good?.length > 0 && h('ul', { class: 'small' }, r.good.map((g) => h('li', {}, g))),
+      r.improve?.length > 0 && h('p', { class: 'small' }, h('span', { class: 'missing' }, 'こうするともっとよくなる')),
+      r.improve?.length > 0 && h('ul', { class: 'small' }, r.improve.map((x) => h('li', {}, h('strong', {}, x.point), '：', x.how))),
+      h('p', { class: 'muted small' }, 'AI（Gemini）のアドバイスです。病気の治療中の方は医師や管理栄養士に相談してください。'),
+    );
+  const ask = async () => {
+    box.replaceChildren(h('div', { class: 'ai-busy' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), h('span', {}, 'AIが記録を見ています…')));
+    try {
+      const { weeklyAdvice } = await import('../ai/features.js');
+      const r = await weeklyAdvice(summary);
+      localStorage.setItem(cacheKey, JSON.stringify(r));
+      show(r);
+    } catch (err) {
+      console.error(err);
+      box.replaceChildren(h('p', { class: 'scan-error small' }, err.message || 'AIに聞けませんでした'), button);
+    }
+  };
+  const button = h('button', { type: 'button', class: 'btn ghost block', onclick: ask }, `${days.length}日間の記録からAIにアドバイスをもらう`);
+  const cached = JSON.parse(localStorage.getItem(cacheKey) ?? 'null');
+  if (cached) show(cached);
+  else box.append(button);
+  return h('section', { class: 'card' }, h('h2', {}, 'AIのアドバイス'), box);
 }
