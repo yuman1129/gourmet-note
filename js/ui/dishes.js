@@ -13,20 +13,6 @@ import { icon } from './icons.js';
 /** AIで調べた商品などが持つ、カフェイン・甘い飲み物・内容量の情報は、編集しても残す */
 const keepExtras = (d) => Object.fromEntries(['extras', 'sweet', 'volumeMl', 'ai'].filter((k) => d[k] != null).map((k) => [k, d[k]]));
 
-// 自分で追加した材料（成分表にないもの）。この端末に保存して、次から材料の候補に出す
-const MY_FOODS_KEY = 'gourmet-note:my-foods';
-function myFoods() {
-  try {
-    return JSON.parse(localStorage.getItem(MY_FOODS_KEY) ?? '[]');
-  } catch {
-    return [];
-  }
-}
-function saveMyFood(food) {
-  const list = myFoods().filter((f) => f.name !== food.name);
-  localStorage.setItem(MY_FOODS_KEY, JSON.stringify([food, ...list].slice(0, 200)));
-}
-
 /** 候補にない材料を、100gあたりの栄養を入れて追加するフォーム（AIで目安を入れることもできる） */
 function newFoodForm(initialName, onAdd) {
   const vals = { energy: '', protein: '', fat: '', carbs: '', salt: '' };
@@ -57,7 +43,7 @@ function newFoodForm(initialName, onAdd) {
     if (!n) return toast('材料の名前を入れてください');
     if (LABEL_FIELDS.every(([k]) => vals[k] === '')) return toast('100gあたりの数字を入れるか、AIで目安を入れてください');
     const food = { id: `my:${newId()}`, name: n, per100: per100FromBasic(vals) };
-    saveMyFood(food);
+    store.saveMyFood(food);
     onAdd({ foodId: food.id, grams: 100, label: n, per100: food.per100, seasoning: false });
     toast(`${n}を材料に追加しました。量（g）を直してください`);
   };
@@ -539,7 +525,7 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
       q.addEventListener('input', () => {
         const text = q.value.trim();
         const found = text ? search(app.index, q.value, 12).filter((r) => r.type !== 'dish') : [];
-        const mine = text ? myFoods().filter((f) => f.name.includes(text)) : [];
+        const mine = text ? store.myFoods().filter((f) => f.name.includes(text)) : [];
         hits.replaceChildren(
           ...mine.map((f) =>
             h(

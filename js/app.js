@@ -15,6 +15,8 @@ import { renderDishes } from './ui/dishes.js';
 import { renderInstall } from './ui/install.js';
 import { renderShopping } from './ui/shopping.js';
 import { renderRecipes } from './ui/recipes.js';
+import { renderLink } from './ui/sync.js';
+import { initSync } from './sync/sync.js';
 import { pageHint } from './ui/guide.js';
 import { unitPrices } from './domain/shopping.js';
 
@@ -143,6 +145,21 @@ export const app = {
     return this.planDishCache;
   },
 
+  /** ほかの端末の変更を受け取ったあとに、データを読み直す。入力の途中なら画面はそのままにする */
+  async refresh() {
+    const hadProfile = !!this.profile;
+    this.setProfile((await store.getProfile()) ?? null);
+    await this.loadDishes();
+    await this.loadPrices();
+    const route = location.hash.replace('#/', '').split('?')[0] || 'home';
+    const typing = document.activeElement?.matches('input, select, textarea') || document.querySelector('dialog[open]');
+    if (!hadProfile || !['home', 'analysis'].includes(route) || typing) return;
+    const y = window.scrollY;
+    this.render();
+    // 中身は少し遅れて描かれるので、描かれてから元の位置に戻す
+    setTimeout(() => window.scrollTo(0, y), 100);
+  },
+
   /** 画面を移動する（同じ画面なら描き直す） */
   go(route) {
     const target = `#/${route}`;
@@ -156,6 +173,12 @@ export const app = {
     const view = h('div', { class: 'page' });
     root.replaceChildren(view);
     const nav = document.getElementById('tabbar');
+    // 専用リンクから開いたとき（はじめての端末では、初期設定より先に出す）
+    if (location.hash.startsWith('#/link')) {
+      nav.hidden = true;
+      renderLink(view, this);
+      return;
+    }
     if (!this.profile) {
       nav.hidden = true;
       renderOnboarding(view, this);
@@ -214,6 +237,8 @@ async function main() {
   await app.loadDishes();
   await app.loadPrices();
   app.setProfile(profile ?? null);
+
+  await initSync(app);
 
   window.addEventListener('hashchange', () => app.render());
   app.render();

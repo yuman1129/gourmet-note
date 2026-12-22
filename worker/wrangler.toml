@@ -1,4 +1,4 @@
-# グルメノートの AI 中継サーバー（Cloudflare Workers・無料プラン）
+# グルメノートのサーバー（AI 中継と同期・Cloudflare Workers の無料プラン）
 # Gemini の API キーをここ（サーバー側の秘密の設定）に置き、アプリにはキーを渡さない
 name = "gourmet-note-ai"
 main = "src/index.js"
@@ -21,4 +21,29 @@ name = "ALL_USERS"
 namespace_id = "1002"
   [ratelimits.simple]
   limit = 30
+  period = 60
+
+# 端末どうしの同期の保存場所。1人（同期コード）ごとに1つ作られる
+[[durable_objects.bindings]]
+name = "SYNC"
+class_name = "SyncSpace"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SyncSpace"]
+
+# 同期は 1人（IPアドレス）あたり 1分に60回まで
+[[ratelimits]]
+name = "SYNC_USER"
+namespace_id = "1003"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+# 新しい保存場所を作るのは 1分に5回まで
+[[ratelimits]]
+name = "SYNC_NEW"
+namespace_id = "1004"
+  [ratelimits.simple]
+  limit = 5
   period = 60
