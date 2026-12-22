@@ -4,6 +4,7 @@ import { dishPerServing, toRecord } from '../domain/calc.js';
 import { formatAmount } from '../domain/nutrients.js';
 import { parseNutritionLabel } from '../domain/label.js';
 import { displayName, search } from '../domain/search.js';
+import { priceFromPurchases } from '../domain/shopping.js';
 import { clear, h, toast } from './dom.js';
 import { icon } from './icons.js';
 
@@ -135,6 +136,36 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
         'dl',
         { class: 'nutri-grid' },
         ['protein', 'fat', 'carbs', 'salt'].map((k) => h('div', {}, h('dt', {}, { protein: 'たんぱく質', fat: '脂質', carbs: '炭水化物', salt: '食塩' }[k]), h('dd', {}, formatAmount(k, n[k])))),
+      ),
+      costLine(),
+    );
+  };
+
+  // 自炊の値段: 買い物で記録した食材の値段から、1人前の値段を計算する
+  const costLine = () => {
+    if (mode !== 'recipe') return null;
+    const d = currentDish();
+    const all = [...d.ingredients, ...d.seasonings];
+    if (all.length === 0) return null;
+    const r = priceFromPurchases(all, app.prices ?? new Map(), d.servings);
+    if (r.known === 0) return h('p', { class: 'muted small cost-line' }, '「買い物」に食材の値段を記録すると、1人前の値段を自動で計算します。', h('a', { href: '#/shopping' }, ' 買い物を記録 →'));
+    return h(
+      'div',
+      { class: 'cost-line' },
+      h('span', {}, `買い物の値段から：1人前 約${r.yen.toLocaleString()}円`),
+      h('small', { class: 'muted' }, r.known === r.total ? 'すべての材料の値段がわかっています' : `${r.total}品中${r.known}品の値段から計算（残りは買い物に記録すると足されます）`),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn small ghost',
+          onclick: () => {
+            priceInput.value = r.yen;
+            state.price = r.yen;
+            toast('値段に入れました');
+          },
+        },
+        'この値段を使う',
       ),
     );
   };
@@ -362,7 +393,7 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
       h('label', { class: 'field' }, h('span', { class: 'field-label' }, '料理名'), name),
       h('fieldset', { class: 'field' }, h('legend', { class: 'field-label' }, '種類'), sourceChips),
       h('label', { class: 'field' }, h('span', { class: 'field-label' }, '買ったお店・ジャンル（任意）'), shopSelect),
-      h('label', { class: 'field' }, h('span', { class: 'field-label' }, '値段（1人前・円）'), priceInput, h('small', { class: 'hint' }, '記録するときに食費として自動で入ります')),
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, '値段（1人前・円）'), priceInput, h('small', { class: 'hint' }, '空のままなら、買い物で記録した食材の値段から自動で計算します')),
       h('div', { class: 'field' }, h('span', { class: 'field-label' }, '登録のしかた'), modeTabs),
       body,
       preview,

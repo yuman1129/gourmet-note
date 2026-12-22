@@ -1,4 +1,5 @@
 // ホーム画面: 今日の摂取量、栄養素の達成率、次の食事のおすすめ、明日の献立
+import { priceEstimate } from './log.js';
 import { newId, store } from '../db/store.js';
 import { dishPerServing, fluidIntake, pfcRatio, sumVectors, toRecord } from '../domain/calc.js';
 import { NUTRIENT_BY_KEY, NUTRIENT_KEYS, formatAmount } from '../domain/nutrients.js';
@@ -326,7 +327,7 @@ function myDishesSection(app, rerender) {
             type: 'button',
             class: 'dish-quick-btn',
             onclick: async () => {
-              await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), eatenAt: defaultTime(app, meal), ref: { type: 'dish', id: d.id }, servings: 1, ...(d.price != null ? { price: d.price } : {}) });
+              await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), eatenAt: defaultTime(app, meal), ref: { type: 'dish', id: d.id }, servings: 1, ...priceFields(app, d) });
               toast(`${d.name}を${mealLabel}に記録しました`);
               rerender();
             },
@@ -421,4 +422,11 @@ function todaySpend(entries, app) {
     budget ? h('span', { class: 'muted small' }, ` ／ 1日の予算 ${(budget * 3).toLocaleString()}円`) : null,
     ' →',
   );
+}
+
+/** マイ料理をワンタップで記録するときの値段（登録した値段、なければ買い物から計算した目安） */
+function priceFields(app, d) {
+  const est = priceEstimate(app, { kind: 'dish', id: d.id }, { servings: 1 });
+  if (!est) return {};
+  return { price: est.yen, priceSource: est.source === 'set' ? 'actual' : 'estimate' };
 }

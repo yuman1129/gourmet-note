@@ -500,3 +500,24 @@ input.ocr-filled { border: 2px solid var(--accent); background: var(--accent-sof
 .entry-main { appearance: none; border: none; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; min-width: 0; }
 .entry-meta { color: var(--muted); }
 .sheet-extra { margin-top: 12px; }
+
+/* v0.8 買い物・飲み物 */
+.kind-tabs { margin: 0 0 12px; }
+.shop-link { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 10px 14px; margin-bottom: 12px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); color: var(--ink); text-decoration: none; font-weight: 700; }
+.shop-link svg { grid-row: span 2; color: var(--accent); }
+.shop-link small { font-weight: 400; }
+.shopping-form { display: grid; gap: 12px; }
+.shopping-form h2 { margin-bottom: 0; }
+.results.compact .result { padding: 8px 0; }
+.with-unit { display: flex; align-items: center; gap: 6px; }
+.with-unit input { flex: 1; min-width: 0; }
+.picked-note:empty { display: none; }
+.ml-chips { margin: 4px 0 8px; }
+.cost-line { display: grid; gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.cost-line span { font-weight: 700; }
+.cost-line .btn { justify-self: start; }
+.source-note { margin: -4px 0 12px; }
+.hint:empty { display: none; }
+.drink-group { border-bottom: 1px solid var(--line); }
+.drink-group summary { padding: 12px 0; font-weight: 700; cursor: pointer; list-style-position: inside; }
+.drink-group[open] summary { color: var(--accent); }

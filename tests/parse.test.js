@@ -46,3 +46,12 @@ describe('portionMultiplier', () => {
     expect(portionMultiplier(parseItem('ごはん大盛り'), '茶碗1杯')).toBe(1.5);
   });
 });
+
+describe('飲み物の量', () => {
+  it('ml・cc・Lを読み取る', () => {
+    expect(parseItem('コーラ 500ml')).toMatchObject({ query: 'コーラ', grams: 500, ml: 500 });
+    expect(parseItem('水350cc')).toMatchObject({ query: '水', ml: 350 });
+    expect(parseItem('お茶1.5L')).toMatchObject({ query: 'お茶', ml: 1500 });
+    expect(parseItem('納豆45g')).toMatchObject({ grams: 45, ml: null });
+  });
+});
