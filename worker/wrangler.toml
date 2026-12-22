@@ -3,6 +3,9 @@
 name = "gourmet-note-ai"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
+# https://gourmet-note-ai.ryotayuma27.workers.dev で公開する
+workers_dev = true
+preview_urls = false
 
 # 1人（IPアドレス）あたり 1分に10回まで（身内20人ほどで使う想定）
 [[ratelimits]]
