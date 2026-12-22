@@ -83,7 +83,7 @@ export function profileForm(initial, onSubmit, submitLabel) {
     h('fieldset', { class: 'field' }, h('legend', { class: 'field-label' }, '目的'), h('div', { class: 'choices' }, goalInputs)),
     h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'くらし方'), household, h('small', { class: 'hint' }, '献立の量・値段・食べやすさに反映します')),
     familyFields,
-    field('年収（万円）', income, '任意。1食あたりの食費の目安を出すのに使います。このスマホの外には送りません'),
+    field('年収（万円）', income, '任意。1食あたりの食費の目安を出すのに使います。同期を使うときは暗号化して預けるので、ほかの人には見えません'),
     menstruatingField,
     preview,
     error,

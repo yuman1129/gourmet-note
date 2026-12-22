@@ -671,3 +671,20 @@ details.fold > summary::-webkit-details-marker { display: none; }
 details.fold[open] > summary .fold-mark { transform: translateY(-30%) rotate(-135deg); }
 details.fold[open] > summary { margin-bottom: 8px; }
 details.fold .card-head:empty { display: none; }
+
+/* 同期 */
+.sync-card { border-left: 6px solid var(--accent); }
+.sync-card .btn.block { margin-top: 8px; }
+.sync-status { font-weight: 600; }
+.sync-error { color: var(--bad); }
+.sync-more { margin-top: 12px; }
+.sync-more > summary { cursor: pointer; color: var(--muted); padding: 10px 0; }
+.sync-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; text-align: center; background: var(--accent-soft); border-radius: 12px; padding: 14px 6px; margin: 8px 0; user-select: all; }
+.sync-warning { border: 1px solid var(--warn); border-radius: 10px; padding: 8px 10px; margin-top: 12px; }
+.sync-owner { font-size: 1.15rem; font-weight: 700; }
+.code-input { width: 100%; min-height: 52px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.1rem; text-align: center; text-transform: uppercase; }
+.sheet-body .btn.block + .btn.block { margin-top: 8px; }
+.sync-check { align-items: flex-start; margin: 12px 0; }
+.sync-check input { flex: none; margin-top: 3px; }
+.sync-check small { display: block; color: var(--muted); }
+.link-cancel { margin-top: 10px; }

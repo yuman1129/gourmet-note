@@ -10,10 +10,22 @@ import {
 } from "./install.js";
 import { NAME, mascot } from "./mascot.js";
 import { profileForm } from "./profile-form.js";
+import { openCodeSheet } from "./sync.js";
+import { startSync } from "../sync/sync.js";
 
 export function renderOnboarding(view, app) {
   const iosFirst =
     !isStandalone() && (detectPlatform() === "ios" || isInAppBrowser());
+  // はじめから同期しておくと、あとで別の端末をつなぐのも、機種変更も簡単になる
+  const syncCheck = h("input", { type: "checkbox", checked: true });
+  const begin = async (profile) => {
+    await store.saveProfile(profile);
+    app.setProfile(profile);
+    if (syncCheck.checked)
+      startSync().catch((e) => console.warn("同期をはじめられませんでした", e));
+    sessionStorage.setItem("welcome", "1");
+    app.go("settings");
+  };
   view.append(
     h(
       "section",
@@ -36,9 +48,24 @@ export function renderOnboarding(view, app) {
         h(
           "p",
           { class: "ios-first-note" },
-          "追加したら、ホーム画面の「グルメノート」のアイコンから開いて、続きの設定をしてください。（Safari のままで設定すると、ホーム画面から開いたときに設定が引きつがれません）",
+          "追加したら、ホーム画面の「グルメノート」のアイコンから開いて、続きの設定をしてください。（Safari のままで設定すると、ホーム画面から開いたときに設定が引きつがれないことがあります）",
         ),
       textSizeChoice(),
+      h(
+        "section",
+        { class: "card" },
+        h("h2", {}, "ほかの端末でもう使っている人は"),
+        h(
+          "p",
+          { class: "muted small" },
+          "16文字のコードを入れると、同じ記録をこの端末でも使えます。",
+        ),
+        h(
+          "button",
+          { type: "button", class: "btn block", onclick: () => openCodeSheet(app) },
+          "ほかの端末のコードを入れる",
+        ),
+      ),
       wrapIfIos(
         iosFirst,
         h(
@@ -48,31 +75,36 @@ export function renderOnboarding(view, app) {
           h(
             "p",
             { class: "muted small" },
-            "年齢や職業から、厚生労働省「日本人の食事摂取基準（2025年版）」をもとに1日の目標を計算します。入力した内容はこのスマホの中だけに保存され、次に開いたときもそのまま使えます。あとからマイページで変えられます。",
+            "年齢や職業から、厚生労働省「日本人の食事摂取基準（2025年版）」をもとに1日の目標を計算します。あとからマイページで変えられます。",
+          ),
+          h(
+            "label",
+            { class: "check sync-check" },
+            syncCheck,
+            h(
+              "span",
+              {},
+              h("strong", {}, "ほかの端末でも使えるように保存する"),
+              h(
+                "small",
+                {},
+                "記録とプロフィールを暗号化してサーバーに預けます。外すと、この端末の中だけに保存します。",
+              ),
+            ),
           ),
           h(
             "button",
             {
               class: "btn block skip-btn",
               type: "button",
-              onclick: async () => {
-                await store.saveProfile(DEFAULT_PROFILE);
-                app.setProfile(DEFAULT_PROFILE);
-                sessionStorage.setItem("welcome", "1");
-                app.go("settings");
-              },
+              onclick: () => begin(DEFAULT_PROFILE),
             },
             "あとで設定して、すぐ記録をはじめる",
           ),
           h("p", { class: "divider" }, "または"),
           profileForm(
             null,
-            async (profile) => {
-              await store.saveProfile(profile);
-              app.setProfile(profile);
-              sessionStorage.setItem("welcome", "1");
-              app.go("settings");
-            },
+            begin,
             "はじめる",
           ),
         ),

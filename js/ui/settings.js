@@ -9,6 +9,8 @@ import { agePlan } from '../domain/age-plan.js';
 import { clear, h, toast } from './dom.js';
 import { guideEnabled, openTour, resetHints, setGuideEnabled } from './guide.js';
 import { NAME, mascot } from './mascot.js';
+import { syncCard } from './sync.js';
+import { stopSync, syncState } from '../sync/sync.js';
 import { profileForm } from './profile-form.js';
 import { MODELS, getKey, getModel, hasKey, hasProxy, setKey, setModel, testKey } from '../ai/gemini.js';
 
@@ -91,6 +93,8 @@ export async function renderSettings(view, app) {
     ),
   );
 
+  view.append(syncCard(app));
+
   if (!p.isDefault) view.append(planCard(p));
 
   view.append(
@@ -142,7 +146,7 @@ export async function renderSettings(view, app) {
       'section',
       { class: 'card' },
       h('h2', {}, 'データのバックアップ'),
-      h('p', { class: 'muted small' }, '記録はこの端末のブラウザの中だけに保存されています。機種変更の前に書き出しておきましょう。'),
+      h('p', { class: 'muted small' }, '記録をファイルに書き出して、手元に残しておけます。同期を使っていないときは、機種変更の前に書き出しておきましょう。'),
       h(
         'div',
         { class: 'btn-row' },
@@ -170,14 +174,16 @@ export async function renderSettings(view, app) {
           class: 'btn danger-text',
           type: 'button',
           onclick: async () => {
-            if (!window.confirm('すべての記録とプロフィールを削除します。元に戻せません。よろしいですか？')) return;
+            if (!window.confirm(syncState.on ? 'この端末から、すべての記録とプロフィールを削除します。同期しているほかの端末とサーバーの記録は残ります。よろしいですか？' : 'すべての記録とプロフィールを削除します。元に戻せません。よろしいですか？')) return;
             await store.clearAll();
+            await stopSync();
             app.setProfile(null);
             await app.loadDishes();
+            await app.loadPrices();
             app.render();
           },
         },
-        'すべてのデータを削除',
+        'この端末のデータをすべて削除',
       ),
       h('p', { class: 'muted small' }, '画面が「読み込み中」のまま動かないときは、', h('a', { href: 'reset.html' }, '読み込み直しページ'), 'を開いてください。'),
     ),
