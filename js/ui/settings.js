@@ -13,6 +13,7 @@ import { syncCard } from './sync.js';
 import { stopSync, syncState } from '../sync/sync.js';
 import { profileForm } from './profile-form.js';
 import { MODELS, getKey, getModel, hasKey, hasProxy, setKey, setModel, testKey } from '../ai/gemini.js';
+import { updateCard } from './update.js';
 
 const KIND_TEXT = { min: '以上を目指す', max: '未満に抑える', range: '目安' };
 
@@ -102,6 +103,7 @@ export async function renderSettings(view, app) {
     installCard() ?? h('section', { class: 'card' }, h('h2', {}, 'ホーム画面に追加'), h('p', { class: 'muted small' }, 'ホーム画面から開いています。準備はばっちりです。')),
   );
 
+  view.append(updateCard());
   view.append(textSizeCard());
   view.append(guideCard());
   view.append(aiCard(rerender));
