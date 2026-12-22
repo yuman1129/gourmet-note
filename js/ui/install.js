@@ -1,15 +1,109 @@
 // ホーム画面に追加する方法の案内。スマホの画面を簡単な図で見せる。
-import { h } from './dom.js';
+import { h, openSheet } from './dom.js';
 import { icon } from './icons.js';
 
 const DISMISS_KEY = 'install-banner-dismissed';
 let deferredPrompt = null;
 
-// Android の Chrome などでは、ボタン1つでインストールできる
+// Android の Chrome や、パソコンの Chrome・Edge では、ボタン1つでインストールできる
+// （iPhone の Safari にはこの仕組みがないので、共有メニューからの手順を案内する）
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
+  window.dispatchEvent(new Event('gn-install-ready'));
 });
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  window.dispatchEvent(new Event('gn-install-ready'));
+});
+
+/** ボタン1つで追加できるか */
+export const canPromptInstall = () => !!deferredPrompt;
+
+/** 追加の確認を出す。追加したら true */
+export async function promptInstall() {
+  if (!deferredPrompt) return false;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  return outcome === 'accepted';
+}
+
+/** LINE・Discord・Instagram などのアプリの中のブラウザか（ここからは追加できない） */
+export function isInAppBrowser() {
+  return /Line\/|Discord|Instagram|FBAN|FBAV|Twitter|MicroMessenger/i.test(navigator.userAgent);
+}
+
+/** パソコンか */
+export const isDesktop = () => detectPlatform() === 'other' && !/Mobile/.test(navigator.userAgent);
+
+/**
+ * 「ホーム画面に追加」のカード。いちばん簡単なやり方を1つだけ見せる
+ * - ボタン1つで追加できるとき（Android・パソコンの Chrome/Edge）: 大きなボタン
+ * - iPhone: 3つの手順を図で
+ * @param {{title?:string, onDone?:()=>void}} options
+ */
+export function installCard({ title, onDone } = {}) {
+  if (isStandalone()) return null;
+  const card = h('section', { class: 'card install-card' });
+  const draw = () => {
+    const platform = detectPlatform();
+    const desktop = isDesktop();
+    const where = desktop ? 'パソコン' : 'ホーム画面';
+    card.replaceChildren(title === '' ? '' : h('h2', {}, title ?? `${where}に追加しましょう`));
+    if (isInAppBrowser()) {
+      card.append(
+        h('p', {}, 'いま開いているのは LINE などのアプリの中の画面です。ここからは追加できないので、先に Safari（Android は Chrome）で開き直してください。'),
+        h('ol', { class: 'guide' }, step(1, 'inApp', '右下のコンパスのボタン（LINE は右上の「…」→「ブラウザで開く」）を押す')),
+      );
+      return;
+    }
+    if (canPromptInstall()) {
+      card.append(
+        h('p', {}, desktop ? 'ボタンを押すと、デスクトップやスタートメニューからアプリのように開けるようになります。' : 'ボタンを押して「インストール」（または「追加」）を選ぶだけです。'),
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn primary block big-btn',
+            onclick: async () => {
+              const ok = await promptInstall();
+              if (ok) {
+                card.replaceChildren(h('h2', {}, '追加しました'), h('p', {}, `${where}の「グルメノート」のアイコンから開いてください。`));
+                onDone?.();
+              } else draw();
+            },
+          },
+          desktop ? 'パソコンにアプリとして追加する' : 'ホーム画面に追加する',
+        ),
+      );
+      return;
+    }
+    if (platform === 'ios') {
+      card.append(
+        h('p', {}, 'Safari の下にあるボタンから、3つの手順で追加できます。'),
+        h(
+          'ol',
+          { class: 'guide' },
+          step(1, 'iosMenu', '右下の「…」を押して「共有」を押す', '下に四角から矢印が出たマーク（共有）があるときは、それを押します。'),
+          step(2, 'iosShare', '「ホーム画面に追加」を押して、右上の「追加」を押す', '見つからないときは、メニューを上に動かしてください。'),
+          step(3, 'homeIcon', 'これからはホーム画面のアイコンから開く'),
+        ),
+      );
+      return;
+    }
+    if (desktop) {
+      card.append(
+        h('p', {}, /Edg\//.test(navigator.userAgent) ? 'Edge の右上の「…」→「アプリ」→「このサイトをアプリとしてインストール」で追加できます。' : /Chrome\//.test(navigator.userAgent) ? 'Chrome のアドレス欄の右にあるパソコンのマーク（またはメニューの「キャスト、保存、共有」→「インストール」）で追加できます。' : 'Mac の Safari は「ファイル」→「Dockに追加」で追加できます。Chrome や Edge でも追加できます。'),
+      );
+      return;
+    }
+    card.append(h('ol', { class: 'guide' }, step(1, 'androidMenu', '右上の「︙」を押す'), step(2, 'androidAdd', '「ホーム画面に追加」または「アプリをインストール」を押す'), step(3, 'homeIcon', 'ホーム画面のアイコンから開く')));
+  };
+  window.addEventListener('gn-install-ready', () => card.isConnected && draw());
+  draw();
+  return card;
+}
 
 /** ホーム画面から開いているか */
 export function isStandalone() {
@@ -29,7 +123,20 @@ export function installBanner() {
   const banner = h(
     'div',
     { class: 'banner install-banner' },
-    h('a', { href: '#/install' }, h('strong', {}, 'ホーム画面に追加しよう'), h('span', {}, 'アプリのように開けて、記録も消えにくくなります。やり方を見る →')),
+    h(
+      'a',
+      {
+        href: '#/install',
+        onclick: async (e) => {
+          // ボタン1つで追加できるときは、その場で追加の確認を出す
+          if (!canPromptInstall()) return;
+          e.preventDefault();
+          if (await promptInstall()) banner.remove();
+        },
+      },
+      h('strong', {}, isDesktop() ? 'パソコンにアプリとして追加しよう' : 'ホーム画面に追加しよう'),
+      h('span', {}, canPromptInstall() ? 'アプリのように開けて、記録も消えにくくなります。押すと追加できます →' : 'アプリのように開けて、記録も消えにくくなります。やり方を見る →'),
+    ),
     h(
       'button',
       {
@@ -141,6 +248,8 @@ export function renderInstall(view) {
 
   if (isStandalone()) {
     view.append(h('section', { class: 'card' }, h('p', {}, 'ホーム画面から開いています。準備はばっちりです！')));
+  } else {
+    view.append(installCard({ title: 'いちばん簡単なやり方' }));
   }
 
   view.append(
@@ -188,11 +297,7 @@ export function renderInstall(view) {
       {
         type: 'button',
         class: 'btn primary block',
-        onclick: async () => {
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
-        },
+        onclick: () => promptInstall(),
       },
       'ボタン1つでインストールする',
     );
@@ -221,4 +326,10 @@ export function renderInstall(view) {
       h('a', { class: 'btn ghost block', href: '#/settings' }, '設定を開く'),
     ),
   );
+}
+
+/** ホーム画面に追加していなければ、追加の案内をシートで出す */
+export function offerInstall() {
+  if (isStandalone()) return;
+  const sheet = openSheet({ title: 'ホーム画面に追加しましょう', body: installCard({ title: '', onDone: () => setTimeout(() => sheet.close(), 1500) }), actions: [{ label: 'あとで' }] });
 }

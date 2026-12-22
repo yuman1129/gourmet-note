@@ -46,7 +46,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
 }
@@ -616,3 +616,42 @@ button.talk-face { cursor: pointer; }
 .crop-stage { display: flex; justify-content: center; margin: 8px 0; }
 .crop-canvas { touch-action: none; border-radius: 8px; background: #000; cursor: crosshair; }
 .crop-rotate { display: block; margin: 0 auto; }
+
+/* 文字を大きく（マイページで切り替え） */
+html.large-text { font-size: 19px; }
+html.large-text .small { font-size: 0.92rem; }
+html.large-text .muted.small { font-size: 0.92rem; }
+
+/* ホーム画面に追加 */
+.install-card { border: 2px solid var(--accent); }
+.big-btn { min-height: 56px; font-size: 1.1rem; }
+
+/* 年代ごとの目標 */
+.table-scroll { overflow-x: auto; }
+.age-table th, .age-table td { white-space: nowrap; }
+.age-table tr.current { background: var(--accent-soft); font-weight: 700; }
+.plan-card { border-left: 6px solid var(--accent); }
+.plan-card h2 { font-size: 1.2rem; margin: 2px 0 6px; }
+.plan-points { margin: 8px 0; padding-left: 1.2em; }
+.plan-points li { margin: 4px 0; }
+
+/* マイ料理の登録: 手順ごとのカード */
+.step-title { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; }
+.step-num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink, #fff); font-size: 0.95rem; flex: none; }
+.method-choices { display: grid; gap: 8px; }
+.method-choice { appearance: none; display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; min-height: 64px; }
+.method-choice span { display: flex; flex-direction: column; gap: 2px; }
+.method-choice small { font-size: 0.82rem; line-height: 1.4; }
+.method-choice[aria-checked='true'] { border-color: var(--accent); background: var(--accent-soft); }
+.method-choice svg { color: var(--accent); flex: none; }
+.input-area { border: 2px solid var(--accent-soft); }
+.more-settings { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 8px; }
+.more-settings summary { cursor: pointer; color: var(--muted); padding: 8px 0; }
+.ai-dish-box .divider { text-align: center; }
+.ai-note { background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; }
+.new-food-form { border: 1px dashed var(--accent); border-radius: 12px; padding: 12px; margin-top: 8px; }
+.add-food-btn .result-name { color: var(--accent); }
+.form-card > * { min-width: 0; }
+.ios-first-note { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; font-weight: 600; }
+.later-setup > summary { cursor: pointer; color: var(--muted); padding: 12px 4px; text-align: center; }
+.text-size-choice { margin: 12px 0; }

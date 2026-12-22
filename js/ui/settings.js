@@ -1,9 +1,11 @@
 // マイページ: プロフィール、目標値の根拠、マイ料理、バックアップ、データの出典
+import { installCard } from './install.js';
 import { store } from '../db/store.js';
 import { NUTRIENTS, formatAmount } from '../domain/nutrients.js';
 import { OCCUPATION_BY_VALUE } from '../domain/occupations.js';
 import { GOALS, HOUSEHOLDS, mealBudget } from '../domain/goals.js';
-import { ACTIVITY_LEVELS } from '../domain/dri.js';
+import { ACTIVITY_LEVELS, targetsByAgeGroup } from '../domain/dri.js';
+import { agePlan } from '../domain/age-plan.js';
 import { clear, h, toast } from './dom.js';
 import { guideEnabled, openTour, resetHints, setGuideEnabled } from './guide.js';
 import { NAME, mascot } from './mascot.js';
@@ -89,11 +91,14 @@ export async function renderSettings(view, app) {
     ),
   );
 
+  if (!p.isDefault) view.append(planCard(p));
+
   view.append(
     h('section', { class: 'card' }, h('h2', {}, 'マイ料理'), h('p', { class: 'muted small' }, `登録数：${app.dishes.length}件。コンビニ商品や母のレシピを登録できます。`), h('a', { class: 'btn block', href: '#/dishes' }, 'マイ料理を管理する')),
-    h('section', { class: 'card' }, h('h2', {}, 'ホーム画面に追加'), h('p', { class: 'muted small' }, 'アプリのように開けて、記録も消えにくくなります。'), h('a', { class: 'btn block', href: '#/install' }, 'やり方を見る')),
+    installCard() ?? h('section', { class: 'card' }, h('h2', {}, 'ホーム画面に追加'), h('p', { class: 'muted small' }, 'ホーム画面から開いています。準備はばっちりです。')),
   );
 
+  view.append(textSizeCard());
   view.append(guideCard());
   view.append(aiCard(rerender));
 
@@ -110,6 +115,7 @@ export async function renderSettings(view, app) {
         h('tbody', {}, NUTRIENTS.map((n) => h('tr', {}, h('th', { scope: 'row' }, n.label), h('td', {}, formatAmount(n.key, targets[n.key])), h('td', { class: 'muted' }, KIND_TEXT[kind[n.key]])))),
       ),
     ),
+    ageCard(app.profile),
   );
 
   // バックアップ
@@ -296,5 +302,66 @@ function guideCard() {
     h('div', { class: 'guide-card-head' }, mascot('normal', 72), h('div', {}, h('h2', {}, `案内役の${NAME}`), h('p', { class: 'muted small' }, 'ホームで記録にひとこと言ったり、はじめての画面で使い方を教えたりします。'))),
     h('button', { type: 'button', class: 'btn block', onclick: openTour }, '使い方を聞く'),
     h('label', { class: 'guide-toggle' }, toggle, h('span', {}, 'ひとことと案内を表示する')),
+  );
+}
+
+const AGE_KEYS = [
+  ['energy', 'エネルギー'],
+  ['protein', 'たんぱく質'],
+  ['salt', '食塩'],
+  ['calcium', 'カルシウム'],
+  ['iron', '鉄'],
+];
+
+/** 年代ごとの目標をくらべる表（同じ性別・活動量、体重は各年代の標準） */
+function ageCard(profile) {
+  const rows = targetsByAgeGroup(profile);
+  return h(
+    'section',
+    { class: 'card' },
+    h('h2', {}, '年代ごとの1日の目標'),
+    h('p', { class: 'muted small' }, `年をとると、必要なエネルギーは減りますが、たんぱく質はほとんど減りません。色のついた行があなたの年代です（${profile.sex === 'female' ? '女性' : profile.sex === 'male' ? '男性' : '男女の平均'}・活動量は今の設定、体重は各年代の標準）。`),
+    h(
+      'div',
+      { class: 'table-scroll' },
+      h(
+        'table',
+        { class: 'ntable age-table' },
+        h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '年代'), AGE_KEYS.map(([, label]) => h('th', { scope: 'col' }, label)))),
+        h('tbody', {}, rows.map((r) => h('tr', { class: r.current ? 'current' : null }, h('th', { scope: 'row' }, r.label), AGE_KEYS.map(([k]) => h('td', {}, formatAmount(k, r.targets[k])))))),
+      ),
+    ),
+    h('p', { class: 'muted small' }, '出典：厚生労働省「日本人の食事摂取基準（2025年版）」。食塩は「これより少なく」の目標です。'),
+  );
+}
+
+/** 文字の大きさ（ふつう／大きめ） */
+function textSizeCard() {
+  const large = document.documentElement.classList.contains('large-text');
+  const set = (on) => {
+    localStorage.setItem('largeText', on ? '1' : '0');
+    document.documentElement.classList.toggle('large-text', on);
+    for (const b of seg.children) b.setAttribute('aria-selected', String((b.dataset.v === '1') === on));
+  };
+  const seg = h(
+    'div',
+    { class: 'segmented two', role: 'tablist', 'aria-label': '文字の大きさ' },
+    h('button', { type: 'button', role: 'tab', 'data-v': '0', 'aria-selected': String(!large), onclick: () => set(false) }, 'ふつう'),
+    h('button', { type: 'button', role: 'tab', 'data-v': '1', 'aria-selected': String(large), onclick: () => set(true) }, '大きめ'),
+  );
+  return h('section', { class: 'card' }, h('h2', {}, '文字の大きさ'), h('p', { class: 'muted small' }, '文字やボタンが小さくて見にくいときは「大きめ」にしてください。'), seg);
+}
+
+/** 年齢から決めた、食事管理の方針 */
+function planCard(profile) {
+  const plan = agePlan(profile.age);
+  return h(
+    'section',
+    { class: 'card plan-card' },
+    h('p', { class: 'muted small' }, `${plan.group}のあなたの食事管理`),
+    h('h2', {}, `「${plan.name}」でいきましょう`),
+    h('p', {}, plan.summary),
+    h('ul', { class: 'plan-points' }, plan.points.map((t) => h('li', {}, t))),
+    h('p', { class: 'muted small' }, '年齢を変えると、方針も変わります。下の「年代ごとの1日の目標」で、年代ごとの違いを見られます。'),
   );
 }

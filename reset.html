@@ -3,6 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // LINE の中のブラウザで開いたときは、Safari（Android は Chrome）で開き直す。
+      // LINE は、アドレスに openExternalBrowser=1 がついていると、いつものブラウザで開く
+      (function () {
+        if (!/ Line\//i.test(navigator.userAgent)) return;
+        var u = new URL(location.href);
+        if (u.searchParams.get('openExternalBrowser') === '1') return;
+        u.searchParams.set('openExternalBrowser', '1');
+        location.replace(u.toString());
+      })();
+    </script>
     <title>グルメノート｜読み込み直し・リセット</title>
     <meta name="robots" content="noindex" />
     <style>
@@ -61,8 +72,8 @@
         });
       }
 
-      // 新しい版を確実に読み込むため、アドレスに時刻をつけて開く
-      const reopen = () => location.replace(`./?t=${Date.now()}`);
+      // 新しい版を確実に読み込むため、アドレスに時刻をつけて開く。開いたら「ホーム画面に追加」をすすめる（install=1）
+      const reopen = () => location.replace(`./?t=${Date.now()}&install=1`);
 
       document.getElementById('refresh').addEventListener('click', async () => {
         status.textContent = '読み込み直しています…';

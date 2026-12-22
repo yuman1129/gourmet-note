@@ -260,3 +260,58 @@ export async function weeklyAdvice(summary) {
   const { result, model } = await askGemini({ prompt, schema });
   return { ...result, model };
 }
+
+const PER100 = S('OBJECT', {
+  description: 'この材料の100gあたりの栄養（日本食品標準成分表の値に近いもの）',
+  properties: { energy: S('NUMBER'), protein: S('NUMBER'), fat: S('NUMBER'), carbs: S('NUMBER'), salt: S('NUMBER') },
+  required: ['energy', 'protein', 'fat', 'carbs', 'salt'],
+});
+
+/**
+ * 料理の写真か料理名から、料理名・材料（1人前の量と100gあたりの栄養）を推定する
+ * 料理名だけわかって栄養がわからないとき（例：ハンバーグ）にも使う
+ * @param {{image?:Blob, name?:string}} input
+ */
+export async function estimateDish({ image, name }) {
+  const schema = S('OBJECT', {
+    properties: {
+      is_food: S('BOOLEAN'),
+      dish_name: S('STRING', { description: '料理名（例：ハンバーグ）' }),
+      ingredients: S('ARRAY', {
+        items: S('OBJECT', {
+          properties: {
+            name: S('STRING', { description: '材料名（成分表で探しやすい短い名前。例：合いびき肉、玉ねぎ、パン粉、サラダ油、ケチャップ）' }),
+            grams: S('NUMBER', { description: '1人前に使う量（g）' }),
+            seasoning: S('BOOLEAN', { description: '調味料・油なら true' }),
+            per100: PER100,
+          },
+          required: ['name', 'grams', 'seasoning', 'per100'],
+        }),
+      }),
+      note: S('STRING', { description: '推定のポイントをひとこと' }),
+    },
+    required: ['is_food', 'dish_name', 'ingredients'],
+  });
+  const prompt = [
+    'あなたは日本の管理栄養士です。栄養計算のために、料理の材料と量を推定してください。',
+    image ? '- 写真に写っている料理（1人前）を見て、料理名と材料を推定してください。' : `- 料理「${name}」の、日本の家庭で一般的な作り方の1人前の材料を挙げてください。`,
+    '- 材料は主な食材と調味料・油を分けて、ひとつずつ挙げてください（8つくらいまで）。',
+    '- per100 は、その材料の100gあたりの値です（日本食品標準成分表に近い値）。調理前の重さで考えてください。',
+    '- 食べ物でなければ is_food を false にしてください。',
+  ].join('\n');
+  const { result, model } = await askGemini({ prompt, image, schema });
+  const ingredients = (result.ingredients ?? []).filter((i) => i.name && i.grams > 0 && i.per100);
+  return { ...result, ingredients, model };
+}
+
+/** 成分表にない材料の、100gあたりの栄養の目安 */
+export async function estimateIngredient(name) {
+  const schema = S('OBJECT', { properties: { found: S('BOOLEAN'), per100: PER100 }, required: ['found', 'per100'] });
+  const prompt = [
+    'あなたは日本の管理栄養士です。',
+    `食材「${name}」の100gあたりのエネルギー(kcal)・たんぱく質(g)・脂質(g)・炭水化物(g)・食塩相当量(g)を、日本食品標準成分表や一般的な商品の表示に近い値で答えてください。`,
+    '- 食材として思い当たらないときは found を false にしてください。',
+  ].join('\n');
+  const { result } = await askGemini({ prompt, schema });
+  return result;
+}

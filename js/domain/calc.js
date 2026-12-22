@@ -30,6 +30,8 @@ export function dishPerServing(dish, foodsById) {
   const parts = [...(dish.ingredients ?? []), ...(dish.seasonings ?? [])];
   const total = sumVectors(
     parts.map((p) => {
+      // 自分で追加した材料（成分表にないもの）は、材料に持たせた100gあたりの値を使う
+      if (Array.isArray(p.per100)) return scale(p.per100, p.grams);
       const food = foodsById.get(p.foodId);
       if (!food) throw new Error(`食品番号 ${p.foodId} が見つかりません`);
       return scale(food.v, p.grams);
@@ -98,4 +100,10 @@ export function fluidIntake(entries, isDrink, dishesById = new Map()) {
     else if (e.ref.type === 'dish') ml += (dishesById.get(e.ref.id)?.volumeMl ?? 0) * (e.servings ?? 1);
   }
   return Math.round(ml);
+}
+
+/** 5つの値（エネルギー・たんぱく質・脂質・炭水化物・食塩）から、100gあたりの値の配列を作る（ほかの栄養素は不明＝null） */
+export function per100FromBasic({ energy, protein, fat, carbs, salt }) {
+  const known = { energy, protein, fat, carbs, salt };
+  return NUTRIENT_KEYS.map((k) => (k in known ? Math.max(0, Number(known[k]) || 0) : null));
 }

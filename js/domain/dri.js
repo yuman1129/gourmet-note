@@ -138,3 +138,16 @@ export function computeTargets(profile) {
 
   return { targets, kind, ranges, meta: { ageGroup: AGE_GROUPS[i].label, pal, bmr: Math.round(bmr), weight, estimated: !(weightKg > 0) } };
 }
+
+/**
+ * 年代ごとの1日の目標をくらべる（同じ性別・活動量で、体重は各年代の標準体重）
+ * @returns {{label:string, current:boolean, targets:object}[]}
+ */
+export function targetsByAgeGroup(profile) {
+  const mine = ageGroupIndex(profile.age);
+  return AGE_GROUPS.map((g, i) => ({
+    label: g.label,
+    current: i === mine,
+    targets: computeTargets({ ...profile, age: g.min, weightKg: null, menstruating: g.min >= 50 ? false : profile.menstruating }).targets,
+  }));
+}
