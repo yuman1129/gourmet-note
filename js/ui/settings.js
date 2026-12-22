@@ -6,6 +6,7 @@ import { GOALS, HOUSEHOLDS, mealBudget } from '../domain/goals.js';
 import { ACTIVITY_LEVELS } from '../domain/dri.js';
 import { clear, h, toast } from './dom.js';
 import { profileForm } from './profile-form.js';
+import { MODELS, getKey, getModel, hasKey, setKey, setModel, testKey } from '../ai/gemini.js';
 
 const KIND_TEXT = { min: '以上を目指す', max: '未満に抑える', range: '目安' };
 
@@ -88,6 +89,8 @@ export async function renderSettings(view, app) {
     h('section', { class: 'card' }, h('h2', {}, 'マイ料理'), h('p', { class: 'muted small' }, `登録数：${app.dishes.length}件。コンビニ商品や母のレシピを登録できます。`), h('a', { class: 'btn block', href: '#/dishes' }, 'マイ料理を管理する')),
     h('section', { class: 'card' }, h('h2', {}, 'ホーム画面に追加'), h('p', { class: 'muted small' }, 'アプリのように開けて、記録も消えにくくなります。'), h('a', { class: 'btn block', href: '#/install' }, 'やり方を見る')),
   );
+
+  view.append(aiCard(rerender));
 
   view.append(
     h(
@@ -182,6 +185,88 @@ export async function renderSettings(view, app) {
         h('li', {}, '「1人前の目安量」と外食・コンビニメニューの栄養は、成分表の食品を組み合わせた推計値です。特定のお店や商品の値ではありません。'),
       ),
       h('p', { class: 'muted small' }, 'このアプリは健康管理の目安を示すもので、医療上の助言ではありません。'),
+    ),
+  );
+}
+
+/** AI（Gemini）の設定。キーはこの端末の中だけに保存する */
+function aiCard(rerender) {
+  const keyInput = h('input', { type: 'password', autocomplete: 'off', spellcheck: false, placeholder: 'AIza で始まるキー', 'aria-label': 'Gemini APIキー', value: getKey() });
+  const status = h('p', { class: 'small ai-status' }, hasKey() ? '登録済みです。' : 'まだ登録されていません。');
+  const modelSelect = h(
+    'select',
+    { 'aria-label': '使うモデル', onchange: (e) => setModel(e.target.value) },
+    MODELS.map((m) => h('option', { value: m.id, selected: m.id === getModel() }, m.label)),
+  );
+  const check = async () => {
+    status.textContent = '確認しています…';
+    try {
+      const r = await testKey();
+      status.textContent = r.ok ? `使えます（${r.model}）。` : '答えが変でした。もう一度試してください。';
+    } catch (err) {
+      status.textContent = err.message;
+    }
+  };
+  return h(
+    'section',
+    { class: 'card ai-card' },
+    h('h2', {}, 'AIで写真を読み取る（任意・無料）'),
+    h('p', { class: 'muted small' }, 'GoogleのAI「Gemini」の無料APIキーを登録すると、料理の写真から料理名と量を推測したり、レシートや曲がったペットボトルの栄養成分表示を読み取ったりできます。登録しなくても、ほかの機能はすべて使えます。'),
+    h(
+      'details',
+      { class: 'ai-steps' },
+      h('summary', {}, 'キーの取り方（3分）'),
+      h(
+        'ol',
+        { class: 'small' },
+        h('li', {}, h('a', { href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener' }, 'Google AI Studio'), ' をGoogleアカウントで開きます。'),
+        h('li', {}, '「APIキーを作成」を押して、表示されたキー（AIza…）をコピーします。お金の支払い設定は不要です。'),
+        h('li', {}, '安全のため、Google Cloud のAPIキー設定で「ウェブサイトの制限」に yuman1129.github.io/* を入れておくと、ほかのサイトでは使えなくなります。'),
+        h('li', {}, '下の欄に貼り付けて「保存」を押します。'),
+      ),
+    ),
+    h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'APIキー'), keyInput),
+    h('label', { class: 'field' }, h('span', { class: 'field-label' }, '使うモデル'), modelSelect, h('small', { class: 'hint' }, '回数の上限に達したときは、ほかの無料モデルを自動で試します。')),
+    h(
+      'div',
+      { class: 'btn-row' },
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn primary',
+          onclick: async () => {
+            setKey(keyInput.value.trim());
+            toast(keyInput.value.trim() ? 'キーを保存しました' : 'キーを削除しました');
+            if (keyInput.value.trim()) await check();
+            else rerender();
+          },
+        },
+        '保存',
+      ),
+      hasKey() && h('button', { type: 'button', class: 'btn', onclick: check }, '使えるか確認'),
+      hasKey() &&
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn danger-text',
+            onclick: () => {
+              setKey('');
+              toast('キーを削除しました');
+              rerender();
+            },
+          },
+          '削除',
+        ),
+    ),
+    status,
+    h(
+      'ul',
+      { class: 'muted small ai-notes' },
+      h('li', {}, 'キーはこの端末のブラウザの中だけに保存し、ほかの人には見えません。バックアップの書き出しにも入りません。'),
+      h('li', {}, 'AIを使うときだけ、写真がGoogleに送られます。無料枠で送った内容は、Googleのサービス改善に使われることがあります。顔や個人情報が写らないようにしてください。'),
+      h('li', {}, 'AIの答えは推測です。記録する前に、料理名や量を確認してください。'),
     ),
   );
 }

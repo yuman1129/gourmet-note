@@ -8,6 +8,7 @@ import { ingredientPrice, priceFromPurchases } from '../domain/shopping.js';
 import { clear, h, openSheet, toast } from './dom.js';
 import { icon } from './icons.js';
 import { MEALS, dateNav, defaultTime, mealForHour } from './components.js';
+import { hasKey } from '../ai/gemini.js';
 
 const ESTIMATE_NOTE = '「〜風」は成分表から計算した目安です。正確に記録したいときは、パッケージの栄養成分表示から登録してください。';
 
@@ -121,7 +122,48 @@ export async function renderLog(view, app) {
   const results = h('div', { class: 'results', 'aria-live': 'polite' });
   const title = h('h2', {});
   const hint = h('p', { class: 'muted small' });
+  // AI（Gemini）で料理の写真から推測する
+  const photoInput = h('input', { type: 'file', accept: 'image/*', class: 'visually-hidden', 'aria-label': '料理の写真', onchange: (e) => guessFromPhoto(e.target.files?.[0]) });
+  const aiButton = h('label', { class: 'btn ghost block ai-photo-btn' }, icon('camera', 18), ' 料理の写真からAIで推測', photoInput);
+  aiButton.addEventListener('click', (e) => {
+    if (hasKey()) return;
+    e.preventDefault();
+    toast('マイページでGeminiのAPIキーを登録すると使えます');
+    location.hash = '#/settings';
+  });
+  async function guessFromPhoto(file) {
+    if (!file) return;
+    photoInput.value = '';
+    results.replaceChildren(h('div', { class: 'ai-busy' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), h('span', {}, 'AIが写真を見ています…（10秒ほど）')));
+    try {
+      const { guessMeal } = await import('../ai/features.js');
+      const r = await guessMeal(file);
+      if (!r.is_food || r.items.length === 0) {
+        results.replaceChildren(h('p', { class: 'scan-error small' }, '食べ物が見つかりませんでした。料理が大きく写るように撮り直してください。'));
+        return;
+      }
+      const text = r.items.map((i) => `${i.name} ${Math.round(i.grams)}g`).join('、');
+      input.value = text;
+      const conf = { high: '自信あり', medium: 'たぶん', low: '自信なし' }[r.confidence] ?? '';
+      showBatch(
+        text,
+        h(
+          'div',
+          { class: 'ai-result' },
+          h('p', {}, h('strong', {}, `AIの推測：${r.dish_name}`), conf && h('span', { class: `tag ${r.confidence === 'high' ? 'mine' : 'menu'}` }, conf)),
+          r.note && h('p', { class: 'muted small' }, r.note),
+          h('p', { class: 'muted small' }, '量は写真からの推測です。違うときは候補や量（入力欄の「150g」など）を直してください。'),
+          h('a', { class: 'not-found', href: `#/dishes?new=${encodeURIComponent(r.dish_name)}` }, `「${r.dish_name}」をマイ料理として登録する →`),
+        ),
+      );
+    } catch (err) {
+      console.error(err);
+      results.replaceChildren(h('p', { class: 'scan-error small' }, err.message || 'AIの読み取りに失敗しました'));
+    }
+  }
+
   const applyKind = () => {
+    aiButton.hidden = kind !== 'food';
     title.textContent = KIND_TEXT[kind].title;
     hint.textContent = KIND_TEXT[kind].hint;
     input.placeholder = KIND_TEXT[kind].placeholder;
@@ -135,6 +177,7 @@ export async function renderLog(view, app) {
       title,
       hint,
       h('div', { class: 'search-box' }, icon('search', 20), input),
+      aiButton,
       results,
     ),
   );
@@ -287,9 +330,16 @@ export async function renderLog(view, app) {
   }
 
   // まとめて入力: それぞれの品目を一番近い候補に結びつけて、確認してから記録する
-  function showBatch(text) {
+  function showBatch(text, header = null) {
     const rows = parseMealText(text).map((p) => {
       let options = search(app.index, p.query, 12).map((hit) => toChoice(app, hit));
+      // 見つからないときは「鶏の唐揚げ」→「唐揚げ」「鶏」のように分けて探す
+      if (options.length === 0) {
+        for (const part of p.query.split(/[のと・]/).filter((x) => x.length > 1).reverse()) {
+          options = search(app.index, part, 12).map((hit) => toChoice(app, hit));
+          if (options.length) break;
+        }
+      }
       // 飲み物のときや「500ml」と書いたときは、飲み物の候補を先に出す
       if (kind === 'drink' || p.ml) options = [...options.filter((c) => isDrinkChoice(app, c)), ...options.filter((c) => !isDrinkChoice(app, c))];
       options = options.slice(0, 6);
@@ -342,7 +392,7 @@ export async function renderLog(view, app) {
       afterAdd(`${chosen.length}品を記録しました`);
     });
     draw();
-    results.replaceChildren(h('p', { class: 'results-head' }, 'この内容で記録しますか？ 違うときは候補を選び直せます'), list, submit);
+    results.replaceChildren(header ?? '', h('p', { class: 'results-head' }, 'この内容で記録しますか？ 違うときは候補を選び直せます'), list, submit);
   }
 
   let timer;

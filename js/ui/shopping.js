@@ -6,6 +6,7 @@ import { displayName, search } from '../domain/search.js';
 import { clear, h, toast } from './dom.js';
 import { icon } from './icons.js';
 import { dateNav } from './components.js';
+import { hasKey } from '../ai/gemini.js';
 
 // 買い物でよく使う名前（成分表の名前だと見つけにくいもの）
 const SHOPPING_WORDS = [
@@ -16,6 +17,18 @@ const SHOPPING_WORDS = [
   { words: ['ゆでうどん', 'うどん'], foodId: '01039', name: 'うどん（ゆで）' },
   { words: ['ゆでそば', 'そば'], foodId: '01128', name: 'そば（ゆで）' },
 ];
+
+/** 名前から成分表の食品を1つ選ぶ（買い物の別名 → よく食べる食品 → 成分表） */
+function matchFood(app, name) {
+  const q = String(name ?? '').trim();
+  if (!q) return null;
+  const w = SHOPPING_WORDS.find((x) => x.words.includes(q));
+  if (w) return { foodId: w.foodId, foodName: displayName(app.foodsById.get(w.foodId).n) };
+  const hit = search(app.index, q, 10).find((r) => r.type !== 'dish');
+  if (!hit) return null;
+  const f = hit.type === 'common' ? app.foodsById.get(hit.item.id) : hit.item;
+  return { foodId: f.id, foodName: displayName(f.n) };
+}
 
 export async function renderShopping(view, app) {
   const rerender = () => renderShopping(clear(view), app);
@@ -126,6 +139,8 @@ export async function renderShopping(view, app) {
     rerender();
   };
 
+  view.append(receiptCard(app, rerender));
+
   view.append(
     h(
       'form',
@@ -211,5 +226,134 @@ export async function renderShopping(view, app) {
       h('p', { class: 'muted small' }, '買った食材の値段は、マイ料理（自炊）の「1人前の値段」の計算に使います。カレンダーで見るときは、分析の「食費」で「買い物」を選んでください。'),
       h('a', { class: 'btn ghost block', href: '#/analysis', onclick: () => { sessionStorage.setItem('analysisMode', 'money'); sessionStorage.setItem('moneySource', 'shopping'); } }, '食費カレンダーで見る'),
     ),
+  );
+}
+
+/** レシートを撮って、AIで買い物の一覧にする */
+function receiptCard(app, rerender) {
+  const box = h('div', { class: 'receipt-box' });
+  const fileInput = h('input', { type: 'file', accept: 'image/*', class: 'visually-hidden', 'aria-label': 'レシートの写真', onchange: (e) => read(e.target.files?.[0]) });
+  const button = h('label', { class: 'btn primary block' }, icon('camera', 18), ' レシートを撮ってAIで読み取る', fileInput);
+  button.addEventListener('click', (e) => {
+    if (hasKey()) return;
+    e.preventDefault();
+    toast('マイページでGeminiのAPIキーを登録すると使えます');
+    location.hash = '#/settings';
+  });
+
+  async function read(file) {
+    if (!file) return;
+    fileInput.value = '';
+    box.replaceChildren(h('div', { class: 'ai-busy' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), h('span', {}, 'AIがレシートを読んでいます…（10〜20秒）')));
+    try {
+      const { readReceipt, fitToTotal } = await import('../ai/features.js');
+      const r = await readReceipt(file);
+      if (!r.is_receipt || r.items.length === 0) {
+        box.replaceChildren(h('p', { class: 'scan-error small' }, 'レシートを読み取れませんでした。レシート全体がまっすぐ写るように撮り直してください。'));
+        return;
+      }
+      review(r, fitToTotal);
+    } catch (err) {
+      console.error(err);
+      box.replaceChildren(h('p', { class: 'scan-error small' }, err.message || '読み取りに失敗しました'));
+    }
+  }
+
+  function review(r, fitToTotal) {
+    const sum = r.items.reduce((s, i) => s + (i.price || 0), 0);
+    const taxGap = r.total > sum;
+    let fit = taxGap;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(r.date ?? '') && r.date <= app.todayKey ? r.date : app.date;
+    const rows = r.items.map((it) => ({ ...it, checked: it.is_food !== false, match: matchFood(app, it.name), grams: it.grams || '' }));
+    const list = h('ul', { class: 'receipt-list' });
+    const totalLine = h('p', { class: 'total' });
+    const prices = () => (fit ? fitToTotal(rows, r.total) : rows).map((x) => x.price);
+
+    const draw = () => {
+      const ps = prices();
+      list.replaceChildren(
+        ...rows.map((row, i) =>
+          h(
+            'li',
+            { class: row.checked ? '' : 'off' },
+            h('input', { type: 'checkbox', checked: row.checked, 'aria-label': `${row.name}を保存する`, onchange: (e) => { row.checked = e.target.checked; draw(); } }),
+            h(
+              'div',
+              { class: 'receipt-main' },
+              h('input', {
+                type: 'text',
+                value: row.name,
+                'aria-label': '食材名',
+                onchange: (e) => {
+                  row.name = e.target.value;
+                  row.match = matchFood(app, row.name);
+                  draw();
+                },
+              }),
+              h('small', { class: 'muted' }, `${row.original}${row.match ? ` → 成分表「${row.match.foodName}」` : ''}`),
+              h(
+                'div',
+                { class: 'receipt-nums' },
+                h('label', {}, h('input', { type: 'number', inputmode: 'decimal', min: 0, value: row.grams, placeholder: '量', 'aria-label': '1個の量', onchange: (e) => (row.grams = e.target.value) }), h('span', { class: 'muted small' }, 'g/mL ×')),
+                h('label', {}, h('input', { type: 'number', inputmode: 'numeric', min: 1, value: row.count || 1, 'aria-label': '個数', onchange: (e) => (row.count = Number(e.target.value) || 1) }), h('span', { class: 'muted small' }, '個')),
+              ),
+            ),
+            h('label', { class: 'receipt-price' }, h('input', { type: 'number', inputmode: 'numeric', min: 0, value: ps[i], 'aria-label': '金額', onchange: (e) => { row.price = Number(e.target.value) || 0; fit = false; draw(); } }), h('span', { class: 'muted small' }, '円')),
+          ),
+        ),
+      );
+      const chosen = rows.map((row, i) => (row.checked ? ps[i] : 0)).reduce((a, b) => a + b, 0);
+      totalLine.textContent = `保存する合計 ${chosen.toLocaleString()}円${r.total ? `（レシートの合計 ${r.total.toLocaleString()}円）` : ''}`;
+    };
+
+    const save = async () => {
+      const ps = prices();
+      let n = 0;
+      for (const [i, row] of rows.entries()) {
+        if (!row.checked) continue;
+        await store.savePurchase({
+          id: newId(),
+          date,
+          createdAt: Date.now() + i,
+          name: row.name,
+          ...(row.match ? { foodId: row.match.foodId } : {}),
+          grams: Number(row.grams) || null,
+          count: Math.max(1, Number(row.count) || 1),
+          price: Math.round(ps[i]),
+          ...(r.shop ? { shop: r.shop } : {}),
+          source: 'receipt',
+        });
+        n += 1;
+      }
+      await app.loadPrices();
+      app.date = date;
+      toast(`${n}品を保存しました`);
+      rerender();
+    };
+
+    draw();
+    box.replaceChildren(
+      h('p', {}, h('strong', {}, `${r.shop || 'お店'}・${Number(date.slice(5, 7))}月${Number(date.slice(8))}日`), h('span', { class: 'muted small' }, ` ${rows.length}行を読み取りました`)),
+      taxGap &&
+        h(
+          'label',
+          { class: 'field inline' },
+          h('input', { type: 'checkbox', checked: fit, onchange: (e) => { fit = e.target.checked; draw(); } }),
+          h('span', { class: 'small' }, `合計（税込 ${r.total.toLocaleString()}円）に合わせて、消費税を各商品に割り振る`),
+        ),
+      list,
+      totalLine,
+      h('p', { class: 'muted small' }, '食べ物以外（袋・日用品）はチェックを外してください。量（g/mL）を入れると、自炊の一食分の値段を計算できます。'),
+      h('button', { type: 'button', class: 'btn primary block', onclick: save }, 'チェックしたものを保存'),
+    );
+  }
+
+  return h(
+    'section',
+    { class: 'card' },
+    h('h2', {}, 'レシートから入れる'),
+    button,
+    h('p', { class: 'muted small' }, hasKey() ? 'AI（Gemini）がレシートの商品と金額を読み取ります。保存する前に確認・修正できます。' : 'マイページでGeminiのAPIキー（無料）を登録すると使えます。'),
+    box,
   );
 }
