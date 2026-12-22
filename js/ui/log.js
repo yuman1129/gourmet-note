@@ -10,6 +10,7 @@ import { icon } from './icons.js';
 import { MEALS, dateNav, defaultTime, mealForHour } from './components.js';
 import { aiAvailable } from '../ai/gemini.js';
 import { productLookup } from './ai-product.js';
+import { chainLookup, isEatOutDish } from './ai-chain.js';
 
 const ESTIMATE_NOTE = '「〜風」は成分表から計算した目安です。正確に記録したいときは、パッケージの栄養成分表示から登録してください。';
 
@@ -26,6 +27,17 @@ const SHOP_GROUPS = [
   { label: '外食', match: (d) => d.category === '外食', note: ESTIMATE_NOTE },
 ];
 const MY_GROUP = { label: 'マイ料理' };
+// 外食で出すお店のグループ（コンビニ・ファストフード・外食メニュー）
+const OUT_GROUPS = SHOP_GROUPS.filter((g) => !['飲み物', 'お菓子'].includes(g.label));
+// 家（自炊）で出すグループ
+const HOME_GROUPS = SHOP_GROUPS.filter((g) => ['お菓子'].includes(g.label));
+
+/** 外食（お店で食べた・買った）の料理か */
+function isOutChoice(app, choice) {
+  if (choice.kind !== 'dish') return false;
+  const d = app.dishesById.get(choice.id);
+  return isEatOutDish(d) || !!d?.shop || ['コンビニ', 'カップ麺'].includes(d?.category);
+}
 
 // 「水」と入れたときは、水の記録（エネルギー0・水分量に入る）にする
 const WATER_WORDS = ['水', 'お水', 'みず', 'ミネラルウォーター', '水道水', '白湯', 'さゆ', '炭酸水', '天然水'].map(normalize);
@@ -87,7 +99,8 @@ export async function renderLog(view, app) {
   // 食べ物と飲み物の切り替え
   let kind = sessionStorage.getItem('logKind') === 'drink' ? 'drink' : 'food';
   const KIND_TEXT = {
-    food: { title: '何を食べましたか？', placeholder: '例：ラーメン、ライス、からあげ2個', hint: '「、」で区切ると、まとめて入力できます。「大盛り」「2個」などの量も読み取ります。' },
+    food: { title: '何を食べましたか？', placeholder: '例：ごはん、みそ汁、からあげ2個', hint: '「、」で区切ると、まとめて入力できます。「大盛り」「2個」などの量も読み取ります。' },
+    out: { title: 'お店で何を食べましたか？', placeholder: '例：牛丼、醤油ラーメン、ビッグマック', hint: 'メニュー名で探せます。チェーン店なら、下の「チェーン店をAIで調べる」で1食分の値段とカロリーの目安が出ます。' },
     drink: { title: '何を飲みましたか？', placeholder: '例：水 300ml、コーラ 500ml', hint: '量は「500ml」「350cc」「1.5L」のように書けます。ペットボトルの大きさに合わせて入れてください。' },
   };
   const kindTabs = h(
@@ -107,6 +120,35 @@ export async function renderLog(view, app) {
             kind = value;
             sessionStorage.setItem('logKind', kind);
             for (const b of kindTabs.children) b.setAttribute('aria-selected', String(b === e.currentTarget));
+            applyKind();
+            input.value = '';
+            update();
+          },
+        },
+        label,
+      ),
+    ),
+  );
+
+  // 家で作った（自炊）か、外食・お店か
+  let place = sessionStorage.getItem('logPlace') === 'out' ? 'out' : 'home';
+  const placeTabs = h(
+    'div',
+    { class: 'segmented two place-tabs', role: 'tablist', 'aria-label': '自炊と外食' },
+    [
+      ['home', '家で作った（自炊）'],
+      ['out', '外食・お店'],
+    ].map(([value, label]) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          role: 'tab',
+          'aria-selected': String(value === place),
+          onclick: (e) => {
+            place = value;
+            sessionStorage.setItem('logPlace', place);
+            for (const b of placeTabs.children) b.setAttribute('aria-selected', String(b === e.currentTarget));
             applyKind();
             input.value = '';
             update();
@@ -163,10 +205,12 @@ export async function renderLog(view, app) {
   }
 
   const applyKind = () => {
-    aiButton.hidden = kind !== 'food';
-    title.textContent = KIND_TEXT[kind].title;
-    hint.textContent = KIND_TEXT[kind].hint;
-    input.placeholder = KIND_TEXT[kind].placeholder;
+    const text = KIND_TEXT[kind === 'food' && place === 'out' ? 'out' : kind];
+    aiButton.hidden = kind !== 'food' || place === 'out';
+    placeTabs.hidden = kind !== 'food';
+    title.textContent = text.title;
+    hint.textContent = text.hint;
+    input.placeholder = text.placeholder;
   };
   applyKind();
   view.append(
@@ -174,6 +218,7 @@ export async function renderLog(view, app) {
       'section',
       { class: 'card' },
       kindTabs,
+      placeTabs,
       title,
       hint,
       h('div', { class: 'search-box' }, icon('search', 20), input),
@@ -194,7 +239,9 @@ export async function renderLog(view, app) {
     const est = extra.price == null ? priceEstimate(app, choice, amount) : null;
     const price = extra.price ?? est?.yen ?? null;
     const priceSource = extra.price != null ? (extra.priceSource ?? 'actual') : 'estimate';
-    await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), eatenAt, ...(price != null ? { price, priceSource } : {}), ...log });
+    // 食べ物は「自炊」か「外食」かを残す（お店の料理を選んだときは、タブに関係なく外食）
+    const where = choice.kind === 'water' || isDrinkChoice(app, choice) ? {} : { place: isOutChoice(app, choice) ? 'out' : place };
+    await store.addLog({ id: newId(), date: app.date, meal, createdAt: Date.now(), eatenAt, ...(price != null ? { price, priceSource } : {}), ...where, ...log });
   };
 
   const afterAdd = (message) => {
@@ -224,16 +271,22 @@ export async function renderLog(view, app) {
   // 商品名（銘柄・味）で探したいときは、AIで市販品を調べてマイ料理に保存する
   const aiLookup = (q) => (aiAvailable() && q.trim().length >= 2 ? productLookup(app, q, (dish) => openAmount(toChoice(app, { type: 'dish', item: dish }))) : '');
 
+  // 外食で探しているときは、チェーン店のメニューとしてAIで調べられるようにする
+  const outLookup = (q) => (kind === 'food' && place === 'out' && aiAvailable() ? chainLookup(app, (dish) => openAmount(toChoice(app, { type: 'dish', item: dish })), { menu: q }) : '');
+
   // 検索語が空のときは「よく食べるもの」を出す
   const recentAll = await recentChoices(app, 20);
-  const recent = recentAll.filter((c) => !isDrinkChoice(app, c)).slice(0, 6);
+  const recentFood = recentAll.filter((c) => !isDrinkChoice(app, c));
+  const recent = recentFood.filter((c) => c.place !== 'out').slice(0, 6);
+  const recentOut = recentFood.filter((c) => c.place === 'out').slice(0, 6);
   function showSuggestions() {
     if (kind === 'drink') return showDrinks();
+    if (place === 'out') return showEatOut();
     const list = recent.length ? recent : app.common.slice(0, 6).map((c) => toChoice(app, { type: 'common', item: c }));
     const groupChips = h(
       'div',
       { class: 'quick-chips' },
-      SHOP_GROUPS.map((g) => h('button', { type: 'button', class: 'chip-btn', onclick: () => showGroup(g) }, g.label)),
+      HOME_GROUPS.map((g) => h('button', { type: 'button', class: 'chip-btn', onclick: () => showGroup(g) }, g.label)),
       h('button', { type: 'button', class: 'chip-btn', onclick: () => showGroup(MY_GROUP) }, 'マイ料理'),
       h('a', { class: 'chip-btn outline', href: '#/dishes?new=&scan=1' }, icon('camera', 16), ' 成分表示を撮って登録'),
       h('a', { class: 'chip-btn outline', href: '#/shopping' }, icon('cart', 16), ' 買い物を記録'),
@@ -248,8 +301,25 @@ export async function renderLog(view, app) {
       ...list.map(resultRow),
       h('p', { class: 'results-head' }, '料理のジャンルから選ぶ'),
       genreChips,
-      h('p', { class: 'results-head' }, 'お店・飲み物・お菓子から選ぶ'),
+      h('p', { class: 'results-head' }, 'マイ料理・お菓子から選ぶ'),
       groupChips,
+    );
+  }
+
+  // 外食のときの候補: よく行くお店のメニュー＋チェーン店をAIで調べる＋お店から選ぶ
+  function showEatOut() {
+    const myShops = [...new Set(app.dishes.filter((d) => d.shop && isEatOutDish(d)).map((d) => d.shop))];
+    const shopChips = h(
+      'div',
+      { class: 'quick-chips' },
+      myShops.map((shop) => h('button', { type: 'button', class: 'chip-btn selected-soft', onclick: () => showGroup({ label: shop, shop, match: () => false }) }, shop)),
+      OUT_GROUPS.map((g) => h('button', { type: 'button', class: 'chip-btn', onclick: () => showGroup(g) }, g.label)),
+    );
+    results.replaceChildren(
+      ...(recentOut.length ? [h('p', { class: 'results-head' }, 'よく食べる外食'), ...recentOut.map(resultRow)] : []),
+      chainLookup(app, (dish) => openAmount(toChoice(app, { type: 'dish', item: dish }))),
+      h('p', { class: 'results-head' }, 'お店から選ぶ'),
+      shopChips,
     );
   }
 
@@ -318,14 +388,17 @@ export async function renderLog(view, app) {
     if (kind === 'drink') hits = hits.filter((c) => isDrinkChoice(app, c));
     if (isWaterQuery(q) || (kind === 'drink' && normalize('水').startsWith(normalize(q)))) hits.unshift(WATER_CHOICE);
     if (hits.length === 0) {
-      results.replaceChildren(h('p', { class: 'muted' }, '見つかりませんでした。ひらがなや別の言い方でも試してみてください。'), aiLookup(q), notFound(q));
+      results.replaceChildren(h('p', { class: 'muted' }, '見つかりませんでした。ひらがなや別の言い方でも試してみてください。'), outLookup(q), aiLookup(q), notFound(q));
       return;
     }
     // マイ料理・外食・よく食べる食品と、成分表の食品を分けて見せる
-    const top = hits.filter((c) => c.source !== 'food');
+    let top = hits.filter((c) => c.source !== 'food');
     const raw = hits.filter((c) => c.source === 'food');
+    // 外食のときは、お店の料理を先に出す
+    if (kind === 'food' && place === 'out') top = [...top.filter((c) => isOutChoice(app, c)), ...top.filter((c) => !isOutChoice(app, c))];
     results.replaceChildren(
       ...(top.length ? [h('p', { class: 'results-head' }, '候補'), ...top.map(resultRow)] : []),
+      outLookup(q),
       aiLookup(q),
       ...(raw.length ? [h('p', { class: 'results-head' }, '食品成分表から'), ...raw.slice(0, 15).map(resultRow)] : []),
       notFound(q),
@@ -447,7 +520,7 @@ export async function renderLog(view, app) {
           h(
             'button',
             { type: 'button', class: 'entry-main', 'aria-label': `${app.entryName(e)}の時間と値段を変える`, onclick: () => editEntrySheet(app, e, refreshEntries) },
-            h('span', {}, app.entryName(e)),
+            h('span', {}, app.entryName(e), e.place && h('span', { class: `tag place-${e.place}` }, e.place === 'out' ? '外食' : '自炊')),
             h('small', { class: 'muted' }, e.ml ? ` ${e.ml}mL` : e.grams ? ` ${Math.round(e.grams)}${app.isDrink(e.ref.id) ? 'mL' : 'g'}` : ` ${e.servings}人前`),
             h('small', { class: 'entry-meta' }, `${e.eatenAt ?? '時間なし'}${e.price != null ? `・${e.priceSource === 'estimate' ? '約' : ''}${e.price.toLocaleString()}円${e.priceSource === 'estimate' ? '（目安）' : ''}` : ''}`),
           ),
@@ -483,8 +556,9 @@ function toChoice(app, hit) {
   if (hit.type === 'dish') {
     const d = hit.item;
     const kcal = Math.round(dishPerServing(d, app.foodsById)[0]);
-    const tag = d.category ? d.shop ?? d.category : d.source === 'mom' ? '母のレシピ' : d.ai ? 'AIの目安' : d.shop ?? 'マイ料理';
-    return { kind: 'dish', source: 'dish', id: d.id, name: d.name, tag, tagClass: d.category ? 'menu' : 'mine', estimated: !!d.category, sub: `1人前 ${kcal}kcal` };
+    const tag = d.category ? d.shop ?? d.category : d.source === 'mom' ? '母のレシピ' : d.ai ? (d.shop ? `${d.shop}・AIの目安` : 'AIの目安') : d.shop ?? 'マイ料理';
+    const price = d.price ? `・約${d.price.toLocaleString()}円` : '';
+    return { kind: 'dish', source: 'dish', id: d.id, name: d.name, tag, tagClass: d.category ? 'menu' : 'mine', estimated: !!d.category, sub: `1人前 ${kcal}kcal${isEatOutDish(d) ? price : ''}` };
   }
   if (hit.type === 'common') {
     const c = hit.item;
@@ -545,18 +619,23 @@ async function recentChoices(app, limit = 6) {
   return [...counts.values()]
     .sort((a, b) => b.count - a.count)
     .map(({ log }) => {
-      if (log.ref.type === 'water') return null;
-      if (log.ref.type === 'dish') {
-        const d = app.dishesById.get(log.ref.id);
-        return d ? toChoice(app, { type: 'dish', item: d }) : null;
-      }
-      const common = app.common.find((c) => c.id === log.ref.id && c.name === log.label);
-      if (common) return toChoice(app, { type: 'common', item: common });
-      const food = app.foodsById.get(log.ref.id);
-      return food ? { ...toChoice(app, { type: 'food', item: food }), grams: log.grams, sub: `前回 ${Math.round(log.grams)}g` } : null;
+      const c = recentChoice(app, log);
+      return c ? { ...c, place: log.place ?? (isOutChoice(app, c) ? 'out' : 'home') } : null;
     })
     .filter(Boolean)
     .slice(0, limit);
+}
+
+function recentChoice(app, log) {
+  if (log.ref.type === 'water') return null;
+  if (log.ref.type === 'dish') {
+    const d = app.dishesById.get(log.ref.id);
+    return d ? toChoice(app, { type: 'dish', item: d }) : null;
+  }
+  const common = app.common.find((c) => c.id === log.ref.id && c.name === log.label);
+  if (common) return toChoice(app, { type: 'common', item: common });
+  const food = app.foodsById.get(log.ref.id);
+  return food ? { ...toChoice(app, { type: 'food', item: food }), grams: log.grams, sub: `前回 ${Math.round(log.grams)}g` } : null;
 }
 
 /** 量を決めるシート */
@@ -737,17 +816,44 @@ function editEntrySheet(app, entry, onSaved) {
   const timeInput = h('input', { type: 'time', value: entry.eatenAt ?? '', 'aria-label': '食べた時間' });
   const priceInput = h('input', { type: 'number', inputmode: 'numeric', min: 0, value: entry.price ?? '', placeholder: '空でOK', 'aria-label': '値段（円）' });
   const note = entry.priceSource === 'estimate' ? '今の値段は目安です。実際に払った金額に直すと、食費が正確になります。' : '';
+  // 自炊か外食か（食べ物だけ）
+  let place = entry.place;
+  const placeSeg =
+    entry.place &&
+    h(
+      'div',
+      { class: 'segmented two', role: 'radiogroup', 'aria-label': '自炊と外食' },
+      [
+        ['home', '自炊'],
+        ['out', '外食'],
+      ].map(([value, label]) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            role: 'radio',
+            'aria-checked': String(value === place),
+            'aria-selected': String(value === place),
+            onclick: (e) => {
+              place = value;
+              for (const b of placeSeg.children) b.setAttribute('aria-selected', String(b === e.currentTarget));
+            },
+          },
+          label,
+        ),
+      ),
+    );
   openSheet({
     title: app.entryName(entry),
-    subtitle: '食べた時間と値段',
-    body: [h('div', { class: 'row-2 sheet-extra' }, h('label', { class: 'field' }, h('span', { class: 'field-label' }, '食べた時間'), timeInput), h('label', { class: 'field' }, h('span', { class: 'field-label' }, '値段（円）'), priceInput)), note && h('p', { class: 'muted small' }, note)],
+    subtitle: entry.place ? '食べた時間・値段・自炊か外食か' : '食べた時間と値段',
+    body: [h('div', { class: 'row-2 sheet-extra' }, h('label', { class: 'field' }, h('span', { class: 'field-label' }, '食べた時間'), timeInput), h('label', { class: 'field' }, h('span', { class: 'field-label' }, '値段（円）'), priceInput)), placeSeg, note && h('p', { class: 'muted small' }, note)],
     actions: [
       { label: 'やめる' },
       {
         label: '保存する',
         primary: true,
         onClick: async () => {
-          const next = { ...entry, eatenAt: timeInput.value || undefined };
+          const next = { ...entry, eatenAt: timeInput.value || undefined, ...(place ? { place } : {}) };
           if (priceInput.value === '') delete next.price;
           else if (Math.round(Number(priceInput.value)) !== entry.price) {
             next.price = Math.round(Number(priceInput.value));

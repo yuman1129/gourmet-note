@@ -697,3 +697,22 @@ details.fold .card-head:empty { display: none; }
 .pull-indicator.show { opacity: 1; }
 .pull-arrow { width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform 0.2s; }
 .pull-indicator.ready .pull-arrow { transform: rotate(-135deg); border-color: var(--accent); }
+
+/* 自炊と外食 */
+.place-tabs { margin-top: 8px; }
+.tag.place-out { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
+.tag.place-home { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.chain-item { grid-template-rows: auto auto auto; }
+.chain-item svg { grid-row: 1 / 4; }
+.chip-btn.selected-soft { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.chain-lookup { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin: 12px 0; background: var(--card); display: grid; gap: 8px; }
+.chain-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chain-form .btn { grid-column: 1 / -1; }
+.chain-form input { width: 100%; min-width: 0; }
+.chain-item .chain-figures { display: flex; gap: 12px; font-size: 1rem; }
+.chain-item .chain-figures strong:last-child { color: var(--accent); }
+.place-bar { margin: 8px 0; }
+.place-bar-track { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--line); }
+.place-bar-track .out { background: var(--accent); }
+.place-bar-track .home { background: var(--good); }
+.place-bar p { margin: 6px 0 0; }

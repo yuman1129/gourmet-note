@@ -1,7 +1,7 @@
 // 食費の画面（分析の中）: 月はカレンダー、年は月ごとのグラフで見る
 import { store } from '../db/store.js';
 import { mealBudget, householdSize } from '../domain/goals.js';
-import { monthGrid, spendByDate, spendByMonth, summarizeSpend } from '../domain/money.js';
+import { monthGrid, spendByDate, spendByMonth, spendByPlace, summarizeSpend } from '../domain/money.js';
 import { cssVar, h } from './dom.js';
 
 let mode = 'month';
@@ -87,6 +87,7 @@ export async function renderMoney(view, app, rerender) {
     const estimated = source === 'eaten' ? logs.filter((l) => l.price != null && l.priceSource === 'estimate').reduce((s, l) => s + l.price, 0) : 0;
     const weeks = monthGrid(year, month);
     const sum = summarizeSpend(byDate, weeks.flat().filter(Boolean));
+    const byPlace = source === 'eaten' ? spendByPlace(logs) : null;
     const prev = month === 1 ? [year - 1, 12] : [year, month - 1];
     const next = month === 12 ? [year + 1, 1] : [year, month + 1];
 
@@ -114,6 +115,7 @@ export async function renderMoney(view, app, rerender) {
             h('span', { class: 'muted small' }, dailyBudget ? '年収から計算' : 'マイページで年収を入れると表示'),
           ),
         ),
+        byPlace && byPlace.out + byPlace.home > 0 && placeBar(byPlace),
         h(
           'table',
           { class: 'money-cal' },
@@ -202,4 +204,16 @@ export async function renderMoney(view, app, rerender) {
       },
     });
   }
+}
+
+/** 外食と自炊の食費の割合 */
+function placeBar({ out, home, other }) {
+  const total = out + home + other;
+  const pct = (v) => `${Math.round((v / total) * 100)}%`;
+  return h(
+    'div',
+    { class: 'place-bar' },
+    h('div', { class: 'place-bar-track', role: 'img', 'aria-label': `外食 ${out}円、自炊 ${home}円` }, h('span', { class: 'out', style: `width:${pct(out)}` }), h('span', { class: 'home', style: `width:${pct(home)}` })),
+    h('p', { class: 'small' }, h('span', { class: 'tag place-out' }, '外食'), ` ${out.toLocaleString()}円（${pct(out)}）　`, h('span', { class: 'tag place-home' }, '自炊'), ` ${home.toLocaleString()}円（${pct(home)}）`, other > 0 ? h('span', { class: 'muted' }, `　分けていない記録 ${other.toLocaleString()}円`) : ''),
+  );
 }

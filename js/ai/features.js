@@ -234,6 +234,67 @@ export function productToDish(p, id) {
   };
 }
 
+/**
+ * チェーン店（外食）のメニューを、1食分の値段とカロリーの目安つきで出す（例: 山岡家、すき家、サイゼリヤ）
+ * @param {string} shop お店の名前
+ * @param {string} [menu] 料理名（空ならそのお店の定番メニュー）
+ */
+export async function lookupChainMenu(shop, menu = '') {
+  const schema = S('OBJECT', {
+    properties: {
+      shop: S('STRING', { description: 'お店の正式な名前（例: ラーメン山岡家、すき家）。チェーン店として知らなければ空' }),
+      items: S('ARRAY', {
+        items: S('OBJECT', {
+          properties: {
+            name: S('STRING', { description: 'メニュー名とサイズ（例: 醤油ラーメン、牛丼 並盛）' }),
+            energy: S('NUMBER', { description: '1食分のエネルギー（kcal）' }),
+            protein: S('NUMBER', { description: '1食分（g）' }),
+            fat: S('NUMBER', { description: '1食分（g）' }),
+            carbs: S('NUMBER', { description: '1食分の炭水化物（g）' }),
+            salt: S('NUMBER', { description: '1食分の食塩相当量（g）' }),
+            price: S('INTEGER', { description: '1食分の店内価格（円・税込）。分からなければ 0' }),
+            confidence: S('STRING', { enum: ['high', 'medium', 'low'], description: '値にどれだけ自信があるか' }),
+          },
+          required: ['name', 'energy', 'protein', 'fat', 'carbs', 'salt', 'price', 'confidence'],
+        }),
+      }),
+    },
+    required: ['shop', 'items'],
+  });
+  const q = String(menu ?? '').trim();
+  const prompt = [
+    'あなたは日本の外食チェーンにくわしい管理栄養士です。',
+    q ? `日本のチェーン店「${shop}」の「${q}」に当てはまるメニューを、よく頼まれるものから最大6つ挙げてください。` : `日本のチェーン店「${shop}」の定番メニューを、よく頼まれるものから8つ挙げてください。`,
+    '- 値はすべて「1食分（1人前・1杯・1個）」です。お店が公表している栄養成分と価格をもとにしてください。',
+    '- サイズ違い（並・大盛りなど）は、よく頼まれる1つにしてください。',
+    '- 正確な値を知らないときは、似た料理から推定し、confidence を low にしてください。',
+    '- そのお店を知らないとき、または当てはまるメニューがないときは、items を空にしてください。',
+  ].join('\n');
+  const { result, model } = await askGemini({ prompt, schema });
+  const items = (result.items ?? []).filter((p) => p.name && p.energy > 0).slice(0, 8);
+  return { shop: result.shop || shop, items, model };
+}
+
+/** チェーン店のメニューを、マイ料理（外食）として保存できる形に直す */
+export function chainToDish(shop, p, id) {
+  const r1 = (v) => Math.round((Number(v) || 0) * 10) / 10;
+  return {
+    id,
+    name: p.name,
+    source: 'self',
+    ai: true,
+    role: 'set',
+    shop,
+    eatOut: true,
+    aliases: [shop],
+    note: `AI（Gemini）が出した${shop}の目安です。正確な値はお店の栄養成分表で確認してください。`,
+    servings: 1,
+    nutrition: { energy: Math.round(Number(p.energy) || 0), protein: r1(p.protein), fat: r1(p.fat), carbs: r1(p.carbs), salt: r1(p.salt) },
+    ...(p.price > 0 ? { price: Math.round(p.price) } : {}),
+    updatedAt: Date.now(),
+  };
+}
+
 /** 1週間の記録から、食生活のアドバイスを1回で作ってもらう */
 export async function weeklyAdvice(summary) {
   const schema = S('OBJECT', {

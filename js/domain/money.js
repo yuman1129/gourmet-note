@@ -39,3 +39,13 @@ export function summarizeSpend(byDate, keys) {
   const total = values.reduce((s, v) => s + v, 0);
   return { total, days: values.length, perDay: values.length ? Math.round(total / values.length) : 0 };
 }
+
+/** 外食と自炊に分けた食費（place のない記録は「その他」） */
+export function spendByPlace(logs) {
+  const r = { out: 0, home: 0, other: 0 };
+  for (const l of logs) {
+    if (l.price == null) continue;
+    r[l.place === 'out' ? 'out' : l.place === 'home' ? 'home' : 'other'] += l.price;
+  }
+  return r;
+}
