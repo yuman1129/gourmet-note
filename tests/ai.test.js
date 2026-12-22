@@ -54,3 +54,19 @@ describe('productToDish（AIで調べた商品をマイ料理に）', () => {
     expect(d.name).toBe('じゃがりこ サラダ');
   });
 });
+
+describe('長いレシートを分ける', () => {
+  it('ふつうの写真は分けない', async () => {
+    const { tallSlices } = await import('../js/ai/gemini.js');
+    expect(tallSlices(1000, 1500)).toEqual([{ top: 0, height: 1500 }]);
+  });
+  it('縦に長いレシートは少し重ねて上から順に分け、最大3枚まで', async () => {
+    const { tallSlices } = await import('../js/ai/gemini.js');
+    const s = tallSlices(600, 3000);
+    expect(s.length).toBe(3);
+    expect(s[0].top).toBe(0);
+    expect(s.at(-1).top + s.at(-1).height).toBe(3000);
+    for (let i = 1; i < s.length; i += 1) expect(s[i].top).toBeLessThan(s[i - 1].top + s[i - 1].height);
+    expect(tallSlices(300, 9000).length).toBe(3);
+  });
+});

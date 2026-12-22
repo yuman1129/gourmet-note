@@ -253,9 +253,13 @@ function receiptCard(app, rerender) {
     location.hash = '#/settings';
   });
 
-  async function read(file) {
-    if (!file) return;
+  async function read(picked) {
     fileInput.value = '';
+    if (!picked) return;
+    // レシートの部分だけを囲んでもらう（背景が写っていると、そのぶん文字が小さくなる）
+    const { cropPhoto } = await import('./crop.js');
+    const file = await cropPhoto(picked, { title: 'レシートの部分を囲んでください', hint: '指でなぞってレシートを四角で囲むと、そこだけを大きくして読みます。長いレシートは自動で分けて読みます。' });
+    if (!file) return;
     box.replaceChildren(h('div', { class: 'ai-busy' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), h('span', {}, 'AIがレシートを読んでいます…（10〜20秒）')));
     try {
       const { readReceipt, fitToTotal } = await import('../ai/features.js');

@@ -39,7 +39,7 @@ export class GeminiError extends Error {
 }
 
 /** 写真を長い辺 1280px の JPEG にして、base64 にする（送る量と時間を減らす） */
-export async function imageToBase64(file, maxSide = 1280) {
+export async function imageToBase64(file, maxSide = 2048) {
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
@@ -47,8 +47,49 @@ export async function imageToBase64(file, maxSide = 1280) {
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close?.();
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
   return dataUrl.slice(dataUrl.indexOf(',') + 1);
+}
+
+/**
+ * 縦に長い写真（長いレシート）を、少し重ねながら上から順に分ける
+ * AIは1枚の写真を決まった細かさで見るので、分けると1行の文字が大きく見えて読みやすくなる
+ * @returns {{top:number, height:number}[]} 分け方（1枚で足りるときは1つ）
+ */
+export function tallSlices(width, height, { ratio = 1.6, max = 3, overlap = 0.08 } = {}) {
+  const n = Math.min(max, Math.max(1, Math.ceil(height / (width * ratio))));
+  if (n === 1) return [{ top: 0, height }];
+  const step = height / n;
+  const pad = Math.round(step * overlap);
+  return Array.from({ length: n }, (_, i) => {
+    const top = Math.max(0, Math.round(i * step) - pad);
+    const bottom = Math.min(height, Math.round((i + 1) * step) + pad);
+    return { top, height: bottom - top };
+  });
+}
+
+/** 写真を tallSlices の分け方で切り分ける */
+export async function splitTall(file) {
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const slices = tallSlices(bitmap.width, bitmap.height);
+  if (slices.length === 1) {
+    bitmap.close?.();
+    return [file];
+  }
+  const out = await Promise.all(
+    slices.map(
+      (s) =>
+        new Promise((resolve) => {
+          const c = document.createElement('canvas');
+          c.width = bitmap.width;
+          c.height = s.height;
+          c.getContext('2d').drawImage(bitmap, 0, s.top, bitmap.width, s.height, 0, 0, bitmap.width, s.height);
+          c.toBlob((b) => resolve(b), 'image/jpeg', 0.92);
+        }),
+    ),
+  );
+  bitmap.close?.();
+  return out;
 }
 
 /** HTTP のエラーを、わかりやすい日本語にする */
@@ -76,16 +117,16 @@ export function parseJsonText(text) {
 
 /**
  * Gemini に写真と指示を送り、JSON で答えをもらう
- * @param {{prompt:string, image?:File|Blob, schema?:object}} req schema は Gemini の responseSchema 形式
+ * @param {{prompt:string, image?:File|Blob, images?:(File|Blob)[], schema?:object}} req images は複数の写真（長いレシートを分けたものなど） schema は Gemini の responseSchema 形式
  */
-export async function askGemini({ prompt, image, schema }) {
+export async function askGemini({ prompt, image, images = [], schema }) {
   const key = getKey();
   if (!key && !hasProxy()) throw new GeminiError('マイページでGeminiのAPIキーを登録すると使えます。', { status: 0 });
   // 自分のキーがあれば Google に直接、なければ中継サーバーへ
   const urlFor = (model) => (key ? `${ENDPOINT}/${model}:generateContent` : `${PROXY_URL.replace(/\/$/, '')}/v1/models/${model}:generateContent`);
   const headers = key ? { 'Content-Type': 'application/json', 'x-goog-api-key': key } : { 'Content-Type': 'application/json' };
   const parts = [];
-  if (image) parts.push({ inline_data: { mime_type: 'image/jpeg', data: await imageToBase64(image) } });
+  for (const img of [image, ...images].filter(Boolean)) parts.push({ inline_data: { mime_type: 'image/jpeg', data: await imageToBase64(img) } });
   parts.push({ text: prompt });
   const body = {
     contents: [{ role: 'user', parts }],

@@ -1,5 +1,5 @@
 // Gemini に頼む3つの仕事: 料理の写真から推測 / レシートの読み取り / 栄養成分表示の読み取り
-import { askGemini } from './gemini.js';
+import { askGemini, splitTall } from './gemini.js';
 
 const S = (type, extra = {}) => ({ type, ...extra });
 
@@ -66,8 +66,11 @@ export async function readReceipt(image) {
     '- name は食材として分かりやすい短い日本語にしてください（例: 「国産若鶏ムネ」→「鶏むね肉」）。',
     '- grams は「500ml」「300g」「5kg（→5000）」のように商品名に書いてあるときだけ入れてください。',
     '- レシートでなければ is_receipt を false にしてください。',
-  ].join('\n');
-  const { result, model } = await askGemini({ prompt, image, schema });
+  ];
+  // 長いレシートは上から順に分けて送る（1枚あたりの文字が大きくなり、読み間違いが減る）
+  const pieces = await splitTall(image);
+  if (pieces.length > 1) prompt.push(`- 長いレシートなので、上から順に${pieces.length}枚の写真に分けています。写真の境目は少し重ねてあるので、重なった部分に写っている同じ行は1回だけ数えてください。`);
+  const { result, model } = await askGemini({ prompt: prompt.join('\n'), images: pieces, schema });
   return { ...result, items: (result.items ?? []).filter((i) => i.price != null), model };
 }
 

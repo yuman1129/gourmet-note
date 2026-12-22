@@ -75,3 +75,19 @@ describe('小数点の読み落とし', () => {
     expect(r.values).toMatchObject({ protein: 20, fat: 25, carbs: 75 });
   });
 });
+
+describe('0 が英字の O に読まれたとき', () => {
+  it('「脂質 Og」を 0g として読む', () => {
+    const r = parseNutritionLabel('エネルギー46kcal、たんぱく質0g、脂質 Og、炭水化物 10.7g、食塩相当量0.20g');
+    expect(r.values.fat).toBe(0);
+    expect(r.values.protein).toBe(0);
+    expect(r.values.carbs).toBe(10.7);
+  });
+});
+
+describe('行の終わりで切れた栄養素名', () => {
+  it('「食塩相」と「当量0.20g」が別の行でも読む', () => {
+    const r = parseNutritionLabel('炭水化物 10.7g、食塩相\n当量0.20g、ナイアシン3mg');
+    expect(r.values.salt).toBe(0.2);
+  });
+});

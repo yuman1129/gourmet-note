@@ -611,3 +611,8 @@ button.talk-face { cursor: pointer; }
 .guide-card-head p { margin: 0; }
 .guide-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; cursor: pointer; }
 .guide-toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+/* 写真の切り取り */
+.crop-stage { display: flex; justify-content: center; margin: 8px 0; }
+.crop-canvas { touch-action: none; border-radius: 8px; background: #000; cursor: crosshair; }
+.crop-rotate { display: block; margin: 0 auto; }
