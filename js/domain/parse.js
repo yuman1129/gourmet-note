@@ -15,14 +15,23 @@ export function splitItems(text) {
 /**
  * 1品分の文字列から、量の指定を取り出す。
  * 「からあげ2個」→ { query:'からあげ', multiplier:2 } / 「ごはん大盛り」→ ×1.5 / 「納豆 45g」→ grams:45
- * @returns {{query:string, multiplier:number, grams:number|null, raw:string}}
+ * 「コーラ 500ml」→ grams:500, ml:500
+ * @returns {{query:string, multiplier:number, grams:number|null, ml:number|null, raw:string}}
  */
 export function parseItem(raw) {
   let s = raw.normalize('NFKC').trim();
   let multiplier = 1;
   let grams = null;
+  let ml = null;
 
-  const g = s.match(/\s*(\d+(?:\.\d+)?)\s*(?:g|グラム)$/i);
+  // 飲み物の量: 「500ml」「350cc」「1.5L」（1mL ≒ 1g として扱う）
+  const v = s.match(/\s*(\d+(?:\.\d+)?)\s*(ml|cc|ミリリットル|ミリ|l|リットル)$/i);
+  if (v) {
+    ml = Math.round(Number(v[1]) * (/^(l|リットル)$/i.test(v[2]) ? 1000 : 1));
+    grams = ml;
+    s = s.slice(0, v.index);
+  }
+  const g = !v && s.match(/\s*(\d+(?:\.\d+)?)\s*(?:g|グラム)$/i);
   if (g) {
     grams = Number(g[1]);
     s = s.slice(0, g.index);
@@ -50,7 +59,7 @@ export function parseItem(raw) {
     }
   }
   const query = s.replace(/[のを]$/, '').trim();
-  return { query: query || raw.trim(), multiplier, grams, count, unit, raw };
+  return { query: query || raw.trim(), multiplier, grams, ml, count, unit, raw };
 }
 
 /**

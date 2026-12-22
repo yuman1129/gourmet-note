@@ -9,7 +9,7 @@
 ```jsonc
 {
   "app": "gourmet-note",
-  "version": 2,                       // データベースの版
+  "version": 3,                       // データベースの版
   "exportedAt": "2026-12-21T11:00:00.000Z",
   "profile": {
     "name": "たまご", "occupation": "engineer", "age": 22, "sex": "male", "heightCm": 170, "weightKg": 63,
@@ -23,6 +23,7 @@
       "id": "…", "date": "2026-12-21", "meal": "lunch",   // breakfast / lunch / dinner / snack
       "eatenAt": "12:30",            // 食べた時刻（v0.7〜）
       "price": 650,                  // 値段（円、任意・v0.7〜）
+      "priceSource": "actual",       // actual: 自分で入れた金額 / estimate: 目安（v0.8〜）
       "ref": { "type": "food", "id": "menu:…" },          // food（成分表・定番・外食）/ dish（マイ料理・ジャンル料理）/ water
       "grams": 450,                  // food のとき
       "servings": 1,                 // dish のとき
@@ -30,7 +31,10 @@
     }
   ],
   "dishes": [ /* マイ料理（材料とグラム） */ ],
-  "weights": [ { "date": "2026-12-21", "kg": 63.2 } ]
+  "weights": [ { "date": "2026-12-21", "kg": 63.2 } ],
+  "purchases": [                      // 買い物（v0.8〜）
+    { "id": "…", "date": "2026-12-22", "name": "鶏むね肉", "foodId": "11220", "grams": 300, "count": 2, "price": 580, "shop": "イオン" }
+  ]
 }
 ```
 

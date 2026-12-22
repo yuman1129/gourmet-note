@@ -500,3 +500,51 @@ input.ocr-filled { border: 2px solid var(--accent); background: var(--accent-sof
 .entry-main { appearance: none; border: none; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; min-width: 0; }
 .entry-meta { color: var(--muted); }
 .sheet-extra { margin-top: 12px; }
+
+/* v0.8 買い物・飲み物 */
+.kind-tabs { margin: 0 0 12px; }
+.shop-link { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 10px 14px; margin-bottom: 12px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); color: var(--ink); text-decoration: none; font-weight: 700; }
+.shop-link svg { grid-row: span 2; color: var(--accent); }
+.shop-link small { font-weight: 400; }
+.shopping-form { display: grid; gap: 12px; }
+.shopping-form h2 { margin-bottom: 0; }
+.results.compact .result { padding: 8px 0; }
+.with-unit { display: flex; align-items: center; gap: 6px; }
+.with-unit input { flex: 1; min-width: 0; }
+.picked-note:empty { display: none; }
+.ml-chips { margin: 4px 0 8px; }
+.cost-line { display: grid; gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.cost-line span { font-weight: 700; }
+.cost-line .btn { justify-self: start; }
+.source-note { margin: -4px 0 12px; }
+.hint:empty { display: none; }
+.drink-group { border-bottom: 1px solid var(--line); }
+.drink-group summary { padding: 12px 0; font-weight: 700; cursor: pointer; list-style-position: inside; }
+.drink-group[open] summary { color: var(--accent); }
+
+/* v0.9 AI（Gemini） */
+.ai-photo-btn { margin-top: 10px; }
+.ai-busy { display: flex; align-items: center; gap: 10px; padding: 14px 0; color: var(--muted); }
+.spinner { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 0.8s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ai-result { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+.ai-result p { margin: 4px 0; }
+.ai-result .tag { margin-left: 6px; }
+.ai-card .ai-steps { margin: 8px 0 12px; }
+.ai-card .ai-steps summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.ai-card ol { padding-left: 20px; line-height: 1.7; }
+.ai-card .field { margin-bottom: 10px; }
+.ai-card input[type=password] { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); width: 100%; min-height: 44px; box-sizing: border-box; }
+.ai-status { margin: 8px 0 0; font-weight: 600; }
+.ai-notes { padding-left: 18px; margin: 10px 0 0; }
+.receipt-box:empty { display: none; }
+.receipt-box { margin-top: 12px; }
+.receipt-list { list-style: none; padding: 0; margin: 8px 0; }
+.receipt-list li { display: grid; grid-template-columns: 24px 1fr 92px; gap: 8px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.receipt-list li.off { opacity: 0.45; }
+.receipt-list input[type=checkbox] { width: 20px; height: 20px; margin-top: 10px; accent-color: var(--accent); }
+.receipt-main { display: grid; gap: 4px; min-width: 0; }
+.receipt-main input[type=text], .receipt-list input[type=number] { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); width: 100%; box-sizing: border-box; min-width: 0; }
+.receipt-nums { display: flex; gap: 8px; }
+.receipt-nums label { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.receipt-price { display: flex; align-items: center; gap: 4px; }

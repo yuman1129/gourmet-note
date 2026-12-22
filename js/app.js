@@ -13,6 +13,8 @@ import { renderSettings } from './ui/settings.js';
 import { renderOnboarding } from './ui/onboarding.js';
 import { renderDishes } from './ui/dishes.js';
 import { renderInstall } from './ui/install.js';
+import { renderShopping } from './ui/shopping.js';
+import { unitPrices } from './domain/shopping.js';
 
 const ROUTES = {
   home: { label: 'ホーム', render: renderHome },
@@ -25,6 +27,7 @@ const ROUTES = {
 const SUB_ROUTES = {
   dishes: { tab: 'log', render: renderDishes },
   install: { tab: 'home', render: renderInstall },
+  shopping: { tab: 'log', render: renderShopping },
 };
 
 const GROUP_NAMES = {
@@ -67,6 +70,11 @@ export const app = {
   isDrink(foodId) {
     if (!this.drinkIds) this.drinkIds = new Set(this.common.filter((c) => c.role === 'drink' || ['13003', '04052', '04053'].includes(c.id)).map((c) => c.id));
     return this.drinkIds.has(foodId) || foodId.startsWith('16');
+  },
+
+  /** 買い物の記録から食材の単価を読み込み直す */
+  async loadPrices() {
+    this.prices = unitPrices(await store.allPurchases());
   },
 
   /** マイ料理を読み込み直し、外食メニューと合わせて検索できるようにする */
@@ -193,6 +201,7 @@ async function main() {
   app.menu = menuData.items;
   app.genreDishes = genreData.items;
   await app.loadDishes();
+  await app.loadPrices();
   app.setProfile(profile ?? null);
 
   window.addEventListener('hashchange', () => app.render());

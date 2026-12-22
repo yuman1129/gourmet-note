@@ -5,6 +5,7 @@ import { monthGrid, spendByDate, spendByMonth, summarizeSpend } from '../domain/
 import { cssVar, h } from './dom.js';
 
 let mode = 'month';
+let source = 'eaten'; // eaten: 食べた分（記録の値段） / shopping: 買い物
 let chart;
 
 export async function renderMoney(view, app, rerender) {
@@ -16,7 +17,42 @@ export async function renderMoney(view, app, rerender) {
   };
   const budgetMeal = mealBudget(app.profile);
   const dailyBudget = budgetMeal ? budgetMeal * 3 : null;
+  const pending = sessionStorage.getItem('moneySource');
+  if (pending) {
+    source = pending;
+    sessionStorage.removeItem('moneySource');
+  }
+  const fetchRange = (from, to) => (source === 'shopping' ? store.purchasesBetween(from, to) : store.logsBetween(from, to));
+  const tabs = (label, items, current, set) =>
+    h(
+      'div',
+      { class: 'segmented two', role: 'tablist', 'aria-label': label },
+      items.map(([value, text]) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            role: 'tab',
+            'aria-selected': String(current === value),
+            onclick: () => {
+              set(value);
+              rerender();
+            },
+          },
+          text,
+        ),
+      ),
+    );
 
+  view.append(
+    tabs('食費の数え方', [['eaten', '食べた分'], ['shopping', '買い物']], source, (v) => (source = v)),
+    h(
+      'p',
+      { class: 'muted small source-note' },
+      source === 'shopping' ? 'スーパーなどで買った食材の合計です（買い物の画面で記録）。' : '食事の記録に入れた値段の合計です。自炊の料理は、買い物の値段から計算した目安が入ります。',
+      source === 'shopping' && h('a', { href: '#/shopping' }, ' 買い物を記録 →'),
+    ),
+  );
   view.append(
     h(
       'div',
@@ -46,8 +82,9 @@ export async function renderMoney(view, app, rerender) {
     const pad = (n) => String(n).padStart(2, '0');
     const from = `${year}-${pad(month)}-01`;
     const to = `${year}-${pad(month)}-${pad(new Date(year, month, 0).getDate())}`;
-    const logs = await store.logsBetween(from, to);
+    const logs = await fetchRange(from, to);
     const byDate = spendByDate(logs);
+    const estimated = source === 'eaten' ? logs.filter((l) => l.price != null && l.priceSource === 'estimate').reduce((s, l) => s + l.price, 0) : 0;
     const weeks = monthGrid(year, month);
     const sum = summarizeSpend(byDate, weeks.flat().filter(Boolean));
     const prev = month === 1 ? [year - 1, 12] : [year, month - 1];
@@ -67,7 +104,7 @@ export async function renderMoney(view, app, rerender) {
         h(
           'div',
           { class: 'stat-row money-stats' },
-          h('div', { class: 'stat' }, h('span', { class: 'muted small' }, '合計'), h('strong', {}, `${sum.total.toLocaleString()}円`)),
+          h('div', { class: 'stat' }, h('span', { class: 'muted small' }, '合計'), h('strong', {}, `${sum.total.toLocaleString()}円`), estimated > 0 && h('span', { class: 'muted small' }, `うち目安 ${estimated.toLocaleString()}円`)),
           h('div', { class: 'stat' }, h('span', { class: 'muted small' }, '1日の平均'), h('strong', {}, `${sum.perDay.toLocaleString()}円`), h('span', { class: 'muted small' }, `記録 ${sum.days}日`)),
           h(
             'div',
@@ -122,7 +159,7 @@ export async function renderMoney(view, app, rerender) {
   }
 
   // 年
-  const logs = await store.logsBetween(`${year}-01-01`, `${year}-12-31`);
+  const logs = await fetchRange(`${year}-01-01`, `${year}-12-31`);
   const months = spendByMonth(logs, year);
   const total = months.reduce((s, v) => s + v, 0);
   const used = months.filter((v) => v > 0).length;

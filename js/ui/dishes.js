@@ -4,6 +4,8 @@ import { dishPerServing, toRecord } from '../domain/calc.js';
 import { formatAmount } from '../domain/nutrients.js';
 import { parseNutritionLabel } from '../domain/label.js';
 import { displayName, search } from '../domain/search.js';
+import { priceFromPurchases } from '../domain/shopping.js';
+import { hasKey } from '../ai/gemini.js';
 import { clear, h, toast } from './dom.js';
 import { icon } from './icons.js';
 
@@ -136,6 +138,36 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
         { class: 'nutri-grid' },
         ['protein', 'fat', 'carbs', 'salt'].map((k) => h('div', {}, h('dt', {}, { protein: 'たんぱく質', fat: '脂質', carbs: '炭水化物', salt: '食塩' }[k]), h('dd', {}, formatAmount(k, n[k])))),
       ),
+      costLine(),
+    );
+  };
+
+  // 自炊の値段: 買い物で記録した食材の値段から、1人前の値段を計算する
+  const costLine = () => {
+    if (mode !== 'recipe') return null;
+    const d = currentDish();
+    const all = [...d.ingredients, ...d.seasonings];
+    if (all.length === 0) return null;
+    const r = priceFromPurchases(all, app.prices ?? new Map(), d.servings);
+    if (r.known === 0) return h('p', { class: 'muted small cost-line' }, '「買い物」に食材の値段を記録すると、1人前の値段を自動で計算します。', h('a', { href: '#/shopping' }, ' 買い物を記録 →'));
+    return h(
+      'div',
+      { class: 'cost-line' },
+      h('span', {}, `買い物の値段から：1人前 約${r.yen.toLocaleString()}円`),
+      h('small', { class: 'muted' }, r.known === r.total ? 'すべての材料の値段がわかっています' : `${r.total}品中${r.known}品の値段から計算（残りは買い物に記録すると足されます）`),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn small ghost',
+          onclick: () => {
+            priceInput.value = r.yen;
+            state.price = r.yen;
+            toast('値段に入れました');
+          },
+        },
+        'この値段を使う',
+      ),
     );
   };
 
@@ -179,6 +211,44 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
         }
       },
     });
+    // AI（Gemini）で読む: 曲がったペットボトルや小さな文字でも読みやすい
+    const aiInput = h('input', {
+      type: 'file',
+      accept: 'image/*',
+      class: 'visually-hidden',
+      'aria-label': '栄養成分表示の写真（AI）',
+      onchange: async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        Object.assign(scan, { busy: true, error: '', filled: [], notes: [], text: '', status: 'AIが写真を読んでいます…（10秒ほど）', ratio: 0.3 });
+        drawBody();
+        try {
+          const { readLabel } = await import('../ai/features.js');
+          const r = await readLabel(file);
+          if (!r.found) throw new Error('栄養成分表示が見つかりませんでした。表が写るように撮り直してください。');
+          const keys = LABEL_FIELDS.map(([k]) => k);
+          for (const k of keys) state.nutrition[k] = String(r.values[k]);
+          const notes = [`AIが読み取りました（表示：${r.per_text || '単位不明'}）`];
+          if (r.factor !== 1) notes.push(`「${r.per_text}」の値を、内容量 ${r.package_amount}（1個分）に直しました`);
+          Object.assign(scan, { filled: keys, notes, text: '' });
+          toast('読み取りました。数字が合っているか確認してください');
+        } catch (err) {
+          console.error(err);
+          scan.error = err.message || '読み取りに失敗しました';
+        } finally {
+          scan.busy = false;
+          drawBody();
+          drawPreview();
+        }
+      },
+    });
+    const aiButton = h('label', { class: 'btn ghost block scan-btn' }, icon('camera', 20), 'AIで読み取る（曲がった容器もOK）', aiInput);
+    aiButton.addEventListener('click', (e) => {
+      if (hasKey()) return;
+      e.preventDefault();
+      toast('マイページでGeminiのAPIキーを登録すると使えます');
+      location.hash = '#/settings';
+    });
     const missing = LABEL_FIELDS.filter(([k]) => !scan.filled.includes(k)).map(([, label]) => label);
     return h(
       'div',
@@ -190,8 +260,9 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
         scan.busy ? '読み取り中…' : scan.text ? '別の写真で読み取り直す' : '栄養成分表示を撮って読み取る',
         scan.busy ? null : fileInput,
       ),
+      !scan.busy && aiButton,
       scan.busy && h('div', { class: 'scan-progress' }, h('span', { class: 'small muted' }, scan.status), h('progress', { max: 1, value: scan.ratio })),
-      !scan.busy && !scan.text && h('p', { class: 'muted small' }, '表の部分だけが大きく写るように撮ると、うまく読み取れます。写真はスマホの中だけで処理され、どこにも送られません。'),
+      !scan.busy && !scan.text && h('p', { class: 'muted small' }, '上のボタンはスマホの中だけで読み取ります（写真は送られません）。表の部分だけが大きく、まっすぐ写るように撮るとうまく読めます。ペットボトルなど曲がった面は「AIで読み取る」が得意です（写真はGoogleに送られます）。'),
       scan.error && h('p', { class: 'scan-error small' }, scan.error),
       scan.filled.length > 0 && h('p', { class: 'scan-ok small' }, `オレンジの枠の数字を読み取りました。${missing.length ? `${missing.join('・')}は読み取れなかったので、手で入れてください。` : '念のため写真と見くらべてください。'}`),
       ...scan.notes.map((n) => h('p', { class: 'muted small' }, `※${n}`)),
@@ -362,7 +433,7 @@ function renderEditor(view, app, dish, initialName = '', initialShop = '') {
       h('label', { class: 'field' }, h('span', { class: 'field-label' }, '料理名'), name),
       h('fieldset', { class: 'field' }, h('legend', { class: 'field-label' }, '種類'), sourceChips),
       h('label', { class: 'field' }, h('span', { class: 'field-label' }, '買ったお店・ジャンル（任意）'), shopSelect),
-      h('label', { class: 'field' }, h('span', { class: 'field-label' }, '値段（1人前・円）'), priceInput, h('small', { class: 'hint' }, '記録するときに食費として自動で入ります')),
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, '値段（1人前・円）'), priceInput, h('small', { class: 'hint' }, '空のままなら、買い物で記録した食材の値段から自動で計算します')),
       h('div', { class: 'field' }, h('span', { class: 'field-label' }, '登録のしかた'), modeTabs),
       body,
       preview,

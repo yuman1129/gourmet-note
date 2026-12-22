@@ -1,6 +1,6 @@
 // IndexedDB への保存・読み込み。記録はすべて端末のブラウザ内に保存し、外部には送らない。
 const DB_NAME = 'gourmet-note';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 let dbPromise;
 
@@ -19,6 +19,11 @@ function open() {
       }
       if (e.oldVersion < 2) {
         db.createObjectStore('weights', { keyPath: 'date' });
+      }
+      if (e.oldVersion < 3) {
+        // 買い物（その日に買った食材の量・個数・値段）
+        const purchases = db.createObjectStore('purchases', { keyPath: 'id' });
+        purchases.createIndex('date', 'date');
       }
     };
     req.onsuccess = () => {
@@ -88,6 +93,12 @@ export const store = {
   weightsBetween: (from, to) => tx('weights', 'readonly', (s) => done(s.getAll(IDBKeyRange.bound(from, to)))),
   allWeights: () => tx('weights', 'readonly', (s) => done(s.getAll())),
 
+  purchasesByDate: (date) => tx('purchases', 'readonly', (s) => done(s.index('date').getAll(date))),
+  purchasesBetween: (from, to) => tx('purchases', 'readonly', (s) => done(s.index('date').getAll(IDBKeyRange.bound(from, to)))),
+  allPurchases: () => tx('purchases', 'readonly', (s) => done(s.getAll())),
+  savePurchase: (p) => tx('purchases', 'readwrite', (s) => done(s.put(p))),
+  deletePurchase: (id) => tx('purchases', 'readwrite', (s) => done(s.delete(id))),
+
   /** バックアップ用に全データを書き出す */
   async exportAll() {
     return {
@@ -98,6 +109,7 @@ export const store = {
       logs: await this.allLogs(),
       dishes: await this.allDishes(),
       weights: await this.allWeights(),
+      purchases: await this.allPurchases(),
     };
   },
 
@@ -108,6 +120,7 @@ export const store = {
     await tx('logs', 'readwrite', (s) => Promise.all((data.logs ?? []).map((l) => done(s.put(l)))));
     await tx('dishes', 'readwrite', (s) => Promise.all((data.dishes ?? []).map((d) => done(s.put(d)))));
     await tx('weights', 'readwrite', (s) => Promise.all((data.weights ?? []).map((w) => done(s.put(w)))));
+    await tx('purchases', 'readwrite', (s) => Promise.all((data.purchases ?? []).map((p) => done(s.put(p)))));
   },
 
   async clearAll() {
