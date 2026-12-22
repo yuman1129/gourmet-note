@@ -11,8 +11,9 @@ import { clear, cssVar, h, toast } from './dom.js';
 import { homeLines } from '../domain/guide.js';
 import { talk } from './guide.js';
 import { installBanner } from './install.js';
+import { icon } from './icons.js';
 import { timelineSection } from './timing.js';
-import { MEALS, dateNav, defaultTime, emptyState, mealForHour, nutrientBar, openAdvice, statusOf } from './components.js';
+import { MEALS, dateNav, defaultTime, mealForHour, nutrientBar, openAdvice, statusOf } from './components.js';
 
 let pfcChart;
 const planExclude = new Set();
@@ -56,25 +57,18 @@ export async function renderHome(view, app) {
     ),
   );
 
-  if (entries.length === 0) {
-    view.append(
-      h(
-        'section',
-        { class: 'card' },
-        emptyState(isToday ? 'まだ今日の記録がありません。食べたものを記録してみましょう。' : 'この日の記録はありません。', h('a', { class: 'btn primary', href: '#/log' }, '記録する')),
-      ),
-    );
-  }
-
-  // 水分と、体への負担
-  view.append(waterSection(app, entries, rerender));
-  if (entries.length > 0) view.append(burdenSection(app, entries, totals, targets));
-
-  // マイ料理（ワンタップで記録）
-  view.append(myDishesSection(app, rerender));
+  // 主な入力の入口（記録画面や買い物画面を探さなくてもいいように、ホームの上にまとめる）
+  view.append(quickActions(entries.length === 0 && isToday));
 
   // 次の食事のおすすめ（今日のみ）
-  if (isToday && entries.length > 0) view.append(recommendSection(app, totals, targets, rerender));
+  if (isToday && entries.length > 0) view.append(fold(recommendSection(app, totals, targets, rerender), 'recommend', { open: true }));
+
+  // マイ料理（ワンタップで記録）
+  view.append(fold(myDishesSection(app, rerender), 'dishes', { open: true }));
+
+  // 水分と、体への負担
+  view.append(fold(waterSection(app, entries, rerender), 'water', { open: true }));
+  if (entries.length > 0) view.append(fold(burdenSection(app, entries, totals, targets), 'burden'));
 
   // 栄養素の達成率（気をつけたいものを先に）
   const order = { low: 0, over: 1, neutral: 2, good: 3 };
@@ -84,17 +78,19 @@ export async function renderHome(view, app) {
     return order[sa] - order[sb];
   });
   const list = h('ul', { class: 'nbars' }, keys.map((key) => nutrientBar(key, totals[key], targets[key], kind[key], () => openAdvice(app, key, { value: totals[key], target: targets[key], kind: kind[key] }))));
-  view.append(h('section', { class: 'card' }, h('h2', {}, '栄養素の達成率'), h('p', { class: 'muted small' }, '気をつけたいものから順に並んでいます。押すと、はたらきと多く含む食品がわかります。'), list));
+  const lows = keys.filter((k) => statusOf(kind[k], (totals[k] / targets[k]) * 100) === 'low').map((k) => NUTRIENT_BY_KEY[k].label.replace('相当量', ''));
+  const nbarHint = entries.length === 0 ? '' : lows.length ? `足りない：${lows.slice(0, 3).join('・')}${lows.length > 3 ? ` ほか${lows.length - 3}つ` : ''}` : '足りないものはありません';
+  view.append(fold(h('section', { class: 'card' }, h('h2', {}, '栄養素の達成率'), h('p', { class: 'muted small' }, '気をつけたいものから順に並んでいます。押すと、はたらきと多く含む食品がわかります。'), list), 'nbars', { hint: nbarHint }));
 
   // PFCバランス
-  if (entries.length > 0) view.append(pfcSection(totals, targets, ranges));
+  if (entries.length > 0) view.append(fold(pfcSection(totals, targets, ranges), 'pfc'));
 
   // 明日の献立
-  if (isToday) view.append(planSection(app, totals, targets));
+  if (isToday) view.append(fold(planSection(app, totals, targets), 'plan', { hint: '朝・昼・夜の献立と買い物リスト' }));
 
   // 食事の時間
   const timeline = timelineSection(app, entries);
-  if (timeline) view.append(timeline);
+  if (timeline) view.append(fold(timeline, 'timeline'));
 
   // 食事ごとの記録
   const byMeal = MEALS.map((m) => ({ ...m, items: entries.filter((e) => e.meal === m.key) }));
@@ -440,4 +436,43 @@ function priceFields(app, d) {
   const est = priceEstimate(app, { kind: 'dish', id: d.id }, { servings: 1 });
   if (!est) return {};
   return { price: est.yen, priceSource: est.source === 'set' ? 'actual' : 'estimate' };
+}
+
+/**
+ * カードをたためるようにする。カードの見出しを押すと開いたり閉じたりでき、開いているかどうかは覚えておく
+ * @param {HTMLElement} section h2 の見出しを持つカード
+ */
+export function fold(section, key, { open = false, hint = '' } = {}) {
+  const storeKey = `homeOpen:${key}`;
+  const saved = localStorage.getItem(storeKey);
+  const isOpen = saved == null ? open : saved === '1';
+  const heading = section.querySelector('h2');
+  const title = heading?.textContent ?? '';
+  heading?.remove();
+  const details = h(
+    'details',
+    { class: `${section.className} fold`, open: isOpen },
+    h('summary', {}, h('span', { class: 'fold-title' }, title), hint && h('span', { class: 'fold-hint muted small' }, hint), h('span', { class: 'fold-mark', 'aria-hidden': 'true' })),
+  );
+  details.append(...section.childNodes);
+  details.addEventListener('toggle', () => localStorage.setItem(storeKey, details.open ? '1' : '0'));
+  return details;
+}
+
+/** 主な入力の入口: 食べたもの・飲み物・買ったもの・マイ料理 */
+function quickActions(empty) {
+  const go = (kind) => () => sessionStorage.setItem('logKind', kind);
+  return h(
+    'section',
+    { class: 'card quick-actions' },
+    empty && h('p', { class: 'muted small' }, 'まだ今日の記録がありません。下のボタンから記録しましょう。'),
+    h(
+      'div',
+      { class: 'qa-grid' },
+      h('a', { class: 'qa-btn primary', href: '#/log', onclick: go('food') }, icon('log', 26), h('span', {}, '食べたものを記録')),
+      h('a', { class: 'qa-btn', href: '#/log', onclick: go('drink') }, icon('plus', 26), h('span', {}, '飲み物・水を記録')),
+      h('a', { class: 'qa-btn', href: '#/shopping' }, icon('cart', 26), h('span', {}, '買ったものを記録')),
+      h('a', { class: 'qa-btn', href: '#/dishes?new=' }, icon('book', 26), h('span', {}, 'マイ料理を登録')),
+    ),
+  );
 }
