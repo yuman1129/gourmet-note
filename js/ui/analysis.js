@@ -7,6 +7,7 @@ import { clear, cssVar, h, toast } from './dom.js';
 import { STATUS_TEXT, dateNav, openAdvice, statusOf } from './components.js';
 import { renderMoney } from './money.js';
 import { renderTiming } from './timing.js';
+import { fold } from './home.js';
 
 const charts = [];
 let rangeDays = 7;
@@ -103,38 +104,56 @@ export async function renderAnalysis(view, app) {
 
   const energyCanvas = h('canvas', { role: 'img', 'aria-label': `${rangeDays}日間のエネルギー摂取量` });
   const saltCanvas = h('canvas', { role: 'img', 'aria-label': `${rangeDays}日間の食塩相当量` });
+  // カードはたためる（開いているかどうかは覚えておく）。たたんでいても見出しの下に一言出す
+  const fa = (section, key, opts) => fold(section, key, { prefix: 'anaOpen', ...opts });
+  const overSaltDays = recorded.filter((d) => d.totals.salt > targets.salt).length;
   view.append(
-    h(
-      'section',
-      { class: 'card' },
-      h('h2', {}, 'エネルギー（kcal）'),
-      legend([
-        ['--good', '目標の範囲'],
-        ['--warn', '少なめ'],
-        ['--bad', '多め'],
-        [null, '点線＝目標'],
-      ]),
-      h('div', { class: 'chart-box' }, energyCanvas),
-      h('h2', { class: 'mt' }, '食塩相当量（g）'),
-      legend([
-        ['--c-salt', '目標未満'],
-        ['--bad', '目標を超えた日'],
-        [null, '点線＝上限の目標'],
-      ]),
-      h('div', { class: 'chart-box' }, saltCanvas),
+    fa(
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, 'エネルギー（kcal）'),
+        legend([
+          ['--good', '目標の範囲'],
+          ['--warn', '少なめ'],
+          ['--bad', '多め'],
+          [null, '点線＝目標'],
+        ]),
+        h('div', { class: 'chart-box' }, energyCanvas),
+      ),
+      'energy',
+      { open: true, hint: recorded.length ? `平均 ${avgEnergy.toLocaleString()} kcal／目標 ${targets.energy.toLocaleString()} kcal` : '' },
+    ),
+    fa(
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, '食塩相当量（g）'),
+        legend([
+          ['--c-salt', '目標未満'],
+          ['--bad', '目標を超えた日'],
+          [null, '点線＝上限の目標'],
+        ]),
+        h('div', { class: 'chart-box' }, saltCanvas),
+      ),
+      'salt',
+      { hint: recorded.length ? `平均 ${avgSalt.toFixed(1)} g・目標を超えた日 ${overSaltDays}日` : '' },
     ),
   );
 
   // AIのアドバイス（集計を1回だけ送る。同じ期間・同じ記録なら前の答えを使う）
-  if (recorded.length > 0 && aiAvailable()) view.append(adviceCard(app, days, daily, targets));
+  if (recorded.length > 0 && aiAvailable()) view.append(fa(adviceCard(app, days, daily, targets), 'advice', { hint: '記録をもとにAIが食生活の一言アドバイス' }));
 
   // 体重
-  view.append(weightSection(app, days, labels, weights, rerender));
+  const lastW = [...weights].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  view.append(fa(weightSection(app, days, labels, weights, rerender), 'weight', { hint: lastW ? `最近 ${lastW.kg} kg` : 'この期間の記録はまだありません' }));
 
   // その日の一覧表
   const { totals } = daily.at(-1);
+  const lowCount = NUTRIENTS.filter((n) => statusOf(kind[n.key], (totals[n.key] / targets[n.key]) * 100) === 'low').length;
   view.append(
-    h(
+    fa(
+      h(
       'section',
       { class: 'card' },
       h('h2', {}, 'この日の栄養素'),
@@ -160,6 +179,9 @@ export async function renderAnalysis(view, app) {
           }),
         ),
       ),
+    ),
+    'nutrients',
+      { hint: daily.at(-1).entries.length ? `足りない栄養素 ${lowCount}つ` : 'この日の記録はありません' },
     ),
   );
 
