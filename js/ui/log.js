@@ -83,7 +83,6 @@ export async function renderLog(view, app) {
     ),
   );
   view.append(tabs);
-  view.append(h('a', { class: 'shop-link', href: '#/shopping' }, icon('cart', 18), h('span', {}, '買い物を記録する'), h('small', { class: 'muted' }, '買った食材の値段から、自炊の食費を計算します')));
 
   // 食べ物と飲み物の切り替え
   let kind = sessionStorage.getItem('logKind') === 'drink' ? 'drink' : 'food';
@@ -423,6 +422,8 @@ export async function renderLog(view, app) {
   // この食事の記録一覧
   const entriesBox = h('section', { class: 'card' });
   view.append(entriesBox);
+  // 買い物の記録は、食事の記録が終わったあとに（入力するところを上にまとめるため、いちばん下へ）
+  view.append(h('a', { class: 'shop-link', href: '#/shopping' }, icon('cart', 18), h('span', {}, '買い物を記録する'), h('small', { class: 'muted' }, '買った食材の値段から、自炊の食費を計算します')));
 
   async function refreshEntries() {
     const entries = (await store.logsByDate(app.date)).filter((e) => e.meal === meal).sort((a, b) => (a.eatenAt ?? '').localeCompare(b.eatenAt ?? '') || a.createdAt - b.createdAt);

@@ -88,3 +88,14 @@ describe('fluidIntake', () => {
     expect(fluidIntake(entries, (id) => id.startsWith('16'))).toBe(700);
   });
 });
+
+describe('自分で追加した材料', () => {
+  it('材料に100gあたりの値があれば、成分表になくても計算できる', async () => {
+    const { dishPerServing, per100FromBasic } = await import('../js/domain/calc.js');
+    const per100 = per100FromBasic({ energy: 200, protein: 10, fat: 5, carbs: 30, salt: 1 });
+    expect(per100.length).toBe(13);
+    const v = dishPerServing({ servings: 2, ingredients: [{ foodId: 'my:x', grams: 300, per100 }] }, new Map());
+    expect(v[0]).toBe(300);
+    expect(v[1]).toBe(15);
+  });
+});

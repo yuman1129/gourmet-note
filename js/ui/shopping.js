@@ -39,6 +39,28 @@ export function matchFood(app, name) {
   return { foodId: f.id, foodName: displayName(f.n) };
 }
 
+const toHira = (t) => String(t ?? '').replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+
+/**
+ * 名前から成分表の食品を選ぶ（きびしめ）。名前が食品名に含まれるときだけ選ぶ
+ * AIが出した材料名を成分表に結びつけるときに使う（違う食品に結びつけるより、結びつけないほうが安全）
+ */
+export function matchFoodStrict(app, name) {
+  const q = String(name ?? '').trim();
+  if (!q) return null;
+  const w = SHOPPING_WORDS.find((x) => x.words.includes(q));
+  if (w) return { foodId: w.foodId, foodName: w.name };
+  const c = app.common.find((x) => x.name === q || x.aliases?.includes(q));
+  if (c) return { foodId: c.id, foodName: c.name };
+  const key = toHira(q);
+  for (const hit of search(app.index, q, 10)) {
+    if (hit.type === 'dish') continue;
+    const f = hit.type === 'common' ? app.foodsById.get(hit.item.id) : hit.item;
+    if (toHira(displayName(f.n)).includes(key)) return { foodId: f.id, foodName: displayName(f.n) };
+  }
+  return null;
+}
+
 export async function renderShopping(view, app) {
   const rerender = () => renderShopping(clear(view), app);
 

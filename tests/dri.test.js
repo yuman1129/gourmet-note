@@ -70,3 +70,13 @@ describe('computeTargets（未設定・体重なし）', () => {
     expect(t.targets.salt).toBe(7);
   });
 });
+
+describe('年代ごとの目標', () => {
+  it('5つの年代を返し、自分の年代に印をつける。高齢になるほどエネルギーは減る', async () => {
+    const { targetsByAgeGroup } = await import('../js/domain/dri.js');
+    const rows = targetsByAgeGroup({ age: 55, sex: 'female', weightKg: 55, activity: 1 });
+    expect(rows.map((r) => r.label)).toEqual(['18〜29歳', '30〜49歳', '50〜64歳', '65〜74歳', '75歳以上']);
+    expect(rows.filter((r) => r.current).map((r) => r.label)).toEqual(['50〜64歳']);
+    expect(rows[4].targets.energy).toBeLessThan(rows[1].targets.energy);
+  });
+});

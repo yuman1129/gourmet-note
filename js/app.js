@@ -194,6 +194,9 @@ async function loadJson(path) {
   return res.json();
 }
 
+// 文字の大きさ（マイページで「大きめ」にした人）
+document.documentElement.classList.toggle('large-text', localStorage.getItem('largeText') === '1');
+
 async function main() {
   buildTabbar();
   const [foodData, commonData, menuData, genreData, profile] = await Promise.all([
@@ -214,6 +217,11 @@ async function main() {
 
   window.addEventListener('hashchange', () => app.render());
   app.render();
+
+  // 読み込み直しのページから来たときは、まずホーム画面への追加をすすめる
+  const params = new URLSearchParams(location.search);
+  if (params.has('install') || params.has('openExternalBrowser') || params.has('t')) history.replaceState(null, '', location.pathname + location.hash);
+  if (params.has('install') && app.profile) import('./ui/install.js').then((m) => m.offerInstall());
 
   // 記録をブラウザが勝手に消さないようにお願いする（対応ブラウザのみ）
   navigator.storage?.persist?.().catch(() => {});
