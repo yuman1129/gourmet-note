@@ -9,7 +9,7 @@ import { cookableDishes, ingredientLabel, pantryKeys, shoppingList } from '../do
 import { ingredientPrice } from '../domain/shopping.js';
 import { h, toast } from './dom.js';
 import { icon } from './icons.js';
-import { hasKey } from '../ai/gemini.js';
+import { aiAvailable } from '../ai/gemini.js';
 
 const ROLE_LABEL = { staple: '主食', main: '主菜', side: '副菜', soup: '汁物', onedish: '一品' };
 const PANTRY_DAYS = 7;
@@ -86,7 +86,7 @@ function renderCook(view, app, recent, pantry) {
 function aiRecipeCard(app, foodNames) {
   const box = h('div', { class: 'ai-recipes' });
   const ask = async () => {
-    if (!hasKey()) {
+    if (!aiAvailable()) {
       toast('マイページでGeminiのAPIキーを登録すると使えます');
       location.hash = '#/settings';
       return;

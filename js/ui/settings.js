@@ -6,7 +6,7 @@ import { GOALS, HOUSEHOLDS, mealBudget } from '../domain/goals.js';
 import { ACTIVITY_LEVELS } from '../domain/dri.js';
 import { clear, h, toast } from './dom.js';
 import { profileForm } from './profile-form.js';
-import { MODELS, getKey, getModel, hasKey, setKey, setModel, testKey } from '../ai/gemini.js';
+import { MODELS, getKey, getModel, hasKey, hasProxy, setKey, setModel, testKey } from '../ai/gemini.js';
 
 const KIND_TEXT = { min: '以上を目指す', max: '未満に抑える', range: '目安' };
 
@@ -192,7 +192,7 @@ export async function renderSettings(view, app) {
 /** AI（Gemini）の設定。キーはこの端末の中だけに保存する */
 function aiCard(rerender) {
   const keyInput = h('input', { type: 'password', autocomplete: 'off', spellcheck: false, placeholder: 'AQ. や AIza で始まるキー', 'aria-label': 'Gemini APIキー', value: getKey() });
-  const status = h('p', { class: 'small ai-status' }, hasKey() ? '登録済みです。' : 'まだ登録されていません。');
+  const status = h('p', { class: 'small ai-status' }, hasKey() ? '自分のキーが登録済みです。' : hasProxy() ? '自分のキーは登録していません（なくても使えます）。' : 'まだ登録されていません。');
   const modelSelect = h(
     'select',
     { 'aria-label': '使うモデル', onchange: (e) => setModel(e.target.value) },
@@ -210,8 +210,11 @@ function aiCard(rerender) {
   return h(
     'section',
     { class: 'card ai-card' },
-    h('h2', {}, 'AIで写真を読み取る（任意・無料）'),
-    h('p', { class: 'muted small' }, 'GoogleのAI「Gemini」の無料APIキーを登録すると、料理の写真から料理名と量を推測したり、レシートや曲がったペットボトルの栄養成分表示を読み取ったりできます。登録しなくても、ほかの機能はすべて使えます。'),
+    h('h2', {}, 'AIで写真を読み取る'),
+    hasProxy()
+      ? h('p', { class: 'small ai-ready' }, 'AI（GoogleのGemini）は、このまま使えます。料理の写真から料理名と量を推測したり、レシートや曲がったペットボトルの栄養成分表示を読み取ったりできます。')
+      : h('p', { class: 'muted small' }, 'GoogleのAI「Gemini」の無料APIキーを登録すると、料理の写真から料理名と量を推測したり、レシートや曲がったペットボトルの栄養成分表示を読み取ったりできます。登録しなくても、ほかの機能はすべて使えます。'),
+    hasProxy() && h('p', { class: 'muted small' }, 'みんなで無料の回数を分け合っているので、混んでいるときは少し待つことがあります。自分のAPIキー（無料）を登録すると、待たずに使えます（任意）。'),
     h(
       'details',
       { class: 'ai-steps' },
