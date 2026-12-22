@@ -442,19 +442,22 @@ function priceFields(app, d) {
  * カードをたためるようにする。カードの見出しを押すと開いたり閉じたりでき、開いているかどうかは覚えておく
  * @param {HTMLElement} section h2 の見出しを持つカード
  */
-export function fold(section, key, { open = false, hint = '' } = {}) {
-  const storeKey = `homeOpen:${key}`;
+export function fold(section, key, { open = false, hint = '', prefix = 'homeOpen' } = {}) {
+  const storeKey = `${prefix}:${key}`;
   const saved = localStorage.getItem(storeKey);
   const isOpen = saved == null ? open : saved === '1';
   const heading = section.querySelector('h2');
   const title = heading?.textContent ?? '';
-  heading?.remove();
+  // カード自身は中身として残す（献立案のように、あとで自分の中身を描き直すカードがあるため）。
+  // 見出しは summary に出すので、中身の先頭の h2 は CSS で隠す
+  const cls = section.className;
+  section.className = 'fold-body';
   const details = h(
     'details',
-    { class: `${section.className} fold`, open: isOpen },
+    { class: `${cls} fold`, open: isOpen },
     h('summary', {}, h('span', { class: 'fold-title' }, title), hint && h('span', { class: 'fold-hint muted small' }, hint), h('span', { class: 'fold-mark', 'aria-hidden': 'true' })),
+    section,
   );
-  details.append(...section.childNodes);
   details.addEventListener('toggle', () => localStorage.setItem(storeKey, details.open ? '1' : '0'));
   return details;
 }

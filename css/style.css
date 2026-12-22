@@ -671,6 +671,7 @@ details.fold > summary::-webkit-details-marker { display: none; }
 details.fold[open] > summary .fold-mark { transform: translateY(-30%) rotate(-135deg); }
 details.fold[open] > summary { margin-bottom: 8px; }
 details.fold .card-head:empty { display: none; }
+.fold-body > h2:first-child { display: none; }
 
 /* 同期 */
 .sync-card { border-left: 6px solid var(--accent); }
@@ -688,3 +689,11 @@ details.fold .card-head:empty { display: none; }
 .sync-check input { flex: none; margin-top: 3px; }
 .sync-check small { display: block; color: var(--muted); }
 .link-cancel { margin-top: 10px; }
+
+/* アプリの更新: お知らせ・引っぱって更新 */
+.update-banner { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 8px); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 10px; background: var(--card); border: 2px solid var(--accent); border-radius: 999px; padding: 6px 8px 6px 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); font-weight: 700; white-space: nowrap; }
+.update-toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 8px); transform: translateX(-50%); z-index: 61; background: var(--ink); color: var(--card); border-radius: 999px; padding: 8px 16px; font-size: 0.9rem; }
+.pull-indicator { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) - 40px); transform: translateX(-50%); z-index: 59; display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 999px; padding: 6px 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); font-size: 0.85rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+.pull-indicator.show { opacity: 1; }
+.pull-arrow { width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform 0.2s; }
+.pull-indicator.ready .pull-arrow { transform: rotate(-135deg); border-color: var(--accent); }

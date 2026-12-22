@@ -19,6 +19,7 @@ import { renderLink } from './ui/sync.js';
 import { initSync } from './sync/sync.js';
 import { pageHint } from './ui/guide.js';
 import { unitPrices } from './domain/shopping.js';
+import { initUpdate } from './ui/update.js';
 
 const ROUTES = {
   home: { label: 'ホーム', render: renderHome },
@@ -254,6 +255,8 @@ async function main() {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service Worker の登録に失敗', e));
   }
+  // アプリを消さずに最新版にできるように（新しい版のお知らせ・下に引っぱって更新）
+  initUpdate();
 }
 
 main().catch((e) => {
