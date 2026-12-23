@@ -4,15 +4,16 @@
 // ブラウザや Service Worker のキャッシュに古いファイルが残っていても、
 // 新しい版と古い版のファイルが混ざって動かなくなることを防ぐ。
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 
 function listJs(dir) {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return listJs(path);
-    return name.endsWith('.js') ? [relative(root, path)] : [];
+    return name.endsWith('.js') ? [relative(root, path).split(sep).join('/')] : [];
   });
 }
 

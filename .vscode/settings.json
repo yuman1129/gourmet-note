@@ -1,0 +1,14 @@
+{
+  // JavaScript の書き方をそろえる
+  "editor.tabSize": 2,
+  "files.eol": "\n",
+  // 検索のときに、読む必要のない大きなファイルを除く
+  "search.exclude": {
+    "**/node_modules": true,
+    "vendor": true,
+    "package-lock.json": true,
+    "data/foods.json": true
+  },
+  // Windows の PowerShell では npm が止められることがあるので、コマンドプロンプトを使う
+  "terminal.integrated.defaultProfile.windows": "Command Prompt"
+}

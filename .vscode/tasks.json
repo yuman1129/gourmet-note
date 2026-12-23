@@ -1,0 +1,28 @@
+{
+  // メニューの「ターミナル」→「タスクの実行」から選べる
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "グルメノートを起動",
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "http-server",
+        "pattern": { "regexp": "^__no_problem__(.*)$", "file": 1, "message": 1 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting up http-server",
+          "endsPattern": "Hit CTRL-C to stop the server"
+        }
+      }
+    },
+    {
+      "label": "テスト",
+      "type": "npm",
+      "script": "test",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

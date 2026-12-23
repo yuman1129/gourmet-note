@@ -90,6 +90,8 @@ tests/            Vitest による単体テスト
 
 ## 開発
 
+VS Code での開き方、構成の図、全ファイルの役割は [docs/code-guide.md](docs/code-guide.md) にまとめています。
+
 公開する前に `npm run bump` を実行すると、Service Worker のキャッシュ名と `index.html` の import map の版番号（`?v=4` など）がそろって上がります。更新直後に古いファイルと新しいファイルが混ざって動かなくなるのを防ぐためです。
 
 ```bash
