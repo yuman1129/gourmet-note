@@ -1,0 +1,22 @@
+{
+  // F5 を押すと、アプリを起動してブラウザで開く。コードの行番号の左を押すと、そこで止めて中身を見られる
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "グルメノートを開く（Chrome）",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:8080",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "グルメノートを起動"
+    },
+    {
+      "name": "グルメノートを開く（Edge）",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:8080",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "グルメノートを起動"
+    }
+  ]
+}

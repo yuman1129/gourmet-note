@@ -1,0 +1,4 @@
+{
+  // このプロジェクトを開いたときに、VS Code がおすすめとして表示する拡張機能
+  "recommendations": ["MS-CEINTL.vscode-language-pack-ja", "vitest.explorer"]
+}
